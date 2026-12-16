@@ -92,7 +92,7 @@ window.SLM_CHAPTERS["ch02"] = {
           ["HuggingFaceFW/fineweb-2", "Türkçe (tur_Latn)", "Filtrelenmiş dev modern Türkçe web", "Türkçe Tokenizer & CPT ölçekleme (Bölüm 2–3)"],
           ["crudfab/fineweb-edu-tr", "Türkçe", "Eğitsel değeri yüksek Türkçe web", "Kalite odaklı Türkçe pretraining/CPT"],
           ["roneneldan/TinyStories", "İngilizce", "Kısa, tutarlı ve kolay öğrenilen hikayeler", "10 dakikada sıfırdan 125M pretraining testi (Bölüm 3)"],
-          ["HuggingFaceFW/fineweb-edu", "İngilizce", "Eğitsel filtreli SOTA web derlemi", "Genel bilgi / çift dilli pretraining harmanı"]
+          ["HuggingFaceFW/fineweb-edu", "İngilizce", "Eğitsel filtreli modern web derlemi", "Genel bilgi / çift dilli pretraining harmanı"]
         ]
       },
       callout: {

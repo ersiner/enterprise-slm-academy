@@ -108,7 +108,7 @@ window.SLM_CHAPTERS["ch00"] = {
       bullets: [
         {
           label: "Bölüm 1 — Modern SLM Mimarisi:",
-          text: "RMSNorm, RoPE, GQA, QK-Norm ve SwiGLU ile 2026 SOTA <code>ModernSLM</code> iskeletini kurup gerçek <code>SmolLM2-135M</code> ve <code>Qwen3-0.6B</code> modellerinin röntgenini çekeceğiz."
+          text: "RMSNorm, RoPE, GQA, QK-Norm ve SwiGLU ile modern <code>ModernSLM</code> iskeletini kurup gerçek <code>SmolLM2-135M</code> ve <code>Qwen3-0.6B</code> modellerinin röntgenini çekeceğiz."
         },
         {
           label: "Bölüm 2 — Veri Kürasyonu & Türkçe BPE Tokenizer:",
@@ -196,7 +196,7 @@ window.SLM_CHAPTERS["ch00"] = {
       {
         name: "Qwen/Qwen3-0.6B",
         url: "https://huggingface.co/Qwen/Qwen3-0.6B",
-        role: "İlk 2026 SOTA Türkçe-uyumlu SLM duman testi"
+        role: "İlk modern Türkçe-uyumlu SLM duman testi"
       },
       {
         name: "HuggingFaceTB/SmolLM2-135M-Instruct",

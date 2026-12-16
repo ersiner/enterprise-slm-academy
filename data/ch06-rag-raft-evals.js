@@ -41,7 +41,7 @@ window.SLM_CHAPTERS["ch06"] = {
         rows: [
           ["Kapalı Kitap (Sadece SFT)", "Çok yavaş (yeniden eğitim gerekir)", "Yüksek (eski veya uydurma bilgi)", "Uygulanamaz (bağlam yok)", "Yok"],
           ["Naive Vector RAG", "Anında (indeksi güncelle)", "Orta (bağlamı bazen yok sayar)", "Düşük (benzer kod/tarihe kanar)", "Tutarsız"],
-          ["Hybrid RAG + RAFT (2026 SOTA)", "Anında (indeksi güncelle)", "Çok düşük (belgeye kilitli)", "Yüksek (çeldiriciyle eğitilmiş)", "Çok yüksek ([Doc-X] + reddetme)"]
+          ["Hybrid RAG + RAFT", "Anında (indeksi güncelle)", "Çok düşük (belgeye kilitli)", "Yüksek (çeldiriciyle eğitilmiş)", "Çok yüksek ([Doc-X] + reddetme)"]
         ]
       },
       callout: {

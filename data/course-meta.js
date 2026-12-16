@@ -1,9 +1,9 @@
-/* Enterprise SLM Academy (2026 SOTA) — Course Metadata, Datasets Hub, Open Models & Glossary */
+/* Enterprise SLM Academy — Course Metadata, Datasets Hub, Open Models & Glossary */
 window.SLM_CHAPTERS = window.SLM_CHAPTERS || {};
 
 window.SLM_COURSE_META = {
   title: "Enterprise SLM Academy",
-  subtitle: "Sıfırdan Kurumsal Küçük Dil Modeli (2026 SOTA)",
+  subtitle: "Sıfırdan Kurumsal Küçük Dil Modeli",
   tagline: "Ağır matematik formüllerine boğulmadan; sezgisel kavrayış, gerçek açık veri setleri, modern araçlar ve Google Colab uygulamalarıyla uçtan uca kendi kurumsal SLM'inizi inşa edin.",
   version: "2026.1",
   language: "tr",
@@ -61,7 +61,7 @@ window.SLM_COURSE_META = {
       stage: "Pretraining (125M+)",
       chapters: ["ch02", "ch03"],
       size: "10B–1.3T token (streaming destekli)",
-      whyUse: "Eğitim değeri yüksek web metinlerinden filtrelenmiş 2026 SOTA pretraining standardı; sample-10BT alt kümesi streaming ile diske indirmeden okunur."
+      whyUse: "Eğitim değeri yüksek web metinlerinden filtrelenmiş modern pretraining standardı; sample-10BT alt kümesi streaming ile diske indirmeden okunur."
     },
     {
       id: "fineweb-2-tr",

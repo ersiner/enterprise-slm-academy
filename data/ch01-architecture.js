@@ -4,7 +4,7 @@ window.SLM_CHAPTERS["ch01"] = {
   id: "ch01",
   number: 1,
   slug: "architecture",
-  title: "Sezgisel Transformer İç Yapısı ve 2026 SOTA SLM Mimarisi",
+  title: "Sezgisel Transformer İç Yapısı ve Modern SLM Mimarisi",
   subtitle: "Tek bir kelimenin modern bir SLM içinde çıktığı yolculuk: RMSNorm, Self-Attention, Causal Masking, RoPE, GQA, QK-Norm ve SwiGLU — sıfır korkutucu formül, tam mühendislik sezgisi.",
   duration: "35 dk okuma + 25 dk Colab Lab",
   difficulty: "Başlangıç",
@@ -15,7 +15,7 @@ window.SLM_CHAPTERS["ch01"] = {
   bridgeToNext: "Artık modern bir SLM'nin mimari bileşenlerini (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU) ve bellek karakteristiğini tanıyoruz. Bir sonraki bölümde bu motoru besleyecek en kritik yakıta geçeceğiz: Veri kürasyonu, PII maskeleme, MinHash temizliği ve Türkçe dostu özel BPE Tokenizer (slm_bpe_tokenizer.json) eğitimi!",
   objectives: [
     "Bir kelimenin (token) girişten tahmine kadar modern bir Decoder-Only Transformer katmanından nasıl geçtiğini günlük analojilerle kavrayacaksınız.",
-    "2019 GPT-2 ile 2026 SOTA SLM'ler (SmolLM2, Qwen3) arasındaki 6 kritik mimari farkı (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU, Deep-and-Thin) netleştireceksiniz.",
+    "2019 GPT-2 ile Modern SLM'ler (SmolLM2, Qwen3) arasındaki 6 kritik mimari farkı (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU, Deep-and-Thin) netleştireceksiniz.",
     "GQA'nın uzun bağlamda KV Cache bellek tüketimini nasıl 2×–4× azalttığını ve Weight Tying'in küçük modellerde neden hayati olduğunu hesaplayabileceksiniz.",
     "Colab'de PyTorch ile kendi temiz ModernSLM bloğunuzu yazıp Causal Masking ile KV Cache testlerini çalıştıracak, ardından gerçek SmolLM2-135M ve Qwen3-0.6B katmanlarını inceleyeceksiniz."
   ],
@@ -79,7 +79,7 @@ window.SLM_CHAPTERS["ch01"] = {
           text: "Yüksek puan alan kelimelerden toplanıp harmanlanan gerçek anlam içeriği."
         },
         {
-          label: "PyTorch SDPA (Tek Satır SOTA):",
+          label: "PyTorch SDPA (Tek Satır Modern Dikkat):",
           text: "Pratikte bu arama ve maskeleme işlemini elle döngüyle yazmayız; <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code> çağrısı GPU'da FlashAttention hızıyla otomatik çalışır."
         }
       ],
@@ -131,7 +131,7 @@ window.SLM_CHAPTERS["ch01"] = {
         }
       ],
       codeSnippet: {
-        title: "2026 SOTA RMSNorm ve SwiGLU Gerçekte Sadece Bu Kadar Temiz!",
+        title: "Modern RMSNorm ve SwiGLU Gerçekte Sadece Bu Kadar Temiz!",
         language: "python",
         code: "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\nclass RMSNorm(nn.Module):\n    def __init__(self, dim: int, eps: float = 1e-6):\n        super().__init__()\n        self.eps = eps\n        self.weight = nn.Parameter(torch.ones(dim))\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        norm_x = x.float()\n        rms = torch.rsqrt(norm_x.pow(2).mean(-1, keepdim=True) + self.eps)\n        return (norm_x * rms).type_as(x) * self.weight\n\nclass SwiGLU(nn.Module):\n    def __init__(self, dim: int, hidden_dim: int):\n        super().__init__()\n        self.gate_proj = nn.Linear(dim, hidden_dim, bias=False)\n        self.up_proj = nn.Linear(dim, hidden_dim, bias=False)\n        self.down_proj = nn.Linear(hidden_dim, dim, bias=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))"
       },
@@ -139,7 +139,7 @@ window.SLM_CHAPTERS["ch01"] = {
     },
     {
       id: "sec-5",
-      title: "5. Büyük Kıyaslama: Klasik GPT-2 (2019) vs 2026 SOTA SLM'ler",
+      title: "5. Büyük Kıyaslama: Klasik GPT-2 (2019) vs Modern SLM'ler",
       paragraphs: [
         "Teoriyi tek bir tabloda birleştirelim. Aşağıdaki tablo, klasik 2019 dönemi <code>GPT-2 Small</code> ile bugün Google Colab'de saniyeler içinde çalıştırabileceğimiz modern açık SLM'ler arasındaki mimari evrimi net biçimde gösteriyor.",
         "Dikkat edin: <code>SmolLM2-135M</code> ile <code>GPT-2 Small (124M)</code> neredeyse aynı parametre sayısına sahip olmasına rağmen, 30 katmanlı Deep-and-Thin tasarımı, 3:1 GQA bellek tasarrufu, RoPE ile 8× daha uzun bağlamı ve yüksek kaliteli eğitim verisiyle bambaşka bir ligde oynar."
@@ -202,7 +202,7 @@ window.SLM_CHAPTERS["ch01"] = {
       },
       {
         id: "cell-2",
-        title: "Adım 2: 2026 SOTA Yapı Taşları — RMSNorm, RoPE ve SwiGLU",
+        title: "Adım 2: Modern Yapı Taşları — RMSNorm, RoPE ve SwiGLU",
         explanation: "Modern bir SLM'nin temel üç yapı taşını (Pre-RMSNorm, saat ibresi mantığıyla çalışan RoPE ve akıllı vana SwiGLU) temiz PyTorch modülleri olarak yazar ve tensör boyutlarını doğrular.",
         code: "class RMSNorm(nn.Module):\n    def __init__(self, dim: int, eps: float = 1e-6):\n        super().__init__()\n        self.eps = eps\n        self.weight = nn.Parameter(torch.ones(dim))\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        norm_x = x.float()\n        rms = torch.rsqrt(norm_x.pow(2).mean(-1, keepdim=True) + self.eps)\n        return (norm_x * rms).type_as(x) * self.weight\n\n\ndef precompute_rope_freqs(head_dim: int, max_seq_len: int, theta: float = 10000.0):\n    inv_freq = 1.0 / (theta ** (torch.arange(0, head_dim, 2).float() / head_dim))\n    positions = torch.arange(max_seq_len).float()\n    freqs = torch.outer(positions, inv_freq)\n    emb = torch.cat((freqs, freqs), dim=-1)\n    return emb.cos(), emb.sin()\n\n\ndef rotate_half(x: torch.Tensor) -> torch.Tensor:\n    half = x.shape[-1] // 2\n    return torch.cat((-x[..., half:], x[..., :half]), dim=-1)\n\n\ndef apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:\n    # x: (batch, heads, seq_len, head_dim) | cos, sin: (seq_len, head_dim)\n    cos = cos.unsqueeze(0).unsqueeze(0).type_as(x)\n    sin = sin.unsqueeze(0).unsqueeze(0).type_as(x)\n    return (x * cos) + (rotate_half(x) * sin)\n\n\nclass SwiGLU(nn.Module):\n    def __init__(self, dim: int, hidden_dim: int):\n        super().__init__()\n        self.gate_proj = nn.Linear(dim, hidden_dim, bias=False)\n        self.up_proj = nn.Linear(dim, hidden_dim, bias=False)\n        self.down_proj = nn.Linear(hidden_dim, dim, bias=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))\n\n\n# Hızlı boyut kontrolü\nsample_x = torch.randn(2, 16, 256)\nprint(\"RMSNorm çıktı boyutu:\", RMSNorm(256)(sample_x).shape)\nprint(\"SwiGLU çıktı boyutu :\", SwiGLU(256, 768)(sample_x).shape)\ncos, sin = precompute_rope_freqs(head_dim=64, max_seq_len=128)\nprint(\"RoPE cos/sin boyutu :\", cos.shape)"
       },

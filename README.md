@@ -1,4 +1,4 @@
-# Enterprise SLM Academy (2026 SOTA) — Standalone Self-Learning Course Site
+# Enterprise SLM Academy — Standalone Self-Learning Course Site
 
 Tamamen bağımsız, statik (sıfır build gerektiren) interaktif eğitim platformu.
 Tarayıcı `localStorage` kalıcılığı, JSON yedekleme/geri yükleme, 11 etkileşimli bileşen, 9 bölüm ve 8 indirilebilir Google Colab `.ipynb` defteri içerir.

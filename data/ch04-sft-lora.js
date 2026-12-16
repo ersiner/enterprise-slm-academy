@@ -158,7 +158,7 @@ window.SLM_CHAPTERS["ch04"] = {
     },
     {
       id: "sec-6",
-      title: "2026 SOTA Araç Zinciri: TRL + PEFT ve Unsloth Turbo",
+      title: "Modern Araç Zinciri: TRL + PEFT ve Unsloth Turbo",
       paragraphs: [
         "Pratikte kimse QLoRA eğitim döngüsünü sıfırdan yazmaz. Hugging Face ekosisteminin modern üçlüsü — <code>bitsandbytes</code> (4-bit NF4), <code>peft</code> (LoRA adaptörleri) ve <code>trl</code> (<code>SFTConfig</code> + <code>SFTTrainer</code>) — şeffaf, kararlı ve her donanımda çalışan endüstri standardıdır.",
         "Eğitim süresini yarıya indirmek ve VRAM'den ekstra %60 tasarruf etmek istediğinizde sahneye <strong>Unsloth</strong> çıkar. Unsloth, Triton ile elle optimize edilmiş özel GPU çekirdekleri (fused RoPE, RMSNorm ve cross-entropy) kullanır; doğrudan <code>trl.SFTTrainer</code> ile uyumludur ve ücretsiz T4 üzerinde bile <strong>~2× daha hızlı</strong> çalışır.",

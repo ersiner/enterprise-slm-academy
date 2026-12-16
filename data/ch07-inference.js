@@ -104,7 +104,7 @@ window.SLM_CHAPTERS["ch07"] = {
       bullets: [
         { label: "Gerçek Hız Kazancı:", text: "Genellikle 1.8×–3× hızlanma sağlar. Özellikle Bölüm 6'daki RAG kaynak atıfları, JSON şemaları, SQL ve kurumsal şablon metinleri gibi tahmin edilebilir metinlerde kabul oranı %80'in üzerine çıkar!" },
         { label: "Kritik Şart (Tokenizer Eşleşmesi):", text: "Klasik taslak-model yaklaşımında stajyer ve kıdemli model aynı tokenizer sözlüğünü paylaşmalıdır (örneğin Qwen/Qwen3-0.6B + Qwen/Qwen3-1.7B aynı ailedendir ve sorunsuz eşleşir)." },
-        { label: "2026 SOTA — EAGLE & Medusa / MTP:", text: "Ayrı bir taslak model yüklemek istemiyorsanız, EAGLE veya Medusa gibi yöntemler hedef modelin son katmanına yalnızca birkaç megabaytlık minik tahmin kafaları ekler. vLLM ve SGLang bu yöntemleri doğrudan destekler." }
+        { label: "Modern Alternatif — EAGLE & Medusa / MTP:", text: "Ayrı bir taslak model yüklemek istemiyorsanız, EAGLE veya Medusa gibi yöntemler hedef modelin son katmanına yalnızca birkaç megabaytlık minik tahmin kafaları ekler. vLLM ve SGLang bu yöntemleri doğrudan destekler." }
       ],
       codeSnippet: {
         title: "Hugging Face Transformers ile 5 Satırda Speculative Decoding",

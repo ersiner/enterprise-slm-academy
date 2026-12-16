@@ -268,7 +268,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kendi Hızında Uygulamalı Eğitim · 2026 SOTA</div>
+          <div class="hero-eyebrow">Kendi Hızında Uygulamalı Eğitim · 9 Bölüm · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.subtitle)}</h1>

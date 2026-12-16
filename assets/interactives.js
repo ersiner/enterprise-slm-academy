@@ -181,7 +181,7 @@
           <div class="kpi-tile"><div class="kpi-tile-label">Günlük Hayat Analojisi</div><div class="kpi-tile-val" style="font-size:0.92rem">${esc(b.analogy)}</div></div>
         </div>
         <p style="margin:0 0 0.65rem;font-size:0.9rem;color:var(--ink-secondary)"><strong>Ne yapar?</strong> ${esc(b.what)}</p>
-        <div class="callout intuition"><div class="callout-title">2026 SOTA Farkı</div><p>${esc(b.sota)}</p></div>
+        <div class="callout intuition"><div class="callout-title">Modern Mimari Farkı</div><p>${esc(b.sota)}</p></div>
       `;
     }
 
@@ -459,7 +459,7 @@
         verdict = "Chinchilla alt sınırına ulaştınız (" + (corpusM / modelM).toFixed(0) + " token/parametre). Sıfırdan eğitim çalışır; ancak 2026 SLM kalitesine çıkmak için FineWeb-Edu / FineWeb-2 TR karıştırarak veriyi over-training hedefine yaklaştırmak faydalıdır.";
         barCls = "";
       } else {
-        strategy = "Sıfırdan 2026 SOTA SLM Pretraining Uygun ✓";
+        strategy = "Sıfırdan Modern SLM Pretraining Uygun ✓";
         verdict = "Veriniz modern over-training bölgesinde (" + (corpusM / modelM).toFixed(0) + " token/parametre). Kendi özel tokenizer'ınızla sıfırdan yüksek kaliteli, hızlı çıkarım yapan bir SLM eğitebilirsiniz.";
         barCls = "";
       }
