@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated QA Validator for Enterprise SLM Academy.
+"""Automated QA Validator for Sıfırdan Canlıya SLM.
 
 Checks:
 1. All JS files load cleanly in Node.js with zero syntax/runtime errors.

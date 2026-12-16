@@ -1,4 +1,4 @@
-/* Enterprise SLM Academy — 12 Interactive Widgets (Natural Turkish prose, English technical terms)
+/* Sıfırdan Canlıya SLM — 12 Interactive Widgets (Natural Turkish prose, English technical terms)
  * All stateful controls (sliders, inputs, checkboxes) stay mounted in the DOM so dragging
  * and IME typing remain smooth without losing pointer capture or focus.
  */

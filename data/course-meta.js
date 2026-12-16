@@ -1,10 +1,10 @@
-/* Enterprise SLM Academy — Course Metadata, Datasets Hub, Open Models & Glossary */
+/* Sıfırdan Canlıya SLM — Course Metadata, Datasets Hub, Open Models & Glossary */
 window.SLM_CHAPTERS = window.SLM_CHAPTERS || {};
 
 window.SLM_COURSE_META = {
-  title: "Enterprise SLM Academy",
-  subtitle: "Enterprise SLM: From Scratch to Production",
-  tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, gerçek open dataset'ler, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi Enterprise SLM'inizi inşa edin.",
+  title: "Sıfırdan Canlıya SLM",
+  subtitle: "Small Language Model'ler için Mimari, Pre-train, Fine-tune ve Devreye Alma",
+  tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, gerçek open dataset'ler, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi SLM'inizi geliştirip devreye alın.",
   version: "2026.1",
   language: "tr",
   githubRepo: "ersiner/enterprise-slm-academy",

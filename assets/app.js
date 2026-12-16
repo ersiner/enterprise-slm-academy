@@ -1,4 +1,4 @@
-/* Enterprise SLM Academy — Main SPA Controller & Learning Engine */
+/* Sıfırdan Canlıya SLM — Main SPA Controller & Learning Engine */
 (function () {
   "use strict";
 
@@ -349,7 +349,8 @@
           <div class="hero-eyebrow">Self-Paced Pratik Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
-              <h1>${esc(meta.subtitle)}</h1>
+              <h1>${esc(meta.title)}</h1>
+              <p style="font-size:1.06rem;font-weight:600;color:var(--accent);margin:-0.25rem 0 0.65rem">${esc(meta.subtitle)}</p>
               <p class="lead">${esc(meta.tagline)}</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-hero-resume">${esc(ctaLabel)}</button>
