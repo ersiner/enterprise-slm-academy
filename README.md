@@ -1,7 +1,7 @@
 # Sıfırdan Canlıya SLM — Small Language Model'ler için Mimari, Pre-train, Fine-tune ve Devreye Alma
 
 Tamamen bağımsız, statik (sıfır build gerektiren) interaktif SLM eğitim platformu.
-Tarayıcı `localStorage` + `here.now` Site Data cloud sync, JSON backup/restore, 12 interaktif widget, 9 ana bölüm (Bölüm 00–08) + 2 ön koşul eki (Appendix A: Essential Python, Appendix B: PyTorch Essentials) ve 10 runnable Google Colab `.ipynb` notebook içerir.
+Tarayıcı `localStorage` + `here.now` Site Data cloud sync, JSON backup/restore, 12 interaktif widget, 9 ana bölüm (Bölüm 00–08) + 2 ön koşul eki (Ek A: ML ve SLM için Temel Python, Ek B: LLM ve SLM için Temel PyTorch) ve 10 runnable Google Colab `.ipynb` notebook içerir.
 
 - **Canlı Site (`here.now`):** https://dusty-mortar-4wc2.here.now/
 - **GitHub Repository:** https://github.com/ersiner/enterprise-slm-academy

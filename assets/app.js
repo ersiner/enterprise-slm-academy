@@ -51,13 +51,13 @@
 
   function moduleKickerLabel(ch) {
     if (!ch) return "";
-    if (isAppendixModule(ch)) return "APPENDIX " + (ch.code || "");
+    if (isAppendixModule(ch)) return "EK " + (ch.code || "");
     return "BÖLÜM " + String(ch.number).padStart(2, "0");
   }
 
   function moduleShortRef(ch) {
     if (!ch) return "";
-    if (isAppendixModule(ch)) return "Appendix " + (ch.code || "");
+    if (isAppendixModule(ch)) return "Ek " + (ch.code || "");
     return "Bölüm " + String(ch.number).padStart(2, "0");
   }
 
@@ -189,7 +189,7 @@
         if (targetSec) targetSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 40);
     } else if (!options.preserveScroll) {
-      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0);
     }
   }
 
@@ -276,11 +276,11 @@
     }
 
     if (appOrder.length) {
-      html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Ön Koşullar (Appendix A–B)</div>`;
+      html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Ön Koşullar (Ek A–B)</div>`;
       appOrder.forEach(function (appId) { html += renderNavModule(appId); });
     }
 
-    html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Müfredat (${order.length} Bölüm)</div>`;
+    html += `<div class="sidebar-section-label" style="margin-top:0.55rem">İçerik (${order.length} Bölüm)</div>`;
     order.forEach(function (chId) { html += renderNavModule(chId); });
 
     nav.innerHTML = html;
@@ -353,7 +353,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kendi Hızınızda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
+          <div class="hero-eyebrow">Kendi Hızınızda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Ek Bölüm" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.title)}</h1>
@@ -392,14 +392,14 @@
 
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
-            <h2>Ön Koşul Ekleri (Appendix A &amp; B — Opsiyonel Başlangıç)</h2>
-            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana müfredattaki %100 ilerleme puanınızı engellemez.</p>
+            <h2>Ön Koşul Ekleri (Ek A &amp; Ek B — Opsiyonel Başlangıç)</h2>
+            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
         ` : ""}
 
         <section style="margin-bottom:2.25rem">
-          <h2>Eğitim Müfredatı (${order.length} Bölüm)</h2>
+          <h2>Eğitim İçeriği (${order.length} Bölüm)</h2>
           <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Her bölümde sade ve pratik anlatım, interaktif widget, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
           <div class="roadmap-grid">${cardsHtml}</div>
         </section>
@@ -586,7 +586,7 @@
         ? `
           <div class="callout tip" style="margin-bottom:1.25rem">
             <div class="callout-title">Python veya PyTorch Ön Koşuluna mı İhtiyacınız Var?</div>
-            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials</strong></a> ekine geçip geri dönebilirsiniz.</p>
+            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Ek A: Temel Python</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Ek B: Temel PyTorch</strong></a> ekine geçip geri dönebilirsiniz.</p>
           </div>
         `
         : "";
@@ -1170,7 +1170,7 @@
         <section class="stats-strip" aria-label="Özet metrikler">
           <div class="stat-card">
             <div class="stat-value">${stats.completedChapters} / ${stats.totalChapters}</div>
-            <div class="stat-label">Ana Bölüm (+${stats.completedAppendices}/${stats.totalAppendices} Appendix)</div>
+            <div class="stat-label">Ana Bölüm (+${stats.completedAppendices}/${stats.totalAppendices} Ek)</div>
           </div>
           <div class="stat-card">
             <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises} (%${quizPct})</div>
@@ -1183,7 +1183,7 @@
         </section>
 
         <section style="margin-bottom:2.2rem">
-          <h2>Bölüm ve Appendix Bazlı Durumunuz</h2>
+          <h2>Bölüm ve Ek Bazlı Durumunuz</h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Modül</th><th>Başlık</th><th>Durum</th><th>Quiz</th><th>Colab Lab</th><th>İşlem</th></tr></thead>

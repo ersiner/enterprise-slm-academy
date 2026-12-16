@@ -12,7 +12,7 @@ window.SLM_CHAPTERS["ch00"] = {
   prevChapterId: null,
   nextChapterId: "ch01",
   bridgeFromPrev: null,
-  bridgeToNext: "Büyük resmi netleştirdik ve Colab GPU ortamımızı doğruladık. Python veya PyTorch tarafında kısa bir tazeleme yapmak isterseniz önce Appendix A (Essential Python) ve Appendix B (PyTorch Essentials) ek bölümlerine göz atabilirsiniz. Hazır hissettiğinizde bir sonraki bölümde bir SLM'nin iç yapısına ineceğiz: Tek bir token'ın modelin içine girip modern Transformer bloklarından nasıl geçtiğini korkutucu formüller olmadan, adım adım görsel bir akışla keşfedeceğiz.",
+  bridgeToNext: "Büyük resmi netleştirdik ve Colab GPU ortamımızı doğruladık. Python veya PyTorch tarafında kısa bir tazeleme yapmak isterseniz önce Ek A (Temel Python) ve Ek B (Temel PyTorch) ek bölümlerine göz atabilirsiniz. Hazır hissettiğinizde bir sonraki bölümde bir SLM'nin iç yapısına ineceğiz: Tek bir token'ın modelin içine girip modern Transformer bloklarından nasıl geçtiğini korkutucu formüller olmadan, adım adım görsel bir akışla keşfedeceğiz.",
   objectives: [
     "Kurumsal senaryolarda 0.5B–3B arası Small Language Model'lerin (SLM) neden dev bulut LLM API'lerine göre stratejik avantaj sağladığını kavrayacaksınız.",
     "SLM eğitmek için \"Foundation Model araştırmacısı\" ile \"pratik SLM mühendisi\" arasındaki farkı netleştirip gerçekten ne kadar matematik gerektiğini göreceksiniz.",
@@ -72,7 +72,7 @@ window.SLM_CHAPTERS["ch00"] = {
       paragraphs: [
         "Birçok yazılım mühendisi, veri analisti ve ürün geliştirici yapay zeka dünyasına girmekten sırf üniversite yıllarındaki karmaşık matris türevleri ve çok değişkenli kalkülüs korkusu yüzünden çekinir. Size en başından tamamen dürüst bir cevap verelim: <strong>Pratikte enterprise SLM eğitmek, fine-tuning yapmak ve production'a almak için ileri matematik bilmeniz GEREKMİYOR!</strong>",
         "Burada iki farklı rolü birbirinden net biçimde ayırmak gerekir. Yeni bir attention mekanizması veya optimizasyon teorisi icat eden <em>Foundation Model araştırmacısı</em> ileri matematik kullanır. Ancak günümüzün olgun açık kaynak araçlarıyla (<code>PyTorch</code>, <code>Hugging Face TRL</code>, <code>Unsloth</code>, <code>vLLM</code>, <code>llama.cpp</code>) çalışan <em>Pratik SLM Mühendisi</em> için türev hesaplamak yerine <strong>sağlam mühendislik kavrayışı, doğru deney tasarımı ve dört işlem seviyesinde bellek/maliyet hesabı</strong> çok daha değerlidir.",
-        "Aynı şey Python ve PyTorch pratiği için de geçerlidir: Kod bloklarını okurken veya kendi deneyinizi kurarken temel Python kalıplarını ya da tensor/<code>nn.Module</code> yapısını hızlıca tazelemek isterseniz, istediğiniz an yan menüden <strong>Appendix A (Essential Python)</strong> ve <strong>Appendix B (PyTorch Essentials)</strong> ek bölümlerine göz atabilirsiniz."
+        "Aynı şey Python ve PyTorch pratiği için de geçerlidir: Kod bloklarını okurken veya kendi deneyinizi kurarken temel Python kalıplarını ya da tensor/<code>nn.Module</code> yapısını hızlıca tazelemek isterseniz, istediğiniz an yan menüden <strong>Ek A (Temel Python)</strong> ve <strong>Ek B (Temel PyTorch)</strong> ek bölümlerine göz atabilirsiniz."
       ],
       bullets: [
         {

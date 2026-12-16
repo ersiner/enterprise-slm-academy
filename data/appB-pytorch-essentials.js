@@ -7,14 +7,14 @@ window.SLM_CHAPTERS["appB"] = {
   code: "B",
   number: 102,
   slug: "pytorch-essentials",
-  title: "Appendix B: PyTorch Essentials for LLMs & SLMs",
+  title: "Ek B: LLM ve SLM için Temel PyTorch",
   subtitle: "Tensor ve [B, T, D] shape okuma, GPU/VRAM, Autograd, nn.Module, DataLoader, training loop anatomisi ve mixed precision — Bölüm 01'e geçmeden önce PyTorch'u sıfırdan kavramak",
   duration: "75 dk · Colab T4 GPU (veya CPU)",
   difficulty: "Ön Koşul · Temel",
   tags: ["PyTorch", "Tensor", "Autograd", "nn.Module", "DataLoader", "Mixed Precision"],
   prevChapterId: "appA",
   nextChapterId: "ch01",
-  bridgeFromPrev: "Appendix A'da NumPy array'leri, shape okuma ve broadcasting mantığını oturttuk. PyTorch Tensor'ları aslında bu NumPy bilginizin birebir karşılığıdır — üzerine yalnızca iki kritik yetenek ekler: tek satırda GPU hızlandırması ve model parametrelerini eğitmek için otomatik gradient takibi (Autograd).",
+  bridgeFromPrev: "Ek A'da NumPy array'leri, shape okuma ve broadcasting mantığını oturttuk. PyTorch Tensor'ları aslında bu NumPy bilginizin birebir karşılığıdır — üzerine yalnızca iki kritik yetenek ekler: tek satırda GPU hızlandırması ve model parametrelerini eğitmek için otomatik gradient takibi (Autograd).",
   bridgeToNext: "Artık LLM ve SLM kod tabanlarında karşınıza çıkacak her PyTorch yapı taşını (<code>nn.Module</code>, <code>[B, T, D]</code> tensor shape dönüşümleri, <code>CrossEntropyLoss</code>, <code>AdamW</code> ve <code>autocast</code>) tanıyorsunuz. Bölüm 01'de tam olarak bu yapı taşlarını kullanarak <code>RMSNorm</code>, <code>RoPE</code>, <code>GQA</code> ve <code>SwiGLU</code> katmanlarını sıfırdan yazacağız.",
   objectives: [
     "Bir LLM veya SLM kodunda gördüğünüz <code>[B, T, D]</code> ve <code>[B, H, T, head_dim]</code> tensor shape dönüşümlerini (<code>view</code>, <code>reshape</code>, <code>transpose</code>, <code>permute</code>, broadcasting) tek bakışta okuyabileceksiniz.",
@@ -33,7 +33,7 @@ window.SLM_CHAPTERS["appB"] = {
       id: "appb-tensors-shapes",
       title: "1. Tensor ve [B, T, D] Shape Okuma Rehberi",
       paragraphs: [
-        "Appendix A'dan hatırladığınız NumPy <code>ndarray</code> nesnesi neyse, PyTorch'taki <strong>Tensor</strong> da tam olarak odur: çok boyutlu sayısal bir dizi (matrisin genelleştirilmiş hali). <code>torch.tensor</code>, <code>torch.zeros</code>, <code>torch.randn</code> ve <code>torch.arange</code> fonksiyonları NumPy'daki ikizleriyle neredeyse aynı imzaya sahiptir.",
+        "Ek A'dan hatırladığınız NumPy <code>ndarray</code> nesnesi neyse, PyTorch'taki <strong>Tensor</strong> da tam olarak odur: çok boyutlu sayısal bir dizi (matrisin genelleştirilmiş hali). <code>torch.tensor</code>, <code>torch.zeros</code>, <code>torch.randn</code> ve <code>torch.arange</code> fonksiyonları NumPy'daki ikizleriyle neredeyse aynı imzaya sahiptir.",
         "LLM ve SLM kodlarını okurken kafanızı en çok rahatlatacak alışkanlık, her satırda tensor'ın <strong>shape</strong> bilgisini takip etmektir. Bir dil modelinin neredeyse her katmanında veri üç boyutlu <code>[B, T, D]</code> kalıbıyla akar: <code>B</code> (batch size) aynı anda işlenen örnek sayısını, <code>T</code> (sequence length) her örnekteki token sayısını, <code>D</code> (hidden dimension) ise her token'ı temsil eden feature vector'ünün uzunluğunu verir.",
         "Bunu bir ofis masası gibi düşünebilirsiniz: masada aynı anda <code>B = 4</code> müşteri dosyası açık, her dosyada <code>T = 128</code> token (kelime veya kelime parçası) var ve her token <code>D = 576</code> sayıdan oluşan bir anlam kartıyla temsil ediliyor. Attention katmanına girildiğinde ise bu <code>D</code> uzunluğundaki kart birden fazla paralel bakış açısına (head) bölünür: <code>[B, T, D]</code> → <code>[B, T, H, head_dim]</code> → <code>[B, H, T, head_dim]</code>! Bu dönüşümü bir kez gözünüzde canlandırdığınızda Bölüm 01'deki tüm Attention kodlarını zahmetsizce okuyacaksınız."
       ],
@@ -56,7 +56,7 @@ window.SLM_CHAPTERS["appB"] = {
         },
         {
           label: "Broadcasting:",
-          text: "Appendix A'daki kuralın aynısıdır: PyTorch eksik veya 1 uzunluğundaki eksenleri kopyalamadan otomatik hizalar. <code>[B, T, D]</code> tensor'ına <code>[D]</code> boyutunda bir bias eklemek tek <code>+</code> operatörüyle çalışır."
+          text: "Ek A'daki kuralın aynısıdır: PyTorch eksik veya 1 uzunluğundaki eksenleri kopyalamadan otomatik hizalar. <code>[B, T, D]</code> tensor'ına <code>[D]</code> boyutunda bir bias eklemek tek <code>+</code> operatörüyle çalışır."
         }
       ],
       callout: {

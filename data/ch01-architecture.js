@@ -132,8 +132,8 @@ window.SLM_CHAPTERS["ch01"] = {
       ],
       callout: {
         type: "tip",
-        title: "PyTorch Kodu İçin Hızlı Tazeleme: Appendix B",
-        text: "Aşağıdaki <code>RMSNorm</code> ve <code>SwiGLU</code> blokları standart PyTorch <code>nn.Module</code> sınıflarıdır. <code>nn.Module</code>, <code>nn.Parameter</code>, tensor shape veya temel Python kalıplarını hızlıca tazelemek isterseniz yan menüden <strong>Appendix A (Essential Python)</strong> ve <strong>Appendix B (PyTorch Essentials)</strong> bölümlerine göz atıp doğrudan buraya dönebilirsiniz."
+        title: "PyTorch Kodu İçin Hızlı Tazeleme: Ek B",
+        text: "Aşağıdaki <code>RMSNorm</code> ve <code>SwiGLU</code> blokları standart PyTorch <code>nn.Module</code> sınıflarıdır. <code>nn.Module</code>, <code>nn.Parameter</code>, tensor shape veya temel Python kalıplarını hızlıca tazelemek isterseniz yan menüden <strong>Ek A (Temel Python)</strong> ve <strong>Ek B (Temel PyTorch)</strong> bölümlerine göz atıp doğrudan buraya dönebilirsiniz."
       },
       codeSnippet: {
         title: "Modern RMSNorm ve SwiGLU Gerçekte Sadece Bu Kadar Temiz!",
@@ -195,7 +195,7 @@ window.SLM_CHAPTERS["ch01"] = {
     ],
     setupSteps: [
       "Yukarıdaki '⬇ Hazır .ipynb Dosyasını İndir' butonuyla 01_modern_slm_architecture.ipynb dosyasını indirin veya Google Colab'de yeni bir defter açın.",
-      "PyTorch <code>nn.Module</code>, tensor shape ve Python <code>dataclass</code> kalıplarını tazelemek isterseniz başlamadan önce <strong>Appendix A (Essential Python)</strong> ve <strong>Appendix B (PyTorch Essentials)</strong> ek bölümlerine göz atabilirsiniz.",
+      "PyTorch <code>nn.Module</code>, tensor shape ve Python <code>dataclass</code> kalıplarını tazelemek isterseniz başlamadan önce <strong>Ek A (Temel Python)</strong> ve <strong>Ek B (Temel PyTorch)</strong> ek bölümlerine göz atabilirsiniz.",
       "Runtime → Change runtime type → T4 GPU seçin (bu lab CPU'da da sorunsuz çalışır, GPU ile çok daha hızlıdır).",
       "Hücreleri sırayla çalıştırarak hem kendi ModernSLM bloğunuzu hem de gerçek open-weight SLM'lerin iç yapısını doğrulayın."
     ],

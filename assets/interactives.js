@@ -117,7 +117,7 @@
    * --------------------------------------------------------------- */
   function renderGpuPlanner(container) {
     const tasks = [
-      { label: "Kurs Lab'ları & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Ücretsiz Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Appendix A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
+      { label: "Kurs Lab'ları & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Ücretsiz Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Ek A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
       { label: "From-Scratch 125M Pretraining (2.5B tok)", vram: "24–40 GB", rec: "Modal / RunPod L40S veya A100", cost: "~$12 – $28 (tek seferlik)", note: "Önce Colab T4'te TinyStories ile 10 dk test edin, ardından tam ölçekli run'ı cloud GPU'da başlatın." },
       { label: "3B–8B Enterprise QLoRA + DPO", vram: "16–24 GB", rec: "Colab Pro L4 (24 GB) veya Modal A10G", cost: "~$2 – $8 / deney", note: "Unsloth + 4-bit QLoRA ile 1–2 saatte yüksek kaliteli production model elde edebilirsiniz." },
       { label: "Offline Inference (Edge)", vram: "1–2 GB RAM", rec: "Kendi Laptop'unuz / Telefonunuz", cost: "$0 / ay", note: "Q4_K_M GGUF formatındaki 1.7B model yalnızca ~1.1 GB RAM ile internetsiz çalışır." }

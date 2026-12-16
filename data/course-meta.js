@@ -34,11 +34,11 @@ window.SLM_COURSE_META = {
     },
     {
       step: "2. Tek Tıkla Colab'de Açın (veya İndirin)",
-      detail: "Bölüm 01–08 ve Appendix A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Tek Tıkla Google Colab'de Aç' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
+      detail: "Bölüm 01–08 ve Ek A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Tek Tıkla Google Colab'de Aç' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
     },
     {
       step: "3. GPU Runtime Seçin",
-      detail: "Colab menüsünden Runtime → Change runtime type → T4 GPU (veya Colab Pro'da L4/A100) seçip kaydedin. Appendix A tamamen CPU üzerinde de çalışır."
+      detail: "Colab menüsünden Runtime → Change runtime type → T4 GPU (veya Colab Pro'da L4/A100) seçip kaydedin. Ek A tamamen CPU üzerinde de çalışır."
     },
     {
       step: "4. Kendi Verinizi Bağlayın (Opsiyonel)",

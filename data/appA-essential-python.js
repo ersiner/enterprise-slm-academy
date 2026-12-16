@@ -7,7 +7,7 @@ window.SLM_CHAPTERS["appA"] = {
   code: "A",
   number: 101,
   slug: "essential-python",
-  title: "Appendix A: Essential Python for ML & SLM",
+  title: "Ek A: ML ve SLM için Temel Python",
   subtitle: "Modern Python idiom'ları, generator streaming, dataclass/JSONL data pipeline, context manager ve NumPy vectorization — SLM kodlarını rahat okuyup yazmak için temel araç kutusu",
   duration: "45 dk · CPU Colab Lab",
   difficulty: "Ön Koşul · Başlangıç",
@@ -15,7 +15,7 @@ window.SLM_CHAPTERS["appA"] = {
   prevChapterId: "ch00",
   nextChapterId: "appB",
   bridgeFromPrev: "Bölüm 00'da enterprise SLM yol haritamızı netleştirdik. İyi haber şu: SLM geliştirmek için yılların Python uzmanı olmanız gerekmiyor. Bu ek bölümde, gerçek PyTorch ve Hugging Face script'lerinin %95'inde tekrar tekrar karşınıza çıkan o en kritik %20'lik Python kalıplarını doğrudan ML örnekleriyle öğreneceksiniz.",
-  bridgeToNext: "NumPy array'lerinde vectorization, <code>shape</code> okuma ve broadcasting alışkanlığını oturttunuz. Appendix B'de bu bilgiyi doğrudan GPU dünyasına taşıyacağız: PyTorch <code>Tensor</code>'ları, CUDA/VRAM yönetimi ve <code>autograd</code> mekanizması aslında NumPy'nin GPU hızlandırmalı ve otomatik türev alabilen kardeşi gibi çalışır.",
+  bridgeToNext: "NumPy array'lerinde vectorization, <code>shape</code> okuma ve broadcasting alışkanlığını oturttunuz. Ek B'de bu bilgiyi doğrudan GPU dünyasına taşıyacağız: PyTorch <code>Tensor</code>'ları, CUDA/VRAM yönetimi ve <code>autograd</code> mekanizması aslında NumPy'nin GPU hızlandırmalı ve otomatik türev alabilen kardeşi gibi çalışır.",
   objectives: [
     "<code>list</code>/<code>dict</code> comprehension, <code>*args</code>/<code>**kwargs</code> unpacking, <code>zip</code> ve <code>enumerate</code> kalıplarını okuyup Hugging Face config ve dataset dönüşümlerinde akıcı biçimde kullanabileceksiniz.",
     "<code>@dataclass</code>, type hint, <code>pathlib.Path</code> ve JSONL formatıyla SFT/DPO dataset'lerini satır bazında güvenli okuyup bozuk kayıtları ayıklayan bir data pipeline kurabileceksiniz.",
@@ -238,7 +238,7 @@ window.SLM_CHAPTERS["appA"] = {
       },
       callout: {
         type: "tip",
-        title: "Appendix B'ye Direkt Hazırlık: NumPy Bilen PyTorch'un Yarısını Bilir",
+        title: "Ek B'ye Direkt Hazırlık: NumPy Bilen PyTorch'un Yarısını Bilir",
         text: "NumPy'deki <code>.shape</code>, <code>.dtype</code>, <code>@</code> matris çarpımı, <code>axis=-1</code>, <code>keepdims=True</code> ve sağdan sola broadcasting kuralları PyTorch <code>Tensor</code>'larında neredeyse birebir aynıdır — yalnızca <code>axis</code> yerine <code>dim</code>, <code>keepdims</code> yerine <code>keepdim</code> yazılır."
       },
       codeSnippet: {
