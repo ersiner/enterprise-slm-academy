@@ -1315,23 +1315,25 @@ tr:last-child td {
 }
 .vis-sub {
   fill: var(--ink-muted);
+  color: var(--ink-muted);
   font-size: 10px;
   font-weight: 500;
   pointer-events: none;
 }
 .vis-mono {
   fill: var(--ink);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
   pointer-events: none;
 }
-.vis-mono.is-accent { fill: var(--accent); }
-.vis-mono.is-amber { fill: var(--amber); }
-.vis-mono.is-info { fill: var(--info); }
-.vis-mono.is-success { fill: var(--success); }
-.vis-mono.is-danger { fill: var(--danger); }
-.vis-mono.is-muted { fill: var(--ink-muted); }
+.vis-mono.is-accent { fill: var(--accent); color: var(--accent); }
+.vis-mono.is-amber { fill: var(--amber); color: var(--amber); }
+.vis-mono.is-info { fill: var(--info); color: var(--info); }
+.vis-mono.is-success { fill: var(--success); color: var(--success); }
+.vis-mono.is-danger { fill: var(--danger); color: var(--danger); }
+.vis-mono.is-muted { fill: var(--ink-muted); color: var(--ink-muted); }
 
 .vis-edge {
   stroke: var(--border-strong);
@@ -1474,6 +1476,7 @@ tr:last-child td {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 4px;
+  min-width: 460px;
 }
 .vis-page-cell {
   font-family: var(--font-mono);

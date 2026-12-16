@@ -85,9 +85,10 @@
       const isEager = mode === "eager";
       const inRamDocs = isEager ? step : (secondPass ? 0 : (step > 0 ? Math.min(batchSize, ((step - 1) % batchSize) + 1) : 0));
       const ramGB = isEager ? (step * 1.15) : (inRamDocs * 0.002);
-      const isOom = isEager && ramGB >= 12.0;
-      const batchesDone = secondPass ? 0 : Math.floor(step / batchSize);
-      const ramPct = Math.min(100, isEager ? (ramGB / 12.7) * 100 : Math.max(2, inRamDocs * 2));
+      const isOom = isEager && ramGB >= 12.7;
+      const batchesDone = (secondPass || isEager) ? 0 : Math.floor(step / batchSize);
+      const ramPct = Math.min(100, isEager ? (ramGB / 14.0) * 100 : Math.max(2, inRamDocs * 2));
+      const ceilingX = Math.round(16 + (12.7 / 14.0) * 670); // 624
 
       const activeStage = secondPass ? -1 : (step === 0 ? 0 : (isEager ? 1 : ((step % 3) + 1)));
       const edgeCls = (step > 0 && !secondPass && !isOom) ? "vis-edge is-active is-flow" : "vis-edge";
@@ -97,44 +98,44 @@
           ${V.arrowDefs("ls")}
           <rect x="16" y="28" width="145" height="68" rx="8" class="vis-node ${activeStage === 0 ? "is-active" : "is-info"}"></rect>
           <text x="88" y="54" text-anchor="middle" class="vis-label">1. JSONL Corpus</text>
-          <text x="88" y="72" text-anchor="middle" class="vis-mono is-muted">1M docs on disk</text>
-          <text x="88" y="86" text-anchor="middle" class="vis-sub">Read: ${step}/${totalDocs} sample</text>
+          <text x="88" y="72" text-anchor="middle" class="vis-mono is-muted">12M docs on disk</text>
+          <text x="88" y="86" text-anchor="middle" class="vis-sub">Read: ${step}/${totalDocs} chunks</text>
 
-          <line x1="161" y1="62" x2="218" y2="62" class="${edgeCls}" marker-end="url(#ls-arr${step > 0 && !secondPass ? "-accent" : ""})"></line>
+          <line x1="161" y1="62" x2="218" y2="62" class="${edgeCls}" marker-end="url(#ls-arr${step > 0 && !secondPass && !isOom ? "-accent" : ""})"></line>
 
           <rect x="220" y="28" width="160" height="68" rx="8" class="vis-node ${isOom ? "is-danger" : (activeStage === 1 ? "is-active" : (isEager && step > 0 ? "is-amber" : ""))}"></rect>
           <text x="300" y="52" text-anchor="middle" class="vis-label">${isEager ? "2. Python [list]" : "2. yield Filter"}</text>
-          <text x="300" y="70" text-anchor="middle" class="vis-mono ${isOom ? "is-danger" : "is-accent"}">${isEager ? "Buffered: " + step + "×1M" : "In flight: " + (step > 0 && !secondPass ? "1 doc" : "0")}</text>
-          <text x="300" y="85" text-anchor="middle" class="vis-sub">${isEager ? "Holds entire corpus" : "1 line → clean → yield"}</text>
+          <text x="300" y="70" text-anchor="middle" class="vis-mono ${isOom ? "is-danger" : "is-accent"}">${isEager ? "Buffered: " + step + "M / 12M" : "In flight: " + (step > 0 && !secondPass ? "1 doc" : "0")}</text>
+          <text x="300" y="85" text-anchor="middle" class="vis-sub">${isEager ? "Must finish list first" : "1 line → clean → yield"}</text>
 
-          <line x1="380" y1="62" x2="438" y2="62" class="${isOom ? "vis-edge is-danger" : edgeCls}" marker-end="url(#ls-arr${isOom ? "-danger" : (step > 0 && !secondPass ? "-accent" : "")})"></line>
+          <line x1="380" y1="62" x2="438" y2="62" class="${isOom ? "vis-edge is-danger" : (isEager ? "vis-edge is-muted" : edgeCls)}" marker-end="url(#ls-arr${isOom ? "-danger" : (!isEager && step > 0 && !secondPass ? "-accent" : "")})"></line>
 
-          <rect x="440" y="28" width="118" height="68" rx="8" class="vis-node ${activeStage === 2 ? "is-active" : ""}"></rect>
+          <rect x="440" y="28" width="118" height="68" rx="8" class="vis-node ${isEager ? "is-muted" : (activeStage === 2 ? "is-active" : "")}"></rect>
           <text x="499" y="54" text-anchor="middle" class="vis-label">3. Batcher</text>
           <text x="499" y="72" text-anchor="middle" class="vis-mono">B = ${batchSize}</text>
-          <text x="499" y="86" text-anchor="middle" class="vis-sub">Slot: ${secondPass ? 0 : (step % batchSize)}/${batchSize}</text>
+          <text x="499" y="86" text-anchor="middle" class="vis-sub">${isEager ? "Waiting for list" : "Slot: " + (secondPass ? 0 : (step % batchSize)) + "/" + batchSize}</text>
 
-          <line x1="558" y1="62" x2="594" y2="62" class="${batchesDone > 0 ? "vis-edge is-active" : "vis-edge"}" marker-end="url(#ls-arr${batchesDone > 0 ? "-accent" : ""})"></line>
+          <line x1="558" y1="62" x2="594" y2="62" class="${batchesDone > 0 ? "vis-edge is-active" : "vis-edge is-muted"}" marker-end="url(#ls-arr${batchesDone > 0 ? "-accent" : ""})"></line>
 
-          <rect x="596" y="28" width="90" height="68" rx="8" class="vis-node ${secondPass ? "is-amber" : (batchesDone > 0 ? "is-success" : "")}"></rect>
+          <rect x="596" y="28" width="90" height="68" rx="8" class="vis-node ${isOom ? "is-danger" : (secondPass ? "is-amber" : (batchesDone > 0 ? "is-success" : "is-muted"))}"></rect>
           <text x="641" y="54" text-anchor="middle" class="vis-label">4. GPU</text>
-          <text x="641" y="72" text-anchor="middle" class="vis-mono ${secondPass ? "is-amber" : "is-success"}">${secondPass ? "0 batches" : batchesDone + " batches"}</text>
-          <text x="641" y="86" text-anchor="middle" class="vis-sub">${secondPass ? "EOF Exhausted" : "Ready"}</text>
+          <text x="641" y="72" text-anchor="middle" class="vis-mono ${isOom ? "is-danger" : (secondPass ? "is-amber" : (batchesDone > 0 ? "is-success" : "is-muted"))}">${isOom ? "0 (OOM!)" : (secondPass ? "0 batches" : batchesDone + " batches")}</text>
+          <text x="641" y="86" text-anchor="middle" class="vis-sub">${isOom ? "Blocked" : (secondPass ? "EOF Exhausted" : (isEager ? "Starved" : "Ready"))}</text>
 
-          <!-- Colab RAM Bar -->
+          <!-- Colab RAM Bar (0..14 GB scale; ceiling at 12.7 GB) -->
           <text x="16" y="128" class="vis-mono is-muted">Colab CPU RAM Footprint (Limit: 12.7 GB)</text>
           <text x="686" y="128" text-anchor="end" class="vis-mono ${isOom ? "is-danger" : (isEager && step > 0 ? "is-amber" : "is-accent")}">${isEager ? ramGB.toFixed(1) + " GB" + (isOom ? " — OOM CRASH!" : "") : (inRamDocs * 18) + " KB (O(1) Flat)"}</text>
           <rect x="16" y="138" width="670" height="18" rx="5" fill="var(--surface)" stroke="var(--border-strong)"></rect>
-          <rect x="16" y="138" width="${Math.max(4, (670 * ramPct) / 100)}" height="18" rx="5" fill="${isOom ? "var(--danger)" : (isEager ? "var(--amber)" : "var(--accent)")}"></rect>
-          <line x1="646" y1="133" x2="646" y2="161" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2"></line>
-          <text x="642" y="174" text-anchor="end" class="vis-sub">12.7 GB Colab RAM Ceiling</text>
+          <rect x="16" y="138" width="${Math.max(4, Math.round((670 * ramPct) / 100))}" height="18" rx="5" fill="${isOom ? "var(--danger)" : (isEager ? "var(--amber)" : "var(--accent)")}"></rect>
+          <line x1="${ceilingX}" y1="133" x2="${ceilingX}" y2="161" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="3 2"></line>
+          <text x="${ceilingX - 4}" y="174" text-anchor="end" class="vis-sub">12.7 GB Colab RAM Ceiling</text>
         </svg>
       `;
 
       kpis.innerHTML = `
         <div class="kpi-tile"><div class="kpi-tile-label">Execution Mode</div><div class="kpi-tile-val" style="font-size:0.9rem">${isEager ? "Eager List" : "Lazy Generator"}</div></div>
         <div class="kpi-tile"><div class="kpi-tile-label">Peak RAM Usage</div><div class="kpi-tile-val" style="font-size:0.9rem;color:${isOom ? "var(--danger)" : "var(--accent)"}">${isEager ? ramGB.toFixed(1) + " GB" : (inRamDocs * 18) + " KB"}</div></div>
-        <div class="kpi-tile"><div class="kpi-tile-label">Batches Emitted</div><div class="kpi-tile-val" style="font-size:0.9rem">${secondPass ? "0 (Exhausted)" : batchesDone}</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-label">Batches Emitted</div><div class="kpi-tile-val" style="font-size:0.9rem;color:${isOom ? "var(--danger)" : "var(--ink)"}">${isOom ? "0 (OOM Crash)" : (secondPass ? "0 (Exhausted)" : (isEager ? "0 (Waiting for list)" : batchesDone))}</div></div>
       `;
 
       cap.className = "vis-caption" + (isOom ? " is-warn" : (secondPass ? " is-amber" : " is-ok"));
@@ -143,7 +144,7 @@
       } else if (isOom) {
         cap.innerHTML = "<strong>Colab OOM Crash:</strong> <code>[json.loads(line) for line in f]</code> tüm veri setini tek seferde RAM'e doldurur; ilk batch bile GPU'ya ulaşmadan 12.7 GB sınırı aşılır.";
       } else if (isEager) {
-        cap.innerHTML = "<strong>Eager Mode:</strong> Her yeni satır RAM'deki devasa listede birikmeye devam ediyor. <code>Play</code> veya <code>Step +1</code> ile 12.7 GB Colab sınırına nasıl çarptığını görün.";
+        cap.innerHTML = "<strong>Eager Mode:</strong> Liste tamamlanmadan batcher'a tek satır bile geçemez; her yeni parça RAM'de birikiyor. <code>Play</code> veya <code>Step +1</code> ile 12.7 GB Colab sınırına nasıl çarptığını görün.";
       } else {
         cap.innerHTML = "<strong>Lazy Streaming (<code>yield</code>):</strong> Veri diskten satır satır çekilir, yalnızca <code>B=" + batchSize + "</code> boyutundaki aktif batch bellekte tutulur. 10 GB veya 10 TB FineWeb akışında RAM sabit kalır.";
       }
@@ -381,18 +382,19 @@
     const infCb = container.querySelector("[data-inf]");
 
     function render() {
+      if (infMode && step > 1) step = 1;
       container.querySelectorAll("[data-st]").forEach(function (b) {
         setPressed(b, Number(b.dataset.st) === step);
         b.disabled = infMode && Number(b.dataset.st) > 1;
       });
-      if (infMode && step > 1) step = 1;
       wVal.textContent = "w = " + w.toFixed(1);
 
       const yhat = w * x;
       const diff = yhat - target;
       const loss = diff * diff;
       const gradOnce = 2 * diff * x; // dL/dw = 2*(w*x - 10)*x
-      const shownGrad = step === 1 ? 0 : (step === 3 ? gradOnce * 2 : (step === 4 ? 0 : gradOnce));
+      const shownGrad = step === 3 ? gradOnce * 2 : gradOnce;
+      const gradLabel = (infMode || step === 1 || step === 4) ? "None" : shownGrad.toFixed(1);
       const newW = w - lr * gradOnce;
       const isBug = step === 3;
       const showBack = !infMode && (step === 2 || step === 3);
@@ -404,7 +406,7 @@
           <rect x="18" y="34" width="128" height="72" rx="8" class="vis-node ${step === 4 ? "is-success" : (isBug ? "is-danger" : "is-active")}"></rect>
           <text x="82" y="56" text-anchor="middle" class="vis-label">Weight w</text>
           <text x="82" y="75" text-anchor="middle" class="vis-mono is-accent">w = ${step === 4 ? newW.toFixed(2) + " (updated)" : w.toFixed(1)}</text>
-          <text x="82" y="93" text-anchor="middle" class="vis-mono ${isBug ? "is-danger" : (step === 2 ? "is-amber" : "is-muted")}">w.grad = ${infMode ? "None" : (step === 1 ? "None" : shownGrad.toFixed(1))}</text>
+          <text x="82" y="93" text-anchor="middle" class="vis-mono ${isBug ? "is-danger" : (step === 2 ? "is-amber" : "is-muted")}">w.grad = ${gradLabel}</text>
 
           <line x1="146" y1="62" x2="218" y2="62" class="vis-edge is-info ${step === 1 ? "is-flow" : ""}" marker-end="url(#ag-arr-info)"></line>
           <text x="182" y="53" text-anchor="middle" class="vis-mono is-info">× x (3.0)</text>
@@ -440,11 +442,16 @@
       } else if (step === 1) {
         cap.innerHTML = "<strong>Adım 1 (Forward):</strong> <code>y_hat = w * x</code> hesaplanırken PyTorch, geri yayılım için gereken ara değerleri dinamik hesaplama grafiğinde (VRAM) saklar. <code>losses.append(loss)</code> yaparsanız bu grafik asla serbest kalmaz!";
       } else if (step === 2) {
-        cap.innerHTML = "<strong>Adım 2 (<code>loss.backward()</code>):</strong> Hata sinyali geriye akar ve <code>w.grad = " + gradOnce.toFixed(1) + "</code> değerini yazar. Negatif gradyan, loss'u düşürmek için <code>w</code>'nin büyümesi gerektiğini söyler.";
+        const dirText = gradOnce < -0.05
+          ? "Negatif gradyan, loss'u düşürmek için <code>w</code>'nin büyümesi gerektiğini söyler."
+          : (gradOnce > 0.05
+            ? "Pozitif gradyan (<code>y_hat &gt; 10</code>), loss'u düşürmek için <code>w</code>'nin küçülmesi gerektiğini söyler."
+            : "Gradyan sıfıra çok yakın — <code>w</code> hedef değerine neredeyse ulaştı!");
+        cap.innerHTML = "<strong>Adım 2 (<code>loss.backward()</code>):</strong> Hata sinyali geriye akar ve <code>w.grad = " + gradOnce.toFixed(1) + "</code> değerini yazar. " + dirText;
       } else if (step === 3) {
         cap.innerHTML = "<strong>Adım 3 (<code>zero_grad()</code> Unutulursa!):</strong> PyTorch gradyanların üzerine yazmaz, <strong>üzerine toplar</strong> (<code>" + gradOnce.toFixed(1) + " → " + (gradOnce * 2).toFixed(1) + "</code>). Bu davranış gradient accumulation için yararlıdır ama unutulursa ağırlıkları bozar.";
       } else {
-        cap.innerHTML = "<strong>Adım 4 (Step + <code>zero_grad(set_to_none=True)</code>):</strong> Optimizer <code>w</code>'yi hedefe doğru <code>" + w.toFixed(1) + " → " + newW.toFixed(2) + "</code> günceller ve sonraki adım için gradyanları temizler.";
+        cap.innerHTML = "<strong>Adım 4 (Step + <code>zero_grad(set_to_none=True)</code>):</strong> Optimizer <code>w</code>'yi hedefe doğru <code>" + w.toFixed(1) + " → " + newW.toFixed(2) + "</code> günceller ve <code>w.grad = None</code> yaparak bir sonraki adım için temizler.";
       }
     }
 
@@ -526,10 +533,11 @@
       });
 
       const pct = Math.round((bucketFill / accum) * 100);
-      const inputs = ["Soru:", "İade", "süresi", "kaç", "gün?"];
+      // Full sequence: ["İade", "kaç", "gün?", "30", "gündür", "<eos>"] -> exact 1-step right shift!
+      const inputs = ["İade", "kaç", "gün?", "30", "gündür"];
       const targets = maskPrompt
-        ? ["-100", "-100", "-100", "30", "gündür"]
-        : ["İade", "süresi", "kaç", "gün?", "30"];
+        ? ["-100", "-100", "30", "gündür", "<eos>"]
+        : ["kaç", "gün?", "30", "gündür", "<eos>"];
 
       const stripHtml = `
         <div class="vis-subcard" style="margin-top:0.7rem">
@@ -539,13 +547,13 @@
           </div>
           <div class="vis-strip" style="margin-bottom:0.35rem">
             <span class="vis-mono is-muted" style="min-width:58px">Input:</span>
-            ${inputs.map(function (t) { return '<span class="vis-pill is-info">' + esc(t) + "</span>"; }).join("")}
+            ${inputs.map(function (t) { return '<span class="vis-pill is-info" style="min-width:66px;text-align:center">' + esc(t) + "</span>"; }).join("")}
           </div>
           <div class="vis-strip">
             <span class="vis-mono is-muted" style="min-width:58px">Target:</span>
             ${targets.map(function (t) {
               const masked = t === "-100";
-              return '<span class="vis-pill ' + (masked ? "is-masked" : "is-accent") + '">' + esc(t) + "</span>";
+              return '<span class="vis-pill ' + (masked ? "is-masked" : "is-accent") + '" style="min-width:66px;text-align:center">' + esc(t) + "</span>";
             }).join("")}
           </div>
         </div>
@@ -594,7 +602,7 @@
       } else if (phase === 1) {
         cap.innerHTML = "<strong>Micro-Batch #" + micro + " Forward:</strong> Model şu an yalnızca tek bir küçük batch'in aktivasyonlarını VRAM'de tutuyor. <code>Play</code> veya <code>Step</code> ile kovanın nasıl dolduğunu izleyin.";
       } else {
-        cap.innerHTML = "<strong>Neden Gradient Accumulation?</strong> Colab T4'te büyük batch VRAM'e sığmaz. <code>accum_steps = " + accum + "</code> ile her adımda 1/4 bellek harcayarak matematiksel olarak tam <code>" + accum + "×</code> büyük batch güncellemesi elde edersiniz.";
+        cap.innerHTML = "<strong>Neden Gradient Accumulation?</strong> Colab T4'te büyük batch VRAM'e sığmaz. <code>accum_steps = " + accum + "</code> ile her adımda <strong>1/" + accum + "</strong> aktivasyon belleği harcayarak matematiksel olarak tam <code>" + accum + "×</code> büyük batch güncellemesi elde edersiniz.";
       }
     }
 
@@ -631,7 +639,7 @@
    * --------------------------------------------------------------- */
   function renderPipelineBlueprint(container) {
     const stages = [
-      { id: "appA", code: "App A/B", title: "Python & PyTorch", cat: "prereq", artifact: "[B, T, D] & Training Loop", x: 16, y: 20, w: 120, desc: "Opsiyonel ön koşul: JSONL lazy streaming, NumPy broadcasting, PyTorch Autograd ve mixed precision temelleri." },
+      { id: "appA", code: "App A/B", title: "Python & PyTorch", cat: "prereq", artifact: "[B, T, D] & Loop", x: 16, y: 20, w: 120, desc: "Opsiyonel ön koşul: JSONL lazy streaming, NumPy broadcasting, PyTorch Autograd ve mixed precision temelleri." },
       { id: "ch01", code: "Ch 01", title: "Architecture", cat: "weights", artifact: "MiniSLM nn.Module", x: 154, y: 20, w: 120, desc: "Modern decoder-only SLM omurgası: RMSNorm, Causal Self-Attention, RoPE, GQA, QK-Norm ve SwiGLU." },
       { id: "ch02", code: "Ch 02", title: "Data & BPE", cat: "data", artifact: "slm_bpe_tokenizer.json", x: 292, y: 20, w: 120, desc: "5 aşamalı veri temizliği, KVKK PII masking, MinHash deduplication ve Türkçe fertility dostu özel BPE tokenizer." },
       { id: "ch03", code: "Ch 03", title: "Pretrain / CPT", cat: "weights", artifact: "my-slm-base", x: 430, y: 20, w: 120, desc: "Rastgele ağırlıktan 125M pretraining veya open-weight base model üzerinde replay buffer'lı Continued Pretraining." },
@@ -710,14 +718,14 @@
       `;
 
       stage.querySelectorAll("[data-node-id]").forEach(function (g) {
-        g.addEventListener("click", function () {
+        V.bindSvgButton(g, function () {
           selectedId = g.getAttribute("data-node-id");
           render();
         });
       });
 
       const cur = stages.find(function (s) { return s.id === selectedId; }) || stages[0];
-      cap.innerHTML = `<strong>${esc(cur.code)} — ${esc(cur.title)}</strong> (<code>${esc(cur.artifact)}</code>): ${esc(cur.desc)} <a href="#${esc(cur.id)}" style="font-weight:700;margin-left:0.35rem">Open Module →</a>`;
+      cap.innerHTML = `<strong>${esc(cur.code)} — ${esc(cur.title)}</strong> (<code>${esc(cur.artifact)}</code>): ${esc(cur.desc)} <a href="#${esc(cur.id)}" style="font-weight:700;margin-left:0.35rem">Modülü Aç →</a>`;
     }
 
     container.querySelectorAll("[data-f]").forEach(function (b) {
@@ -732,7 +740,7 @@
   function renderCausalAttention(container) {
     const presets = {
       bank: {
-        label: "Hesapta yüz lira eksik",
+        label: "Sample 1: Finance ('yüz' = 100)",
         tokens: ["Hesapta", "yüz", "lira", "eksik"],
         mutatedLast: "eklendi",
         causalW: [
@@ -749,7 +757,7 @@
         ]
       },
       face: {
-        label: "Müşteri yüz yüze geldi",
+        label: "Sample 2: Meeting ('yüz' = face)",
         tokens: ["Müşteri", "yüz", "yüze", "geldi"],
         mutatedLast: "gitti",
         causalW: [
@@ -780,9 +788,9 @@
       <div class="vis-toolbar">
         <div class="seg-group" data-presets></div>
         <div class="vis-play-group">
-          <button type="button" class="vis-btn is-primary" data-causal="1">Causal Mask: ON</button>
-          <button type="button" class="vis-btn" data-causal="0">Mask: OFF (Bug!)</button>
-          <button type="button" class="vis-btn" data-mutate>Mutate Last Token</button>
+          <button type="button" class="vis-btn is-primary" data-causal="1" aria-pressed="true">Causal Mask: ON</button>
+          <button type="button" class="vis-btn" data-causal="0" aria-pressed="false">Mask: OFF (Bug!)</button>
+          <button type="button" class="vis-btn" data-mutate aria-pressed="false">Mutate Last Token</button>
         </div>
       </div>
       <div class="vis-stage" data-stage></div>
@@ -792,6 +800,7 @@
     const pWrap = container.querySelector("[data-presets]");
     const stage = container.querySelector("[data-stage]");
     const cap = container.querySelector("[data-caption]");
+    const mutBtn = container.querySelector("[data-mutate]");
 
     function render() {
       Array.from(pWrap.children).forEach(function (b) {
@@ -800,7 +809,11 @@
       container.querySelectorAll("[data-causal]").forEach(function (b) {
         const on = b.dataset.causal === "1";
         b.classList.toggle("is-primary", on === isCausal);
+        b.setAttribute("aria-pressed", String(on === isCausal));
       });
+      mutBtn.classList.toggle("is-primary", mutated);
+      mutBtn.setAttribute("aria-pressed", String(mutated));
+      mutBtn.textContent = mutated ? "Last Token Mutated ✓" : "Mutate Last Token";
 
       const p = presets[presetKey];
       const toks = p.tokens.slice();
@@ -810,7 +823,7 @@
       const deltaVal = !mutated ? "0.0000 (Baseline)" : (isCausal ? "0.0000 ✓ (Zero Leak)" : "0.4182 ✗ FUTURE LEAK!");
       const row = mat[queryIdx];
 
-      // Build attention arcs SVG for selected query token
+      // Build attention arcs SVG for selected query token (with true cubic self-loop when j === queryIdx)
       const xs = [110, 270, 430, 590];
       let arcs = "";
       for (let j = 0; j < 4; j++) {
@@ -819,10 +832,15 @@
         if (future && isCausal) continue;
         const x1 = xs[queryIdx];
         const x2 = xs[j];
-        const midX = (x1 + x2) / 2;
-        const archY = j === queryIdx ? 12 : Math.max(8, 56 - Math.abs(j - queryIdx) * 18);
         const cls = future ? "vis-edge is-danger is-flow" : "vis-edge is-active";
-        arcs += `<path d="M ${x1} 64 Q ${midX} ${archY} ${x2} 64" class="${cls}" style="stroke-width:${(1.2 + w * 4.2).toFixed(1)};opacity:${(0.35 + w * 0.65).toFixed(2)}"></path>`;
+        const styleAttr = `stroke-width:${(1.2 + w * 4.2).toFixed(1)};opacity:${(0.35 + w * 0.65).toFixed(2)}`;
+        if (j === queryIdx) {
+          arcs += `<path d="M ${x1 - 12} 65 C ${x1 - 30} 14, ${x1 + 30} 14, ${x1 + 12} 65" class="${cls}" style="${styleAttr}"></path>`;
+        } else {
+          const midX = (x1 + x2) / 2;
+          const archY = Math.max(8, 56 - Math.abs(j - queryIdx) * 18);
+          arcs += `<path d="M ${x1} 64 Q ${midX} ${archY} ${x2} 64" class="${cls}" style="${styleAttr}"></path>`;
+        }
       }
       const tokenNodes = toks.map(function (tok, i) {
         const isQ = i === queryIdx;
@@ -870,7 +888,7 @@
       `;
 
       stage.querySelectorAll("[data-q]").forEach(function (g) {
-        g.addEventListener("click", function () {
+        V.bindSvgButton(g, function () {
           queryIdx = Number(g.getAttribute("data-q"));
           render();
         });
@@ -878,7 +896,11 @@
 
       cap.className = "vis-caption" + (!isCausal ? " is-warn" : " is-ok");
       if (!isCausal) {
-        cap.innerHTML = "<strong>Causal Leakage (Mask OFF)!</strong> Üst üçgendeki kırmızı hücrelerde <code>t" + queryIdx + " (" + esc(toks[queryIdx]) + ")</code> gelecekteki token'lara kopya çekiyor. <code>Mutate Last Token</code>'a bastığınızda geçmiş token <code>t1</code>'in logit'i bile değişir (<code>Δlogit = 0.4182</code>)!";
+        if (queryIdx === 3) {
+          cap.innerHTML = "<strong>Causal Leakage (Mask OFF)!</strong> Son token <code>t3</code>'ün sağında gelecek token olmadığı için sızıntı üst satırlarda (<code>t0..t2</code>) gerçekleşir; <code>t1</code>'e tıklayıp <code>Mutate Last Token</code> ile geçmiş logit'in nasıl bozulduğunu (<code>Δlogit = 0.4182</code>) görebilirsiniz!";
+        } else {
+          cap.innerHTML = "<strong>Causal Leakage (Mask OFF)!</strong> Üst üçgendeki kırmızı hücrelerde <code>t" + queryIdx + " (" + esc(toks[queryIdx]) + ")</code> gelecekteki token'lara kopya çekiyor. <code>Mutate Last Token</code>'a bastığınızda geçmiş token <code>t1</code>'in logit'i bile değişir (<code>Δlogit = 0.4182</code>)!";
+        }
       } else {
         cap.innerHTML = "<strong>Causal Mask Aktif (<code>is_causal=True</code>):</strong> <code>t" + queryIdx + " (" + esc(toks[queryIdx]) + ")</code> yalnızca kendisi ve geçmişindeki token'lara (<code>j ≤ i</code>) bakabilir; gelecekteki tüm hücreler <code>−∞ → %0</code> ile maskelenir. Son token değişse bile geçmiş logit'ler <code>0.0000</code> farkla korunur.";
       }
@@ -892,7 +914,7 @@
     container.querySelectorAll("[data-causal]").forEach(function (b) {
       b.addEventListener("click", function () { isCausal = b.dataset.causal === "1"; render(); });
     });
-    container.querySelector("[data-mutate]").addEventListener("click", function () {
+    mutBtn.addEventListener("click", function () {
       mutated = !mutated;
       render();
     });
@@ -993,7 +1015,7 @@
           <rect x="262" y="92" width="136" height="72" rx="8" class="vis-node ${oob ? "is-danger" : (isRope ? "is-success" : "is-amber")}"></rect>
           <text x="330" y="114" text-anchor="middle" class="vis-sub">Relative Distance (n − m)</text>
           <text x="330" y="134" text-anchor="middle" class="vis-mono ${oob ? "is-danger" : "is-success"}">Δpos = ${dist}</text>
-          <text x="330" y="152" text-anchor="middle" class="vis-mono ${oob ? "is-danger" : "is-accent"}">${oob ? "OOB > 1024!" : "Δθ = " + clampedDeg.toFixed(1) + "°"}</text>
+          <text x="330" y="152" text-anchor="middle" class="vis-mono ${oob ? "is-danger" : "is-accent"}">${oob ? "OOB &gt; 1024!" : "Δθ = " + clampedDeg.toFixed(1) + "°"}</text>
         </svg>
         ${V.legend([
           { tone: "accent", label: "Token A Query Vector (pos m)" },

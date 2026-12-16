@@ -195,7 +195,7 @@
       `;
 
       out.querySelectorAll("[data-tier]").forEach(function (g) {
-        g.addEventListener("click", function () { active = Number(g.getAttribute("data-tier")); update(); });
+        bindSvgButton(g, function () { active = Number(g.getAttribute("data-tier")); update(); });
       });
     }
 
@@ -272,7 +272,7 @@
       `;
 
       out.querySelectorAll("[data-blk]").forEach(function (g) {
-        g.addEventListener("click", function () { active = Number(g.getAttribute("data-blk")); update(); });
+        bindSvgButton(g, function () { active = Number(g.getAttribute("data-blk")); update(); });
       });
     }
 
@@ -1344,11 +1344,22 @@
   };
 
   /* Shared SLM Visual Studio helpers (used across all visual modules for 100% design consistency) */
+  function bindSvgButton(node, handler) {
+    node.addEventListener("click", handler);
+    node.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handler();
+      }
+    });
+  }
+
   window.SLMVis = {
     esc: esc,
     el: el,
     setPressed: setPressedState,
     arrowDefs: arrowDefs,
+    bindSvgButton: bindSvgButton,
     legend: function (items) {
       return '<div class="vis-legend">' + items.map(function (it) {
         return '<span class="vis-legend-item"><span class="vis-dot ' + esc(it.tone) + '"></span>' + esc(it.label) + "</span>";

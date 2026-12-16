@@ -28,13 +28,13 @@
         ]
       },
       semantic: {
-        label: "Semantic (İzin Devri)",
+        label: "Semantic (Leave Carryover)",
         q: "Kullanılmayan tatil günleri seneye aktarılır mı?",
         docs: [
           { id: "Doc-1", name: "Yıllık İzin Devri", rB: 4, rD: 1, ce: 0.97, desc: "'tatil' yerine belgede 'yıllık izin' geçtiği için BM25 kaçırdı (#4); Dense anlamsal olarak #1 buldu!" },
           { id: "Doc-2", name: "İK Tatil Takvimi", rB: 1, rD: 5, ce: 0.34, desc: "BM25 sadece 'tatil' kelimesi geçtiği için #1 dedi; Cross-Encoder alakasız olduğunu tespit edip eler." },
           { id: "Doc-3", name: "İzin Hakları Özeti", rB: 2, rD: 2, ce: 0.89, desc: "İki kanalda birden üstte olduğu için RRF füzyonunda güçlü skor alır." },
-          { id: "Doc-4", name: "Resmi Bayramlar", rB: 3, rD: 4, ce: 0.18, desc: "Düşük RRF ve düşük Cross-Encoder skoruyla Top-3 dışında kalır." }
+          { id: "Doc-4", name: "Resmi Bayramlar", rB: 3, rD: 4, ce: 0.18, desc: "Düşük RRF ve düşük Cross-Encoder skoruyla Top-2 dışında kalır." }
         ]
       }
     };
@@ -84,31 +84,30 @@
       const byRrf = scored.slice().sort(function (a, b) { return b.rrf - a.rrf; });
       const byCe = scored.slice().sort(function (a, b) { return b.ce - a.ce; });
 
-      function yPos(list, id) {
-        const idx = list.findIndex(function (x) { return x.id === id; });
-        return 48 + idx * 44;
-      }
+      // Stack BM25 (top-left) and Dense (bottom-left) so zero lines cross behind any column!
+      function yTop(list, id) { return 36 + list.findIndex(function (x) { return x.id === id; }) * 28; }
+      function yBot(list, id) { return 166 + list.findIndex(function (x) { return x.id === id; }) * 28; }
+      function yMid(list, id) { return 68 + list.findIndex(function (x) { return x.id === id; }) * 42; }
 
-      // Draw rank crossing lines
       let lines = "";
       scored.forEach(function (d) {
         const isSel = d.id === selectedDoc;
-        const yB = yPos(byB, d.id);
-        const yD = yPos(byD, d.id);
-        const yR = yPos(byRrf, d.id);
-        const yC = yPos(byCe, d.id);
+        const yb = yTop(byB, d.id);
+        const yd = yBot(byD, d.id);
+        const yr = yMid(byRrf, d.id);
+        const yc = yMid(byCe, d.id);
         if (step >= 2) {
-          lines += `<line x1="158" y1="${yB}" x2="362" y2="${yR}" class="vis-edge ${isSel ? "is-active is-flow" : "is-muted"}"></line>`;
-          lines += `<line x1="316" y1="${yD}" x2="362" y2="${yR}" class="vis-edge ${isSel ? "is-info is-flow" : "is-muted"}"></line>`;
+          lines += `<path d="M 190 ${yb} C 232 ${yb}, 236 ${yr}, 276 ${yr}" class="vis-edge ${isSel ? "is-active is-flow" : "is-muted"}"></path>`;
+          lines += `<path d="M 190 ${yd} C 232 ${yd}, 236 ${yr}, 276 ${yr}" class="vis-edge ${isSel ? "is-info is-flow" : "is-muted"}"></path>`;
         }
         if (step >= 3) {
-          lines += `<line x1="504" y1="${yR}" x2="546" y2="${yC}" class="vis-edge ${isSel ? "is-active is-flow" : "is-muted"}"></line>`;
+          lines += `<path d="M 456 ${yr} C 482 ${yr}, 488 ${yc}, 514 ${yc}" class="vis-edge ${isSel ? "is-active is-flow" : "is-muted"}"></path>`;
         }
       });
 
-      function colNodes(list, x, w, fmt, dim) {
+      function stackNodes(list, x, y0, stepY, w, h, fmt, dim) {
         return list.map(function (d, i) {
-          const y = 32 + i * 44;
+          const y = y0 + i * stepY;
           const isSel = d.id === selectedDoc;
           const topKeep = dim === "ce" && i < 2;
           const tone = dim === "muted"
@@ -116,8 +115,8 @@
             : (isSel ? "is-active" : (topKeep ? "is-success" : ""));
           return `
             <g data-doc="${d.id}" role="button" tabindex="0">
-              <rect x="${x}" y="${y}" width="${w}" height="32" rx="6" class="vis-node is-clickable ${tone}"></rect>
-              <text x="${x + 8}" y="${y + 20}" class="vis-mono ${isSel ? "is-accent" : ""}">${esc(fmt(d, i))}</text>
+              <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="vis-node is-clickable ${tone}"></rect>
+              <text x="${x + 8}" y="${y + Math.round(h * 0.65)}" class="vis-mono ${isSel ? "is-accent" : ""}">${esc(fmt(d, i))}</text>
             </g>
           `;
         }).join("");
@@ -128,21 +127,21 @@
           <span>Query: <code>"${esc(qObj.q)}"</code></span>
           <span class="vis-sub">Click any Doc-1..Doc-4 to trace its RRF path</span>
         </div>
-        <svg class="vis-svg" viewBox="0 0 704 212" role="img" aria-label="BM25 and Dense parallel search fused via RRF and Cross-Encoder">
-          <text x="86" y="18" text-anchor="middle" class="vis-label">BM25 (Lexical)</text>
-          <text x="246" y="18" text-anchor="middle" class="vis-label">Dense (Semantic)</text>
-          <text x="433" y="18" text-anchor="middle" class="vis-label">RRF (k=${kVal})</text>
-          <text x="618" y="18" text-anchor="middle" class="vis-label">Cross-Encoder</text>
+        <svg class="vis-svg" viewBox="0 0 704 274" role="img" aria-label="BM25 and Dense parallel search fused via RRF and Cross-Encoder">
+          <text x="103" y="16" text-anchor="middle" class="vis-label">1a. BM25 (Lexical)</text>
+          <text x="103" y="146" text-anchor="middle" class="vis-label">1b. Dense (Semantic)</text>
+          <text x="366" y="42" text-anchor="middle" class="vis-label">2. RRF Fusion (k=${kVal})</text>
+          <text x="602" y="42" text-anchor="middle" class="vis-label">3. Cross-Encoder Top-2</text>
           ${lines}
-          ${colNodes(byB, 16, 142, function (d) { return "#" + d.rB + " " + d.id + " · " + d.name.slice(0, 9); }, "b")}
-          ${colNodes(byD, 176, 140, function (d) { return "#" + d.rD + " " + d.id + " · " + d.name.slice(0, 9); }, "d")}
-          ${colNodes(byRrf, 362, 142, function (d, i) { return "#" + (i + 1) + " " + d.id + " (" + d.rrf.toFixed(4) + ")"; }, step >= 2 ? "rrf" : "muted")}
-          ${colNodes(byCe, 546, 142, function (d, i) { return (i < 2 ? "✓ " : "✗ ") + d.id + " (" + d.ce.toFixed(2) + ")"; }, step >= 3 ? "ce" : "muted")}
+          ${stackNodes(byB, 16, 24, 28, 174, 23, function (d) { return "#" + d.rB + " " + d.id + " · " + d.name.slice(0, 11); }, "b")}
+          ${stackNodes(byD, 16, 154, 28, 174, 23, function (d) { return "#" + d.rD + " " + d.id + " · " + d.name.slice(0, 11); }, "d")}
+          ${stackNodes(byRrf, 276, 52, 42, 180, 32, function (d, i) { return "#" + (i + 1) + " " + d.id + " (" + d.rrf.toFixed(4) + ")"; }, step >= 2 ? "rrf" : "muted")}
+          ${stackNodes(byCe, 514, 52, 42, 174, 32, function (d, i) { return (i < 2 ? "✓ " : "✗ ") + d.id + " (" + d.ce.toFixed(2) + ")"; }, step >= 3 ? "ce" : "muted")}
         </svg>
       `;
 
       stage.querySelectorAll("[data-doc]").forEach(function (g) {
-        g.addEventListener("click", function () { selectedDoc = g.getAttribute("data-doc"); render(); });
+        V.bindSvgButton(g, function () { selectedDoc = g.getAttribute("data-doc"); render(); });
       });
 
       const cur = scored.find(function (d) { return d.id === selectedDoc; }) || scored[0];
@@ -174,10 +173,10 @@
 
     // 4 concurrent users with varying decode lengths (in pages of 16 tokens)
     const users = [
-      { id: "U1", cls: "u0", need: 2, finishAt: 2 },
-      { id: "U2", cls: "u1", need: 6, finishAt: 6 },
-      { id: "U3", cls: "u2", need: 3, finishAt: 3 },
-      { id: "U4", cls: "u3", need: 4, finishAt: 5 }
+      { id: "U1", nextId: "U5", cls: "u0", need: 2, finishAt: 2 },
+      { id: "U2", nextId: "U8", cls: "u1", need: 6, finishAt: 6 },
+      { id: "U3", nextId: "U6", cls: "u2", need: 3, finishAt: 3 },
+      { id: "U4", nextId: "U7", cls: "u3", need: 4, finishAt: 5 }
     ];
 
     container.innerHTML = `
@@ -247,16 +246,15 @@
           }
         });
       } else {
-        // vLLM PagedAttention: allocate only needed blocks non-contiguously + free finished users + bring in U5/U6!
-        let ptr = 0;
+        // vLLM PagedAttention: allocate only needed blocks non-contiguously + free finished users + bring in U5..U8!
         if (prefixCache) {
           cells[0] = { cls: "shared", label: "SYS0" };
           cells[1] = { cls: "shared", label: "SYS1" };
-          ptr = 2;
           usedPages += 2;
         }
-        // Scatter indices for realistic non-contiguous OS-style paging
-        const order = [2, 9, 4, 15, 6, 21, 11, 3, 18, 7, 13, 25, 8, 22, 5, 16, 12, 27, 10, 19, 14, 29, 17, 23, 20, 26, 24, 28, 30, 31];
+        // Scatter indices for realistic non-contiguous OS-style paging (includes 0 & 1 when prefixCache=false)
+        const baseOrder = [2, 9, 4, 15, 6, 21, 11, 3, 18, 7, 13, 25, 8, 22, 5, 16, 12, 27, 10, 19, 14, 29, 17, 23, 20, 26, 24, 28, 30, 31];
+        const order = prefixCache ? baseOrder : [0, 1].concat(baseOrder);
         let oIdx = 0;
         const nextSlot = function () { return oIdx < order.length ? order[oIdx++] : -1; };
 
@@ -273,14 +271,13 @@
               }
             }
           } else {
-            // Continuous batching immediately refills the freed slot with a new queued user (U5/U6)!
+            // Continuous batching immediately refills the freed slot with a unique queued user (U5..U8)!
             activeUsers += 1;
-            const newId = u.id === "U1" ? "U5" : (u.id === "U3" ? "U6" : "U7");
-            const newBlocks = Math.max(1, tickStep - u.finishAt + 1) + (prefixCache ? 0 : 1);
-            for (let b = 0; b < Math.min(4, newBlocks); b++) {
+            const newBlocks = Math.min(4, Math.max(1, tickStep - u.finishAt + 1)) + (prefixCache ? 0 : 2);
+            for (let b = 0; b < newBlocks; b++) {
               const slot = nextSlot();
               if (slot >= 0) {
-                cells[slot] = { cls: u.cls, label: newId + "·" + b };
+                cells[slot] = { cls: u.cls, label: u.nextId + "·" + b };
                 usedPages += 1;
               }
             }
@@ -303,7 +300,7 @@
           }).join("")}
         </div>
         ${V.legend([
-          { tone: "accent", label: "Active KV Pages (U1..U7 / Shared SYS)" },
+          { tone: "accent", label: "Active KV Pages (U1..U8 / Shared SYS)" },
           { tone: "danger", label: "RSV = Reserved Empty VRAM Waste" },
           { tone: "muted", label: "Free VRAM Pages (Ready for New Requests)" }
         ])}
@@ -317,7 +314,7 @@
 
       cap.className = "vis-caption" + (mode === "vllm" ? " is-ok" : " is-warn");
       cap.innerHTML = mode === "vllm"
-        ? "<strong>vLLM PagedAttention + Continuous Batching ✓</strong> KV Cache işletim sistemi sanal belleği gibi 16 token'lık sayfalara bölünür — bitişik alan gerekmez! <code>U1</code> biter bitmez yeni istek <code>U5</code> anında koltuğu devralır" + (prefixCache ? " ve tüm kullanıcılar ortak <code>SYS0/SYS1</code> kurumsal yönerge bloklarını VRAM'de tek kopya paylaşır." : ".")
+        ? "<strong>vLLM PagedAttention + Continuous Batching ✓</strong> KV Cache işletim sistemi sanal belleği gibi 16 token'lık sayfalara bölünür — bitişik alan gerekmez! <code>U1</code> biter bitmez yeni istek <code>U5</code> anında koltuğu devralır" + (prefixCache ? " ve tüm kullanıcılar ortak <code>SYS0/SYS1</code> kurumsal yönerge bloklarını VRAM'de tek kopya paylaşır." : " (Prefix Caching kapalıyken her kullanıcı 2 sistem yönerge bloğunu ayrı ayrı kopyalar).")
         : "<strong>Statik Bitişik Bellek İsrafı!</strong> Her kullanıcı için önceden <code>max_len</code> kadar bitişik blok ayrıldığı için VRAM'in <strong>%" + wastePct + "'i</strong> boş <code>RSV</code> hücrelerinde kilitlenir. Kısa yanıtlı <code>U1</code> bitse bile en uzun <code>U2</code> bitene kadar koltuk boşta bekler.";
     }
 
@@ -347,15 +344,19 @@
     const regimes = {
       rag: {
         label: "Structured RAG / Citation (~85% Accept)",
-        drafts: ["İade", "süresi", "30", "gündür", "[Doc-1]"],
-        rejectAt: 4, // Accepts first 4 (or all if K<=4)
-        correction: "[Doc-1]."
+        drafts: ["İade", "süresi", "30", "gündür", "[Doc-2]"],
+        rejectAt: 4, // Accepts indices 0..3; rejects 5th token ("[Doc-2]") and corrects to "[Doc-1]."
+        bonusNext: ["gündür", "[Doc-1].", "."], // bonus when K=3 (idx 3), K=4 (idx 4), etc.
+        correction: "[Doc-1].",
+        isCreative: false
       },
       creative: {
         label: "Open Creative Writing (~35% Accept)",
         drafts: ["Güneş", "yavaşça", "mor", "ufuktan", "battı"],
-        rejectAt: 1, // Rejects 2nd token
-        correction: "kızıl"
+        rejectAt: 1, // Rejects 2nd token ("yavaşça" -> "kızıl")
+        bonusNext: [],
+        correction: "kızıl",
+        isCreative: true
       }
     };
 
@@ -403,8 +404,11 @@
       const proposed = r.drafts.slice(0, K);
       const rejectIdx = r.rejectAt < K ? r.rejectAt : -1;
       const acceptedCount = rejectIdx === -1 ? K : rejectIdx;
-      const totalProduced = acceptedCount + 1; // +1 bonus or correction token from Target pass!
+      const totalProduced = acceptedCount + 1;
       const speedup = (totalProduced / (1 + K * 0.14)).toFixed(2);
+      const bonusTok = rejectIdx === -1
+        ? (K === 3 ? r.drafts[3] : r.correction)
+        : r.correction;
 
       const draftPills = proposed.map(function (tok, i) {
         if (phase === 0) return `<span class="vis-pill is-info">${esc(tok)}</span>`;
@@ -414,8 +418,12 @@
       }).join("");
 
       const bonusPill = phase === 2
-        ? `<span class="vis-pill is-accent">${esc(rejectIdx === -1 ? r.correction : r.correction)} (${rejectIdx === -1 ? "+1 Bonus" : "Target Fix"})</span>`
+        ? `<span class="vis-pill is-accent">${esc(bonusTok)} (${rejectIdx === -1 ? "+1 Bonus" : "Target Fix"})</span>`
         : "";
+
+      const phaseBadge = phase === 0
+        ? `Drafting K=${K} candidate tokens (0.6B)…`
+        : (phase === 1 ? `1 Parallel Target Pass verifying ${K} drafts…` : `1 Target Pass = ${totalProduced} Guaranteed Tokens!`);
 
       stage.innerHTML = `
         <div class="vis-subcard" style="margin-bottom:0.55rem">
@@ -426,7 +434,7 @@
           </div>
         </div>
         <div class="vis-subcard" style="border-color:var(--accent)">
-          <div class="vis-subcard-title"><span>Speculative: Draft (0.6B, K=${K}) + 1 Parallel Target Verify Pass</span><span class="vis-mono is-accent">1 Target Pass = ${totalProduced} Guaranteed Tokens!</span></div>
+          <div class="vis-subcard-title"><span>Speculative: Draft (0.6B, K=${K}) + 1 Parallel Target Verify Pass</span><span class="vis-mono is-accent">${esc(phaseBadge)}</span></div>
           <div class="vis-strip">
             ${draftPills}
             ${bonusPill}
@@ -435,15 +443,26 @@
       `;
 
       kpis.innerHTML = `
-        <div class="kpi-tile"><div class="kpi-tile-label">Tokens / 1 Target Pass</div><div class="kpi-tile-val" style="font-size:0.95rem;color:var(--accent)">${totalProduced} tokens (vs 1)</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-label">Tokens / 1 Target Pass</div><div class="kpi-tile-val" style="font-size:0.95rem;color:var(--accent)">${phase === 0 ? "Pending Verify" : totalProduced + " tokens (vs 1)"}</div></div>
         <div class="kpi-tile"><div class="kpi-tile-label">Effective Decode Speedup</div><div class="kpi-tile-val" style="font-size:0.95rem;color:${Number(speedup) >= 2 ? "var(--success)" : "var(--amber)"}">~${speedup}×</div></div>
         <div class="kpi-tile"><div class="kpi-tile-label">Output Quality Loss</div><div class="kpi-tile-val" style="font-size:0.95rem;color:var(--success)">0.0% (Mathematically Exact)</div></div>
       `;
 
-      cap.className = "vis-caption" + (rejectIdx === -1 || acceptedCount >= 3 ? " is-ok" : " is-amber");
-      cap.innerHTML = rejectIdx === -1
-        ? "<strong>Tam Onay + Bedava Bonus Token ✓</strong> Küçük Draft modeli " + K + " token önerdi; büyük Target model hepsini <strong>tek bir paralel forward geçişinde</strong> onayladı ve üstüne +1 bonus token (<code>" + esc(r.correction) + "</code>) ekledi. Çıktı dağılımı Target modelle <strong>%100 aynıdır</strong>!"
-        : "<strong>Kısmi Onay + Anında Düzeltme:</strong> İlk " + acceptedCount + " token onaylandı, <code>\"" + esc(proposed[rejectIdx]) + "\"</code> reddedildi ve sonrasındaki taslaklar çöpe atıldı; ancak Target modelin o tek geçişi düzeltilmiş token'ı (<code>\"" + esc(r.correction) + "\"</code>) bedava üretti. Açık uçlu yaratıcı metinde kabul oranı düştüğü için kazanç daha mütevazıdır.";
+      cap.className = "vis-caption" + (phase < 2 ? "" : (rejectIdx === -1 || acceptedCount >= 3 ? " is-ok" : " is-amber"));
+      if (phase === 0) {
+        cap.innerHTML = "<strong>Adım 1 — Hızlı Taslak (Draft 0.6B):</strong> Küçük ve ucuz Draft modeli çok düşük maliyetle sıradaki <code>K=" + K + "</code> aday token'ı hızlıca yazar; büyük Target model henüz hiç çalışmadı.";
+      } else if (phase === 1) {
+        cap.innerHTML = "<strong>Adım 2 — Tek Paralel Doğrulama (Target 1.7B):</strong> Target model tüm <code>" + K + "</code> taslak token'ı <strong>tek bir paralel forward geçişinde</strong> kontrol eder: <strong>" + acceptedCount + "/" + K + "</strong> onaylandı" + (rejectIdx >= 0 ? ", <code>\"" + esc(proposed[rejectIdx]) + "\"</code> reddedildi." : " ✓");
+      } else if (rejectIdx === -1) {
+        cap.innerHTML = "<strong>Adım 3 — Tam Onay + Bedava Bonus Token ✓</strong> Küçük Draft modeli " + K + " token önerdi; büyük Target model hepsini tek paralel geçişte onayladı ve üstüne +1 bonus token (<code>" + esc(bonusTok) + "</code>) ekledi. Çıktı dağılımı Target modelle <strong>%100 aynıdır</strong>!";
+      } else {
+        const trailingDiscarded = K - 1 - rejectIdx;
+        const tailNote = trailingDiscarded > 0 ? " ve sonrasındaki " + trailingDiscarded + " taslak çöpe atıldı" : "";
+        const regNote = r.isCreative
+          ? " Açık uçlu yaratıcı metinde kabul oranı düştüğü için kazanç daha mütevazıdır."
+          : " Yapısal RAG metninde ilk 4 token kabul edildiği için tek geçişte yine 5 garantili token kazandık!";
+        cap.innerHTML = "<strong>Adım 3 — Kısmi Onay + Anında Düzeltme:</strong> İlk " + acceptedCount + " token onaylandı, <code>\"" + esc(proposed[rejectIdx]) + "\"</code> reddedildi" + tailNote + "; Target modelin o tek geçişi düzeltilmiş token'ı (<code>\"" + esc(bonusTok) + "\"</code>) bedava üretti." + regNote;
+      }
     }
 
     Object.keys(regimes).forEach(function (k) {
@@ -562,7 +581,7 @@
       `;
 
       stage.querySelectorAll("[data-tgt]").forEach(function (g) {
-        g.addEventListener("click", function () { activeTarget = g.getAttribute("data-tgt"); render(); });
+        V.bindSvgButton(g, function () { activeTarget = g.getAttribute("data-tgt"); render(); });
       });
 
       const t = targets[activeTarget];

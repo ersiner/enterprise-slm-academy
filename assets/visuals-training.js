@@ -33,9 +33,9 @@
         num: 3, title: "3. PII Redact", docs: "71.0K", pct: 71,
         before: "IBAN: TR330006100519786457841326 | TCKN: 12345678901 | Tel: 05325551234",
         afterSafe: "IBAN: <IBAN> | TCKN: <TCKN> | Tel: <TEL>",
-        afterBug: "IBAN: TR330006100<TCKN>457841326 | TCKN: <TCKN> | Tel: <TCKN>",
+        afterBug: "IBAN: TR<TCKN><TCKN>26 | TCKN: <TCKN> | Tel: <TCKN>",
         noteSafe: "Güvenli Regex Sırası (IBAN → TEL → TCKN): Önce 26 haneli IBAN ve telefon maskelenir, sonra 11 haneli TCKN temizlenir ✓",
-        noteBug: "Hatalı Sıra (Önce TCKN)! 11 haneli \\d{11} kuralı IBAN'ın ortasındaki 11 rakamı ve telefonu parçalayıp bozuk tokenlar üretir!"
+        noteBug: "Hatalı Sıra (Önce TCKN)! 11 haneli \\d{11} kuralı 24 rakamlık IBAN'ı iki kez 11'erli parçalayıp (TR<TCKN><TCKN>26) ve telefonu da <TCKN> yaparak veriyi bozar!"
       },
       {
         num: 4, title: "4. Exact SHA-256", docs: "54.1K", pct: 54,
@@ -51,8 +51,7 @@
       }
     ];
 
-    let cur = 2; // Start on Stage 3 (PII) or Stage 1? Let's start on Stage 1 (index 0)
-    cur = 0;
+    let cur = 0;
     let safeOrder = true;
 
     container.innerHTML = `
@@ -129,7 +128,9 @@
       `;
 
       stage.querySelectorAll("[data-bar]").forEach(function (g) {
-        g.addEventListener("click", function () {
+        V.bindSvgButton(g, function () {
+          player.stop();
+          playBtn.textContent = "▶ Auto-Play";
           cur = Number(g.getAttribute("data-bar"));
           render();
         });
@@ -146,6 +147,8 @@
     });
     container.querySelectorAll("[data-safe]").forEach(function (b) {
       b.addEventListener("click", function () {
+        player.stop();
+        playBtn.textContent = "▶ Auto-Play";
         safeOrder = b.dataset.safe === "1";
         cur = 2;
         render();
@@ -304,7 +307,11 @@
       }
       step += 1;
       render();
-      return step < maxS;
+      if (step >= maxS) {
+        playBtn.textContent = "▶ Play";
+        return false;
+      }
+      return true;
     });
 
     function render() {
@@ -382,7 +389,7 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Naive Padding (&lt;pad&gt;) vs. Sequence Data Packing (&lt;eos&gt;)</div>
-        <span class="widget-tag">ANIMATION</span>
+        <span class="widget-tag">SIMULATOR</span>
       </div>
       <div class="vis-toolbar">
         <div class="seg-group" data-modes>
@@ -417,34 +424,39 @@
           const used = Math.min(d.len, blockSize);
           const pad = blockSize - used;
           totalSlots += blockSize;
-          const segs = [{ label: d.id + " (" + used + ")", w: (used / blockSize) * 100, tone: d.tone }];
-          if (pad > 0) segs.push({ label: "<pad> ×" + pad, w: (pad / blockSize) * 100, tone: "is-danger" });
+          const segs = [{ label: d.id + " (" + used + ")", w: (used / blockSize) * 100, tone: d.tone, eos: false }];
+          if (pad > 0) segs.push({ label: "<pad> ×" + pad, w: (pad / blockSize) * 100, tone: "is-danger", eos: false });
           return segs;
         });
       } else {
-        // Pack continuously across blockSize rows separated by <eos>
+        // Pack continuously across blockSize rows separated by exact 1-token <eos> markers
         let curRow = [];
         let rem = blockSize;
         docs.forEach(function (d) {
           let left = d.len;
           while (left > 0) {
             const take = Math.min(left, rem);
-            curRow.push({ label: d.id + " (" + take + ")", w: (take / blockSize) * 100, tone: d.tone });
+            curRow.push({ label: d.id + " (" + take + ")", w: (take / blockSize) * 100, tone: d.tone, eos: false });
             rem -= take;
             left -= take;
-            if (left === 0 && rem >= 16) {
-              curRow.push({ label: "<eos>", w: (16 / blockSize) * 100, tone: "is-amber" });
-              rem -= 16;
-            }
             if (rem === 0) {
               rows.push(curRow);
               curRow = [];
               rem = blockSize;
             }
+            if (left === 0) {
+              curRow.push({ label: "<eos>", w: 0, tone: "is-amber", eos: true });
+              rem -= 1;
+              if (rem === 0) {
+                rows.push(curRow);
+                curRow = [];
+                rem = blockSize;
+              }
+            }
           }
         });
         if (curRow.length) {
-          if (rem > 0) curRow.push({ label: "Next doc stream (" + rem + ")", w: (rem / blockSize) * 100, tone: "is-masked" });
+          if (rem > 0) curRow.push({ label: "Next doc stream (" + rem + ")", w: (rem / blockSize) * 100, tone: "is-masked", eos: false });
           rows.push(curRow);
         }
         totalSlots = rows.length * blockSize;
@@ -459,7 +471,10 @@
             <span class="vis-mono is-muted" style="min-width:54px">Row ${ri + 1}</span>
             <div style="flex:1;display:flex;gap:3px;min-height:30px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px">
               ${segs.map(function (sg) {
-                return `<div class="vis-pill ${sg.tone}" style="width:${sg.w.toFixed(1)}%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0.22rem 0.25rem">${esc(sg.label)}</div>`;
+                const st = sg.eos
+                  ? "flex:0 0 auto;min-width:44px;text-align:center;padding:0.22rem 0.28rem"
+                  : `flex:${Math.max(1, sg.w).toFixed(1)} 1 0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0.22rem 0.25rem`;
+                return `<div class="vis-pill ${sg.tone}" style="${st}">${esc(sg.label)}</div>`;
               }).join("")}
             </div>
           </div>
@@ -474,7 +489,7 @@
 
       cap.className = "vis-caption" + (packed ? " is-ok" : " is-warn");
       cap.innerHTML = packed
-        ? "<strong>Data Packing Aktif ✓</strong> Belgeler <code>&lt;eos&gt;</code> ayırıcısıyla uç uca dizilip tam <code>" + blockSize + "</code> token'lık bloklara dilimlenir. GPU hiçbir <code>&lt;pad&gt;</code> hücresinde matris çarpımı harcamaz; aynı eğitim <strong>~" + (100 / Math.max(20, Math.round((usefulTokens / (docs.length * blockSize)) * 100))).toFixed(1) + "× daha hızlı</strong> biter!"
+        ? "<strong>Data Packing Aktif ✓</strong> Belgeler 1 token'lık <code>&lt;eos&gt;</code> ayırıcısıyla uç uca dizilip tam <code>" + blockSize + "</code> token'lık bloklara dilimlenir (" + rows.length + " satır vs padding'de 4 satır). GPU hiçbir <code>&lt;pad&gt;</code> hücresinde matris çarpımı harcamaz!"
         : "<strong>Naive Padding İsrafı!</strong> Her belgeyi sabit <code>" + blockSize + "</code> uzunluğuna tamamlamak için eklenen <strong>" + wasted + " adet <code>&lt;pad&gt;</code> token'ı</strong> GPU hesaplamasının %" + (100 - efficiency) + "'ini çöpe atıyor.";
     }
 
@@ -527,7 +542,7 @@
       const lrPts = [];
       const steps = 60;
       for (let i = 0; i <= steps; i++) {
-        const t = i / steps; // 0..1 of planned or extended
+        const t = i / steps;
         const x = 48 + t * (maxX - 48);
         let lr = 0;
         if (sched === "wsd") {
@@ -537,18 +552,19 @@
           else if (t < decayStart) lr = 1.0;
           else lr = Math.max(0.05, 1.0 - ((t - decayStart) / (1 - decayStart)) * 0.95);
         } else {
-          // Cosine planned for 450px; extending beyond planned hits dead 0.05 wall!
           const origT = (x - 48) / (450 - 48);
           if (origT < 0.1) lr = origT / 0.1;
           else if (origT <= 1.0) lr = 0.05 + 0.95 * 0.5 * (1 + Math.cos(Math.PI * ((origT - 0.1) / 0.9)));
-          else lr = 0.05; // dead floor
+          else lr = 0.05;
         }
         const y = 98 - lr * 72;
         lrPts.push(x.toFixed(1) + "," + y.toFixed(1));
       }
 
-      // Loss curve
+      // Loss curve (capture exact spike peak coordinates so marker sits right on the curve!)
       const lossPts = [];
+      let spikeX = 356;
+      let spikeY = 166;
       let markerSvg = "";
       for (let i = 0; i <= 50; i++) {
         const t = i / 50;
@@ -563,14 +579,18 @@
           if (i >= 28) break;
           if (i === 27) v = 10.6;
         }
-        const y = 216 - ((v - 1.8) / 9.2) * 86;
-        lossPts.push(x.toFixed(1) + "," + Math.max(122, Math.min(218, y)).toFixed(1));
+        const y = Math.max(122, Math.min(218, 216 - ((v - 1.8) / 9.2) * 86));
+        if (diag === "spike" && i === 26) {
+          spikeX = x;
+          spikeY = y;
+        }
+        lossPts.push(x.toFixed(1) + "," + y.toFixed(1));
       }
 
       if (diag === "spike") {
         markerSvg = `
-          <circle cx="356" cy="144" r="6" fill="var(--amber)" stroke="var(--surface)" stroke-width="2"></circle>
-          <text x="368" y="140" class="vis-mono is-amber">Spike! Rollback chkpt + LR × 0.5</text>
+          <circle cx="${spikeX.toFixed(1)}" cy="${spikeY.toFixed(1)}" r="5.5" fill="var(--amber)" stroke="var(--surface)" stroke-width="2"></circle>
+          <text x="${(spikeX + 12).toFixed(1)}" y="${(spikeY - 6).toFixed(1)}" class="vis-mono is-amber">Spike! Rollback chkpt + LR × 0.5</text>
         `;
       } else if (diag === "nan") {
         markerSvg = `
@@ -610,6 +630,8 @@
         cap.innerHTML = "<strong>NaN Duvarı:</strong> T4 GPU'da <code>fp16</code> ile <code>GradScaler</code> kullanmamak veya gradient clipping (<code>max_norm=1.0</code>) koymamak aniden <code>NaN</code> patlamasına yol açar.";
       } else if (diag === "spike") {
         cap.innerHTML = "<strong>Loss Spike Kurtarma Reçetesi:</strong> Bozuk bir veri batch'i veya yüksek LR ani sıçrama yaptığında son sağlıklı checkpoint'e dönün, sorunlu batch'i atlayın ve LR'yi yarıya düşürerek devam edin.";
+      } else if (sched === "cosine") {
+        cap.innerHTML = "<strong>Cosine Decay + Sağlıklı Loss ✓</strong> Sabit adım bütçesi baştan belliyse Cosine düzgün çalışır; ancak <code>+50% Extend Training Budget</code> kutucuğunu işaretlediğinizde neden modern SLM'lerde WSD'nin tercih edildiğini anında göreceksiniz.";
       } else {
         cap.innerHTML = "<strong>WSD + Sağlıklı Loss ✓</strong> Warmup sonrası uzun Stable plato sayesinde yeni veri/GPU geldiğinde eğitimi baştan başlatmadan uzatabilir, son %10–%20 Decay (annealing) fazında yüksek kaliteli ders kitabı verisiyle modeli parlatabilirsiniz.";
       }
@@ -689,7 +711,7 @@
         const tone = !contributes
           ? "is-masked"
           : (t.role === "eos" ? "is-success" : (isAnswer ? "is-accent" : "is-amber"));
-        return `<button type="button" class="vis-pill is-clickable ${tone}" data-ti="${i}" style="${i === selectedIdx ? "outline:2px solid var(--ink)" : ""}">${esc(t.tok)}<span style="opacity:0.7;margin-left:0.3rem;font-size:0.68rem">${contributes ? "loss✓" : "-100"}</span></button>`;
+        return `<button type="button" class="vis-pill is-clickable ${tone}" data-ti="${i}" aria-pressed="${i === selectedIdx}" style="${i === selectedIdx ? "outline:2px solid var(--ink)" : ""}">${esc(t.tok)}<span style="opacity:0.7;margin-left:0.3rem;font-size:0.68rem">${contributes ? "loss✓" : "-100"}</span></button>`;
       }).join("");
 
       const sel = toks[selectedIdx];
@@ -781,6 +803,7 @@
 
       let svgBody = "";
       if (mode === "train") {
+        // Standard LoRA: B is [d x r] (zero-init), A is [r x d] (Gaussian-init) => B @ A is [d x d] matching W!
         svgBody = `
           <rect x="24" y="28" width="142" height="142" rx="8" class="vis-node is-muted"></rect>
           <text x="95" y="88" text-anchor="middle" class="vis-label">Frozen Base W</text>
@@ -790,13 +813,13 @@
           <text x="200" y="106" text-anchor="middle" class="vis-label" style="font-size:20px">+</text>
 
           <rect x="234" y="28" width="${thin}" height="142" rx="6" class="vis-node is-active"></rect>
-          <text x="${234 + thin / 2}" y="186" text-anchor="middle" class="vis-mono is-accent">A [2048×${rank}]</text>
+          <text x="${234 + thin / 2}" y="186" text-anchor="middle" class="vis-mono is-accent">B [2048×${rank}]</text>
 
           <text x="${254 + thin}" y="106" text-anchor="middle" class="vis-label" style="font-size:18px">×</text>
 
           <rect x="${274 + thin}" y="${99 - thin / 2}" width="142" height="${thin}" rx="6" class="vis-node is-info"></rect>
-          <text x="${345 + thin}" y="${118 + thin / 2}" text-anchor="middle" class="vis-mono is-info">B [${rank}×2048]</text>
-          <text x="${345 + thin}" y="42" text-anchor="middle" class="vis-sub">B starts at 0 → ΔW=0 at step 0</text>
+          <text x="${345 + thin}" y="${118 + thin / 2}" text-anchor="middle" class="vis-mono is-info">A [${rank}×2048]</text>
+          <text x="${345 + thin}" y="42" text-anchor="middle" class="vis-sub">B=0, A~N(0,σ²) → B·A = 0 at step 0</text>
 
           <line x1="${426 + thin}" y1="99" x2="${478 + thin}" y2="99" class="vis-edge is-active is-flow" marker-end="url(#lm-arr-accent)"></line>
 
@@ -860,13 +883,13 @@
 
       kpis.innerHTML = `
         <div class="kpi-tile"><div class="kpi-tile-label">Full Layer Params (W)</div><div class="kpi-tile-val" style="font-size:0.92rem">4,194,304</div></div>
-        <div class="kpi-tile"><div class="kpi-tile-label">LoRA Params (A + B, r=${rank})</div><div class="kpi-tile-val" style="font-size:0.92rem;color:var(--accent)">${loraParams.toLocaleString("en-US")} (${pct.toFixed(2)}%)</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-label">LoRA Params (B + A, r=${rank})</div><div class="kpi-tile-val" style="font-size:0.92rem;color:var(--accent)">${loraParams.toLocaleString("en-US")} (${pct.toFixed(2)}%)</div></div>
         <div class="kpi-tile"><div class="kpi-tile-label">Serving Extra Latency</div><div class="kpi-tile-val" style="font-size:0.92rem;color:var(--success)">${mode === "merge" ? "0 ms (Merged ✓)" : (mode === "multi" ? "~1–2 ms hot-swap" : "Training only")}</div></div>
       `;
 
       cap.className = "vis-caption is-ok";
       if (mode === "train") {
-        cap.innerHTML = "<strong>Düşük Rank Bottleneck (<code>r=" + rank + "</code>):</strong> 4.19M parametrelik ana matrisi dondurup yanına yalnızca <strong>%" + pct.toFixed(2) + "</strong> boyutunda iki ince matris (<code>A</code> ve <code>B</code>) ekliyoruz. <code>B</code> sıfırla başladığı için 0. adımda modelin mevcut bilgisi hiç bozulmaz.";
+        cap.innerHTML = "<strong>Düşük Rank Bottleneck (<code>r=" + rank + "</code>):</strong> 4.19M parametrelik ana matrisi dondurup yanına <code>B [2048×" + rank + "]</code> ve <code>A [" + rank + "×2048]</code> olmak üzere yalnızca <strong>%" + pct.toFixed(2) + "</strong> boyutunda iki ince matris ekliyoruz. <code>B</code> sıfırla başladığı için 0. adımda <code>B·A = 0</code> olur ve mevcut bilgi hiç bozulmaz.";
       } else if (mode === "merge") {
         cap.innerHTML = "<strong><code>merge_and_unload()</code>:</strong> Eğitim bitince <code>W' = W + (α/r)·B·A</code> toplama işlemi tek seferde yapılır (FP16 taban üzerinde!). Canlıda tek bir matris kalır, <strong>0 ms ek gecikme</strong> ile çalışır.";
       } else {
@@ -894,28 +917,28 @@
       dpo: {
         label: "DPO (LoRA Ref Toggle)",
         steps: [
-          "1. Offline Tercih Çifti (x, y_chosen, y_rejected) batch olarak yüklenir.",
-          "2. LoRA Adaptörü AÇIK iken policy olasılıkları log π_θ(y_w), log π_θ(y_l) hesaplanır.",
-          "3. PEFT disable_adapter() ile aynı GPU bellek kopyasında 0 EK VRAM ile referans olasılıkları okunur!",
-          "4. DPO loss, β kısıtı altında chosen olasılığını yukarı, rejected olasılığını aşağı iter ✓"
+          "Offline Tercih Çifti (x, y_chosen, y_rejected) batch olarak yüklenir.",
+          "LoRA Adaptörü AÇIK iken policy olasılıkları log π_θ(y_w), log π_θ(y_l) hesaplanır.",
+          "PEFT disable_adapter() ile aynı GPU bellek kopyasında 0 EK VRAM ile referans olasılıkları okunur!",
+          "DPO loss, β kısıtı altında chosen olasılığını yukarı, rejected olasılığını aşağı iter ✓"
         ]
       },
       simpo: {
         label: "SimPO (Ref-Free, ÷ Len)",
         steps: [
-          "1. Offline Tercih Çifti yüklenir — harici veya adaptörsüz Reference Model adımına hiç ihtiyaç yoktur!",
-          "2. Her yanıtın ortalama log-olasılığı token uzunluğuna bölünür (÷ |y| length normalization).",
-          "3. Hedef marj γ (margin) sayesinde uzun ama boş yanıtların bedava ödül kazanması (verbosity bias) engellenir.",
-          "4. Referans geçişi kalktığı için DPO'ya kıyasla ~%20–%25 daha hızlı ve düşük VRAM ile eğitilir ✓"
+          "Offline Tercih Çifti yüklenir — harici veya adaptörsüz Reference Model adımına hiç ihtiyaç yoktur!",
+          "Her yanıtın ortalama log-olasılığı token uzunluğuna bölünür (÷ |y| length normalization).",
+          "Hedef marj γ (margin) sayesinde uzun ama boş yanıtların bedava ödül kazanması (verbosity bias) engellenir.",
+          "Referans geçişi kalktığı için DPO'ya kıyasla ~%20–%25 daha hızlı ve düşük VRAM ile eğitilir ✓"
         ]
       },
       grpo: {
         label: "GRPO / RLVR (Group + Verifier)",
         steps: [
-          "1. Online Prompt ('KDV %20 ile 1.000 TL fatura JSON üret') için model anlık G=4 farklı yanıt (rollout) üretir.",
-          "2. Her yanıt deterministik Python doğrulayıcılarından geçer: json_valid() ve kdv_20_check().",
-          "3. Ödüller r = [+2.5, +1.0, −0.5, +2.5] hesaplanır; grup ortalaması μ = +1.38 bulunur (ayrı Critic modeli yok!).",
-          "4. Grup-içi avantaj A_i = (r_i − μ) / σ ile doğru JSON/hesap üreten yollar güçlendirilir, hatalılar bastırılır ✓"
+          "Online Prompt ('KDV %20 ile 1.000 TL fatura JSON üret') için model anlık G=4 farklı yanıt (rollout) üretir.",
+          "Her yanıt deterministik Python doğrulayıcılarından geçer: json_valid() ve kdv_20_check().",
+          "Ödüller r = [+2.5, +1.0, −0.5, +2.5] hesaplanır; grup ortalaması μ = +1.38 bulunur (ayrı Critic modeli yok!).",
+          "Grup-içi avantaj A_i = (r_i − μ) / σ ile doğru JSON/hesap üreten yollar güçlendirilir, hatalılar bastırılır ✓"
         ]
       }
     };
@@ -1002,17 +1025,17 @@
         svg = `
           <rect x="14" y="54" width="126" height="76" rx="8" class="vis-node ${step === 0 ? "is-active" : "is-info"}"></rect>
           <text x="77" y="78" text-anchor="middle" class="vis-label">1. Prompt x</text>
-          <text x="77" y="96" text-anchor="middle" class="vis-sub">KDV %20 JSON</text>
+          <text x="77" y="96" text-anchor="middle" class="vis-sub">20% VAT JSON</text>
           <text x="77" y="114" text-anchor="middle" class="vis-mono is-accent">G = 4 rollouts</text>
 
           <line x1="140" y1="92" x2="178" y2="92" class="vis-edge ${step >= 1 ? "is-active is-flow" : ""}" marker-end="url(#dg-arr-accent)"></line>
 
           <rect x="180" y="18" width="166" height="148" rx="8" class="vis-node ${step === 1 ? "is-active" : ""}"></rect>
           <text x="263" y="38" text-anchor="middle" class="vis-label">2. Python Verifiers</text>
-          <text x="263" y="62" text-anchor="middle" class="vis-mono is-success">o1: Valid + KDV → +2.5</text>
-          <text x="263" y="88" text-anchor="middle" class="vis-mono is-amber">o2: JSON only  → +1.0</text>
-          <text x="263" y="114" text-anchor="middle" class="vis-mono is-danger">o3: Broken     → -0.5</text>
-          <text x="263" y="140" text-anchor="middle" class="vis-mono is-success">o4: Valid + KDV → +2.5</text>
+          <text x="263" y="62" text-anchor="middle" class="vis-mono is-success">o1: Valid + VAT → +2.5</text>
+          <text x="263" y="88" text-anchor="middle" class="vis-mono is-amber">o2: JSON only   → +1.0</text>
+          <text x="263" y="114" text-anchor="middle" class="vis-mono is-danger">o3: Broken      → -0.5</text>
+          <text x="263" y="140" text-anchor="middle" class="vis-mono is-success">o4: Valid + VAT → +2.5</text>
 
           <line x1="346" y1="92" x2="386" y2="92" class="vis-edge ${step >= 2 ? "is-amber is-flow" : ""}" marker-end="url(#dg-arr-amber)"></line>
 
@@ -1039,7 +1062,7 @@
       `;
 
       cap.className = "vis-caption" + (step === 3 ? " is-ok" : "");
-      cap.innerHTML = `<strong>Step ${step + 1} / 4:</strong> ${esc(specs[method].steps[step])}`;
+      cap.innerHTML = `<strong>Adım ${step + 1} / 4:</strong> ${esc(specs[method].steps[step])}`;
     }
 
     Object.keys(specs).forEach(function (k) {
@@ -1101,16 +1124,18 @@
       </div>
       <div class="seg-group" data-scens></div>
       <div class="vis-stage" data-stage></div>
+      <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0" data-kpis></div>
       ${V.legend([
         { tone: "accent", label: "rewards/margins (should rise steadily)" },
         { tone: "success", label: "rewards/accuracies (target 75%–90%)" },
-        { tone: "danger", label: "rewards/chosen (MUST NOT plummet negative!)" }
+        { tone: "amber", label: "rewards/chosen (amber = OK, red = collapse!)" }
       ])}
       <div class="vis-caption" data-caption></div>
     `;
 
     const sWrap = container.querySelector("[data-scens]");
     const stage = container.querySelector("[data-stage]");
+    const kpis = container.querySelector("[data-kpis]");
     const cap = container.querySelector("[data-caption]");
 
     function poly(arr, minV, maxV) {
@@ -1126,6 +1151,7 @@
       Array.from(sWrap.children).forEach(function (b) { setPressed(b, b.dataset.k === active); });
       const sc = scenarios[active];
       const zeroY = (164 - ((0 - (-4.2)) / (5.5 - (-4.2))) * 134).toFixed(1);
+      const isCollapse = active === "collapse";
 
       stage.innerHTML = `
         <svg class="vis-svg" viewBox="0 0 676 190" role="img" aria-label="DPO multi-curve training telemetry chart">
@@ -1138,13 +1164,16 @@
 
           <polyline points="${poly(sc.margins, -4.2, 5.5)}" fill="none" stroke="var(--accent)" stroke-width="2.6"></polyline>
           <polyline points="${poly(sc.acc.map(function (a) { return (a / 100) * 5.0; }), -4.2, 5.5)}" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-dasharray="5 3"></polyline>
-          <polyline points="${poly(sc.chosen, -4.2, 5.5)}" fill="none" stroke="${active === "collapse" ? "var(--danger)" : "var(--amber)"}" stroke-width="3"></polyline>
+          <polyline points="${poly(sc.chosen, -4.2, 5.5)}" fill="none" stroke="${isCollapse ? "var(--danger)" : "var(--amber)"}" stroke-width="3"></polyline>
 
-          <text x="642" y="42" text-anchor="end" class="vis-mono is-accent">margins: +${sc.margins[6].toFixed(1)}</text>
-          <text x="642" y="58" text-anchor="end" class="vis-mono is-success">acc: ${sc.acc[6]}%</text>
-          <text x="642" y="74" text-anchor="end" class="vis-mono ${active === "collapse" ? "is-danger" : "is-amber"}">chosen: ${sc.chosen[6] >= 0 ? "+" : ""}${sc.chosen[6].toFixed(2)}</text>
           <text x="350" y="184" text-anchor="middle" class="vis-sub">Training Steps →</text>
         </svg>
+      `;
+
+      kpis.innerHTML = `
+        <div class="kpi-tile"><div class="kpi-tile-label">Final rewards/margins</div><div class="kpi-tile-val" style="color:var(--accent)">+${sc.margins[6].toFixed(1)}</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-label">Final rewards/accuracies</div><div class="kpi-tile-val" style="color:var(--success)">${sc.acc[6]}%</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-label">Final rewards/chosen</div><div class="kpi-tile-val" style="color:${isCollapse ? "var(--danger)" : "var(--amber)"}">${sc.chosen[6] >= 0 ? "+" : ""}${sc.chosen[6].toFixed(2)}</div></div>
       `;
 
       cap.className = "vis-caption " + sc.tone;
