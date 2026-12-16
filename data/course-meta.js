@@ -1,9 +1,9 @@
-/* SLM from Scratch — Course Metadata, Datasets Hub, Open Models & Glossary */
+/* Building SLMs from Scratch — Course Metadata, Datasets Hub, Open Models & Glossary */
 window.SLM_CHAPTERS = window.SLM_CHAPTERS || {};
 
 window.SLM_COURSE_META = {
-  title: "SLM from Scratch",
-  subtitle: "Build, Pre-train, Fine-tune & Deploy Small Language Models",
+  title: "Building SLMs from Scratch",
+  subtitle: "Pre-train, Fine-tune & Deploy Small Language Models",
   tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, açık veri setleri, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi SLM'inizi geliştirip devreye alın.",
   version: "2026.1",
   language: "tr",

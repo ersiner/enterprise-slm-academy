@@ -1,4 +1,4 @@
-/* SLM from Scratch — Main SPA Controller & Learning Engine */
+/* Building SLMs from Scratch — Main SPA Controller & Learning Engine */
 (function () {
   "use strict";
 

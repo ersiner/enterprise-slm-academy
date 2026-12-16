@@ -1,4 +1,4 @@
-# SLM from Scratch — Build, Pre-train, Fine-tune & Deploy Small Language Models
+# Building SLMs from Scratch — Pre-train, Fine-tune & Deploy Small Language Models
 
 Tamamen bağımsız, statik (sıfır build gerektiren) interaktif SLM eğitim platformu.
 Tarayıcı `localStorage` + `here.now` Site Data cloud sync, JSON backup/restore, 12 interaktif widget, 9 ana bölüm (Bölüm 00–08) + 2 ön koşul eki (Appendix A: Essential Python for ML & SLM, Appendix B: PyTorch Essentials for LLMs & SLMs) ve 10 runnable Google Colab `.ipynb` notebook içerir.

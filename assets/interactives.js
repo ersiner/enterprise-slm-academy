@@ -1,4 +1,4 @@
-/* SLM from Scratch — 12 Interactive Widgets (English headings, natural Turkish explanations)
+/* Building SLMs from Scratch — 12 Interactive Widgets (English headings, natural Turkish explanations)
  * All stateful controls (sliders, inputs, checkboxes) stay mounted in the DOM so dragging
  * and IME typing remain smooth without losing pointer capture or focus.
  */
