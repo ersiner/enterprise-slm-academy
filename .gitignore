@@ -1,0 +1,7 @@
+.herenow/state.json
+.herenow/credentials
+.herenow/fork-meta.json
+__pycache__/
+*.pyc
+.DS_Store
+*.zip

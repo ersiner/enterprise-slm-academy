@@ -1,0 +1,36 @@
+{
+  "collections": {
+    "learner_progress": {
+      "fields": {
+        "profile_name": {
+          "type": "string",
+          "required": true,
+          "maxLength": 64,
+          "trim": true
+        },
+        "state_json": {
+          "type": "string",
+          "required": true,
+          "maxLength": 14000
+        },
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "updated_at_client": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "access": {
+        "read": "public",
+        "insert": "public",
+        "update": "public",
+        "delete": "owner"
+      },
+      "publicMutation": "open",
+      "rateLimit": "60/hour/ip"
+    }
+  }
+}

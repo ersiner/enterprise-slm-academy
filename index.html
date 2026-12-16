@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise SLM Academy — Sıfırdan Kurumsal Küçük Dil Modeli (2026 SOTA)</title>
+  <meta name="description" content="Ağır matematiğe boğulmadan, sezgisel anlatım, doğrulanmış açık veri setleri ve Google Colab defterleriyle sıfırdan kurumsal Küçük Dil Modeli (SLM) eğitme, hizalama, RAFT ve dağıtım platformu." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='22' fill='%23ffffff'%3ESLM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn mobile-menu-btn" id="btn-mobile-menu" aria-label="Menüyü aç" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <button type="button" class="brand-btn" id="btn-brand-home">
+        <span class="brand-mark" aria-hidden="true">SLM</span>
+        <span class="brand-text">
+          <span class="brand-title">Enterprise SLM Academy</span>
+          <span class="brand-sub">2026 SOTA · Self-Learning Studio</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="topbar-center" aria-label="Genel kurs ilerlemesi">
+      <div class="global-progress-wrap">
+        <div class="global-progress-meta">
+          <span id="topbar-progress-count">0 / 9 bölüm</span>
+          <span id="topbar-progress-pct">%0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="topbar-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btn-search" aria-label="Kursta ara">
+        <span>Ara</span>
+        <span class="kbd hide-xs">⌘K</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-sync" aria-label="İlerleme ve yedekleme">
+        <span>İlerleme</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Tema değiştir">☾ Koyu</button>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Kurs müfredatı">
+      <nav id="sidebar-nav"></nav>
+    </aside>
+
+    <main class="main-content" id="main-view" tabindex="-1">
+      <div class="page-container">
+        <p style="color:var(--ink-muted)">Eğitim içeriği yükleniyor...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="search-modal-title" style="margin:0;font-size:1.05rem">Kursta Ara</h2>
+        <button type="button" class="btn btn-sm" id="close-search-modal">Kapat</button>
+      </div>
+      <input type="search" id="global-search-input" class="search-input" aria-label="Kursta ara" placeholder="Bölüm, konu veya terim yazın (ör. LoRA, RAFT, BPE, vLLM, GGUF)..." />
+      <div class="search-results" id="global-search-results"></div>
+    </div>
+  </div>
+
+  <!-- Persistence & Backup Modal -->
+  <div class="modal-backdrop" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="sync-modal-title" style="margin:0;font-size:1.05rem">İlerleme Kaydı &amp; Yedekleme</h2>
+        <button type="button" class="btn btn-sm" id="close-sync-modal">Kapat</button>
+      </div>
+      <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0">
+        Tüm tamamlanan bölümleriniz, quiz cevaplarınız, Colab kontrol listeleriniz ve kişisel notlarınız tarayıcınızın <code>localStorage</code> alanında otomatik saklanır.
+      </p>
+      <div class="callout intuition" style="margin:0.85rem 0">
+        <div class="callout-title">Mevcut Kayıt Durumu</div>
+        <p id="sync-stats-text">Yükleniyor...</p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin:1rem 0">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export-json">⬇ JSON Yedek İndir</button>
+        <button type="button" class="btn btn-sm" id="btn-import-trigger">⬆ JSON Yedek Yükle</button>
+        <input type="file" id="input-import-json" accept="application/json" style="display:none" aria-label="JSON yedek dosyası seç" />
+        <button type="button" class="btn btn-sm" id="btn-reset-all" style="margin-left:auto;color:var(--danger)">Tümünü Sıfırla</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem">
+        <h3 style="font-size:0.92rem;margin-bottom:0.35rem">here.now Bulut Senkronizasyonu (Site Data)</h3>
+        <p style="font-size:0.8rem;color:var(--ink-muted);margin:0 0 0.7rem">
+          İlerlemenizi <code>here.now</code> Site Data katmanına kaydedip başka bir cihazda (telefon/laptop) <strong>Senkronizasyon Kodu</strong> ile geri yükleyebilirsiniz. <em>(Siteyi ücretsiz here.now hesabınıza sahiplendikten sonra aktif olur.)</em>
+        </p>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:0.5rem;margin-bottom:0.6rem">
+          <input type="text" id="cloud-profile-input" class="search-input" aria-label="Profil adı" style="margin:0;font-size:0.84rem" placeholder="Profil adınız (ör. Ersin)" maxlength="64" />
+          <button type="button" class="btn btn-primary btn-sm" id="btn-cloud-push">☁ Buluta Kaydet</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto auto;gap:0.5rem;margin-bottom:0.55rem">
+          <input type="text" id="cloud-record-input" class="search-input" aria-label="Senkronizasyon Kodu" style="margin:0;font-size:0.84rem;font-family:var(--font-mono)" placeholder="Senkronizasyon Kodu (rec_...)" />
+          <button type="button" class="btn btn-sm" id="btn-cloud-copy" title="Kodu kopyala">Kopyala</button>
+          <button type="button" class="btn btn-sm" id="btn-cloud-pull">⬇ Yükle</button>
+        </div>
+        <label class="check-row" style="padding:0.25rem 0;font-size:0.82rem">
+          <input type="checkbox" id="cloud-autosync-cb" />
+          <span>Senkronizasyon Kodu bağlıyken değişiklikleri buluta otomatik eşitle</span>
+        </label>
+        <p id="cloud-sync-status" style="font-size:0.78rem;color:var(--ink-muted);margin:0.35rem 0 0"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Static Scripts (No build step required; works on here.now, localhost, and file://) -->
+  <script src="data/course-meta.js"></script>
+  <script src="data/ch00-intro.js"></script>
+  <script src="data/ch01-architecture.js"></script>
+  <script src="data/ch02-data-tokenizer.js"></script>
+  <script src="data/ch03-pretraining.js"></script>
+  <script src="data/ch04-sft-lora.js"></script>
+  <script src="data/ch05-alignment.js"></script>
+  <script src="data/ch06-rag-raft-evals.js"></script>
+  <script src="data/ch07-inference.js"></script>
+  <script src="data/ch08-deployment.js"></script>
+  <script src="assets/state.js"></script>
+  <script src="assets/interactives.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
