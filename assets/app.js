@@ -172,7 +172,7 @@
       <button type="button" class="nav-item ${state.activeRoute === "glossary" ? "active" : ""}" data-nav="glossary">
         <span class="nav-badge">Aa</span>
         <span class="nav-body">
-          <span class="nav-title">Sezgisel Terimler Sözlüğü</span>
+          <span class="nav-title">Terimler Sözlüğü</span>
           <span class="nav-meta">${window.SLM_COURSE_META.glossary.length} temel kavram</span>
         </span>
       </button>
@@ -382,7 +382,7 @@
 
         <div class="chapter-tabs" role="tablist">
           <button type="button" role="tab" aria-selected="${activeTab === "learn"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "learn" ? "active" : ""}" data-ch-tab="learn">
-            1. Ders &amp; Sezgi <span class="tab-count">${(ch.sections || []).length}</span>
+            1. Ders &amp; Kavramlar <span class="tab-count">${(ch.sections || []).length}</span>
           </button>
           <button type="button" role="tab" aria-selected="${activeTab === "lab"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "lab" ? "active" : ""}" data-ch-tab="lab">
             2. Colab &amp; Tooling Labı <span class="tab-count" id="tab-count-lab">${chStats.doneLab}/${chStats.totalLab}</span>
@@ -920,7 +920,7 @@
       <div class="page-container">
         <header class="chapter-header">
           <div class="chapter-kicker"><span class="chapter-num-tag">SÖZLÜK</span><span>Matematiksel Jargonsuz Türkçe Referans</span></div>
-          <h1>Sezgisel SLM Terimler Sözlüğü</h1>
+          <h1>SLM Terimler Sözlüğü</h1>
           <p class="lead">Kurs boyunca geçen her modern SLM kavramının 1–2 cümlelik sade ve pratik açıklaması.</p>
         </header>
         <input type="search" id="glossary-filter" class="search-input" aria-label="Sözlükte kavram ara" placeholder="Kavram ara (ör. LoRA, RAFT, GQA, KV Cache, GGUF)..." />

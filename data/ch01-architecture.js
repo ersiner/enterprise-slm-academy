@@ -4,7 +4,7 @@ window.SLM_CHAPTERS["ch01"] = {
   id: "ch01",
   number: 1,
   slug: "architecture",
-  title: "Sezgisel Transformer İç Yapısı ve Modern SLM Mimarisi",
+  title: "Transformer İç Yapısı ve Modern SLM Mimarisi",
   subtitle: "Tek bir kelimenin modern bir SLM içinde çıktığı yolculuk: RMSNorm, Self-Attention, Causal Masking, RoPE, GQA, QK-Norm ve SwiGLU — sıfır korkutucu formül, tam mühendislik sezgisi.",
   duration: "35 dk okuma + 25 dk Colab Lab",
   difficulty: "Başlangıç",
