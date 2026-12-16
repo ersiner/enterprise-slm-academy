@@ -355,7 +355,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow" lang="en">Hands-On Course · ${order.length} Chapters${appOrder.length ? " + " + appOrder.length + " Appendices" : ""} · Google Colab</div>
+          <div class="hero-eyebrow" lang="en">Hands-On Self-Paced Course · ${order.length} Chapters${appOrder.length ? " + " + appOrder.length + " Appendices" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.title)}</h1>
