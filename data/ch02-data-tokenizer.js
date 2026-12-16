@@ -11,7 +11,7 @@ window.SLM_CHAPTERS["ch02"] = {
   tags: ["Data Curation", "PII Redaction", "MinHash LSH", "BPE Tokenizer", "Turkish Fertility", "Hugging Face"],
   prevChapterId: "ch01",
   nextChapterId: "ch03",
-  bridgeFromPrev: "Bölüm 1'de modern bir SLM'nin motor bloklarını (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU) inşa edip gerçek SmolLM2 ve Qwen3 katmanlarını inceledik. Şimdi bu motora yüksek oktanlı yakıt hazırlıyoruz: data curation pipeline'ı ve Türkçe dostu BPE tokenizer.",
+  bridgeFromPrev: "Chapter 01'de modern bir SLM'nin motor bloklarını (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU) inşa edip gerçek SmolLM2 ve Qwen3 katmanlarını inceledik. Şimdi bu motora yüksek oktanlı yakıt hazırlıyoruz: data curation pipeline'ı ve Türkçe dostu BPE tokenizer.",
   bridgeToNext: "Artık elimizde temizlenmiş, PII'dan arındırılmış ve deduplicate edilmiş bir Türkçe kurumsal corpus (clean_turkish_corpus.jsonl) ile kendi eğittiğimiz özel 'slm_bpe_tokenizer.json' dosyamız var! Bir sonraki bölümde bu ikiliyi alıp 125M parametreli bir SLM'yi sıfırdan eğitecek (from-scratch pretraining) ve mevcut bir open-weight modeli şirket verisiyle güçlendireceğiz (continued pretraining - CPT).",
   objectives: [
     "SLM kalitesinde data curation'ın neden architecture tweaking'den bile daha büyük etki yarattığını kavrayacaksınız.",
@@ -50,11 +50,11 @@ window.SLM_CHAPTERS["ch02"] = {
           text: "Web sayfalarından reklam, menü ve altbilgileri atıp yalnızca ana içeriği çekmek için <code>trafilatura</code>; kurumsal PDF'lerden tablo, heading ve sütun düzenini bozmadan temiz Markdown çıkarmak için <code>PyMuPDF</code> (<code>pymupdf4llm</code>) veya <code>Docling</code> kullanılır."
         },
         {
-          label: "2. Dil ve Kalite Filtreleme:",
+          label: "2. Language & Quality Filtering:",
           text: "Çok kısa satırlar, bozuk karakter kodlamaları (Ã§, Ä± gibi), aşırı sembol/URL içeren metinler ve hedef dil dışındaki sayfalar elenir. Büyük ölçekte <code>fasttext</code> dil dedektörü ve FineWeb-Edu tarzı kalite puanlayıcıları devreye girer."
         },
         {
-          label: "3. PII Masking / Redaction (KVKK Sigortası):",
+          label: "3. PII Masking / Redaction (Privacy & KVKK Guard):",
           text: "Eğitim verisine karışan bir TC Kimlik No, IBAN, telefon veya e-posta adresi model tarafından ezberlenip başka bir kullanıcıya yanıt olarak çıkabilir! Regex kuralları ve <code>Microsoft Presidio</code> ile hassas veriler <code><TCKN></code>, <code><IBAN></code>, <code><EMAIL></code>, <code><TEL></code> etiketlerine dönüştürülür."
         },
         {
@@ -89,10 +89,10 @@ window.SLM_CHAPTERS["ch02"] = {
       comparisonTable: {
         headers: ["Hugging Face Dataset", "Language / Subset", "Content Profile", "Role in This Course"],
         rows: [
-          ["wikimedia/wikipedia", "Türkçe (20231101.tr)", "Temiz ansiklopedik Türkçe makaleler", "Hızlı Colab akışı & Türkçe BPE tokenizer (Bölüm 2)"],
-          ["HuggingFaceFW/fineweb-2", "Türkçe (tur_Latn)", "Filtrelenmiş dev modern Türkçe web", "Türkçe tokenizer & CPT ölçekleme (Bölüm 2–3)"],
+          ["wikimedia/wikipedia", "Türkçe (20231101.tr)", "Temiz ansiklopedik Türkçe makaleler", "Hızlı Colab akışı & Türkçe BPE tokenizer (Chapter 02)"],
+          ["HuggingFaceFW/fineweb-2", "Türkçe (tur_Latn)", "Filtrelenmiş dev modern Türkçe web", "Türkçe tokenizer & CPT ölçekleme (Chapter 02–03)"],
           ["crudfab/fineweb-edu-tr", "Türkçe", "Eğitsel değeri yüksek Türkçe web", "Kalite odaklı Türkçe pretraining / CPT"],
-          ["roneneldan/TinyStories", "İngilizce", "Kısa, tutarlı ve kolay öğrenilen hikayeler", "10 dakikada from-scratch 125M pretraining testi (Bölüm 3)"],
+          ["roneneldan/TinyStories", "İngilizce", "Kısa, tutarlı ve kolay öğrenilen hikayeler", "10 dakikada from-scratch 125M pretraining testi (Chapter 03)"],
           ["HuggingFaceFW/fineweb-edu", "İngilizce", "Eğitsel filtreli modern web corpus'u", "Genel bilgi / çift dilli pretraining harmanı"]
         ]
       },
@@ -114,11 +114,11 @@ window.SLM_CHAPTERS["ch02"] = {
       bullets: [
         {
           label: "Special Tokens:",
-          text: "Metnin başını/sonunu ve ileride Bölüm 4'te sohbet rollerini ayırmak için <code><|bos|></code>, <code><|eos|></code>, <code><|pad|></code>, <code><|im_start|></code>, <code><|im_end|></code> gibi ayrılmış kontrol kimlikleri ekleriz."
+          text: "Metnin başını/sonunu ve ileride Chapter 04'te sohbet rollerini ayırmak için <code><|bos|></code>, <code><|eos|></code>, <code><|pad|></code>, <code><|im_start|></code>, <code><|im_end|></code> gibi ayrılmış kontrol kimlikleri ekleriz."
         },
         {
-          label: "İdeal Vocab Size Dengesi:",
-          text: "Vocab size çok küçükse (ör. 4.000) kelimeler paramparça olur; çok büyükse (ör. 200.000) Bölüm 1'de gördüğümüz gibi 125M'lik küçük bir modelin parametrelerinin yarısını yutar. 125M–300M özel SLM için <strong>16K–32K</strong>, genel çok dilli 0.6B–3B modeller için <strong>64K–152K</strong> idealdir."
+          label: "Optimal Vocab Size Balance:",
+          text: "Vocab size çok küçükse (ör. 4.000) kelimeler paramparça olur; çok büyükse (ör. 200.000) Chapter 01'de gördüğümüz gibi 125M'lik küçük bir modelin parametrelerinin yarısını yutar. 125M–300M özel SLM için <strong>16K–32K</strong>, genel çok dilli 0.6B–3B modeller için <strong>64K–152K</strong> idealdir."
         }
       ],
       visualId: "vis-ch02-bpe-merges",
@@ -135,7 +135,7 @@ window.SLM_CHAPTERS["ch02"] = {
       callout: {
         type: "tip",
         title: "Practical Tokenizer Selection Rule",
-        text: "Sıfırdan kendi kurumsal Türkçe SLM'nizi eğitiyorsanız (Bölüm 3) mutlaka kendi Türkçe/çift dilli BPE tokenizer'ınızı (<code>slm_bpe_tokenizer.json</code>) eğitin. Mevcut bir open-weight modelden devam ediyorsanız, Türkçe fertility'si klasik İngilizce modellere kıyasla çok daha iyi olan <code>Qwen3</code> ailesi gibi güçlü çok dilli tokenizer'a sahip modelleri seçin."
+        text: "Sıfırdan kendi kurumsal Türkçe SLM'nizi eğitiyorsanız (Chapter 03) mutlaka kendi Türkçe/çift dilli BPE tokenizer'ınızı (<code>slm_bpe_tokenizer.json</code>) eğitin. Mevcut bir open-weight modelden devam ediyorsanız, Türkçe fertility'si klasik İngilizce modellere kıyasla çok daha iyi olan <code>Qwen3</code> ailesi gibi güçlü çok dilli tokenizer'a sahip modelleri seçin."
       },
       interactiveWidgetId: "widget-bpe-playground"
     }
@@ -171,7 +171,7 @@ window.SLM_CHAPTERS["ch02"] = {
     setupSteps: [
       "Yukarıdaki '⬇ Hazır .ipynb Dosyasını İndir' butonuyla 02_data_curation_bpe_tokenizer.ipynb dosyasını indirin veya Google Colab'de yeni bir defter açın.",
       "Bu lab CPU üzerinde bile 2–3 dakikada çalışır; isterseniz T4 GPU da seçebilirsiniz.",
-      "Hücreleri sırayla çalıştırın; oluşturulan clean_turkish_corpus.jsonl ve slm_bpe_tokenizer.json dosyalarını Bölüm 3 için hazır hale getirin."
+      "Hücreleri sırayla çalıştırın; oluşturulan clean_turkish_corpus.jsonl ve slm_bpe_tokenizer.json dosyalarını Chapter 03 için hazır hale getirin."
     ],
     cells: [
       {
@@ -196,7 +196,7 @@ window.SLM_CHAPTERS["ch02"] = {
         id: "cell-4",
         title: "Step 4: Train a Custom Turkish-Friendly Byte-Level BPE Tokenizer (slm_bpe_tokenizer.json)",
         explanation: "Hugging Face tokenizers kütüphanesiyle 16.000 vocab size'lı, tüm 256 UTF-8 byte'ını garanti eden ve chat special token'larını içeren Byte-Level BPE tokenizer eğitir, kaydeder ve Türkçe lossless round-trip testi yapar.",
-        code: "from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers, processors\nfrom transformers import PreTrainedTokenizerFast\n\nVOCAB_SIZE = 16000\nSPECIAL_TOKENS = [\"<|pad|>\", \"<|bos|>\", \"<|eos|>\", \"<|im_start|>\", \"<|im_end|>\"]\n\nbpe_tok = Tokenizer(models.BPE())\nbpe_tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)\nbpe_tok.decoder = decoders.ByteLevel()\nbpe_tok.post_processor = processors.ByteLevel(trim_offsets=False)\n\ntrainer = trainers.BpeTrainer(\n    vocab_size=VOCAB_SIZE,\n    min_frequency=2,\n    special_tokens=SPECIAL_TOKENS,\n    initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),  # Sıfır <UNK> garantisi!\n)\n\ndef corpus_iterator(path: str):\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            yield json.loads(line)[\"text\"]\n\nbpe_tok.train_from_iterator(corpus_iterator(CORPUS_PATH), trainer=trainer)\nTOKENIZER_JSON = \"slm_bpe_tokenizer.json\"\nbpe_tok.save(TOKENIZER_JSON)\n\n# Bölüm 3'te Hugging Face Trainer ile doğrudan kullanabilmek için HF wrapper'ı (PreTrainedTokenizerFast) ile de kaydedelim:\nhf_custom_tok = PreTrainedTokenizerFast(\n    tokenizer_file=TOKENIZER_JSON,\n    bos_token=\"<|bos|>\",\n    eos_token=\"<|eos|>\",\n    pad_token=\"<|pad|>\",\n)\nhf_custom_tok.model_input_names = [\"input_ids\", \"attention_mask\"]\nhf_custom_tok.save_pretrained(\"slm_bpe_hf_tokenizer\")\n\n# Lossless Türkçe round-trip doğrulaması\ntest_tr = \"Çağdaş şirket sözleşmelerimizdeki faturalandırılmamış ağırlıklı ücretler: 1.250,50 ₺ (İSTANBUL).\"\nids = hf_custom_tok.encode(test_tr, add_special_tokens=False)\nreconstructed = hf_custom_tok.decode(ids)\nprint(f\"Eğitilen vocab size: {len(hf_custom_tok)} | Kaydedilen dosya: {TOKENIZER_JSON}\")\nprint(f\"Orijinal  : {test_tr}\")\nprint(f\"Geri Çözüm: {reconstructed}\")\nassert reconstructed == test_tr, \"HATA: Round-trip lossless değil!\"\nprint(\"BAŞARILI: Tüm Türkçe karakterler ve semboller %100 lossless kodlandı!\")"
+        code: "from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers, processors\nfrom transformers import PreTrainedTokenizerFast\n\nVOCAB_SIZE = 16000\nSPECIAL_TOKENS = [\"<|pad|>\", \"<|bos|>\", \"<|eos|>\", \"<|im_start|>\", \"<|im_end|>\"]\n\nbpe_tok = Tokenizer(models.BPE())\nbpe_tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)\nbpe_tok.decoder = decoders.ByteLevel()\nbpe_tok.post_processor = processors.ByteLevel(trim_offsets=False)\n\ntrainer = trainers.BpeTrainer(\n    vocab_size=VOCAB_SIZE,\n    min_frequency=2,\n    special_tokens=SPECIAL_TOKENS,\n    initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),  # Sıfır <UNK> garantisi!\n)\n\ndef corpus_iterator(path: str):\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            yield json.loads(line)[\"text\"]\n\nbpe_tok.train_from_iterator(corpus_iterator(CORPUS_PATH), trainer=trainer)\nTOKENIZER_JSON = \"slm_bpe_tokenizer.json\"\nbpe_tok.save(TOKENIZER_JSON)\n\n# Chapter 03'te Hugging Face Trainer ile doğrudan kullanabilmek için HF wrapper'ı (PreTrainedTokenizerFast) ile de kaydedelim:\nhf_custom_tok = PreTrainedTokenizerFast(\n    tokenizer_file=TOKENIZER_JSON,\n    bos_token=\"<|bos|>\",\n    eos_token=\"<|eos|>\",\n    pad_token=\"<|pad|>\",\n)\nhf_custom_tok.model_input_names = [\"input_ids\", \"attention_mask\"]\nhf_custom_tok.save_pretrained(\"slm_bpe_hf_tokenizer\")\n\n# Lossless Türkçe round-trip doğrulaması\ntest_tr = \"Çağdaş şirket sözleşmelerimizdeki faturalandırılmamış ağırlıklı ücretler: 1.250,50 ₺ (İSTANBUL).\"\nids = hf_custom_tok.encode(test_tr, add_special_tokens=False)\nreconstructed = hf_custom_tok.decode(ids)\nprint(f\"Eğitilen vocab size: {len(hf_custom_tok)} | Kaydedilen dosya: {TOKENIZER_JSON}\")\nprint(f\"Orijinal  : {test_tr}\")\nprint(f\"Geri Çözüm: {reconstructed}\")\nassert reconstructed == test_tr, \"HATA: Round-trip lossless değil!\"\nprint(\"BAŞARILI: Tüm Türkçe karakterler ve semboller %100 lossless kodlandı!\")"
       },
       {
         id: "cell-5",

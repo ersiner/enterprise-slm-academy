@@ -12,8 +12,8 @@ window.SLM_CHAPTERS["ch03"] = {
   prevChapterId: "ch02",
   nextChapterId: "ch04",
 
-  bridgeFromPrev: "Önceki bölümde (Bölüm 2) ham internet ve kurumsal metinleri temizledik, duplicate'leri ayıkladık ve Türkçe odaklı özel BPE tokenizer'ımızı (slm_bpe_tokenizer.json) oluşturduk. Şimdi elimizdeki architecture'ı (Bölüm 1) temiz bir token akışıyla besleyip sıfırdan (hızlı Colab denemesi için TinyStories) veya open-weight bir base model üzerinden Türkçe continued pretraining (CPT) ile gerçek dil anlayan bir base checkpoint (my-slm-base) oluşturacağız.",
-  bridgeToNext: "Bu bölümün sonunda metin akışını tutarlı biçimde tamamlayabilen bir base model checkpoint'i (my-slm-base) elde etmiş olacağız; ancak base modeller henüz soru-cevap yapan bir asistan değildir. Bir sonraki bölümde (Bölüm 4) SFT, LoRA, QLoRA ve Unsloth kullanarak bu base modeli kurumsal talimatları takip eden akıllı bir asistana (my-slm-sft) dönüştüreceğiz.",
+  bridgeFromPrev: "Önceki bölümde (Chapter 02) ham internet ve kurumsal metinleri temizledik, duplicate'leri ayıkladık ve Türkçe odaklı özel BPE tokenizer'ımızı (slm_bpe_tokenizer.json) oluşturduk. Şimdi elimizdeki architecture'ı (Chapter 01) temiz bir token akışıyla besleyip sıfırdan (hızlı Colab denemesi için TinyStories) veya open-weight bir base model üzerinden Türkçe continued pretraining (CPT) ile gerçek dil anlayan bir base checkpoint (my-slm-base) oluşturacağız.",
+  bridgeToNext: "Bu bölümün sonunda metin akışını tutarlı biçimde tamamlayabilen bir base model checkpoint'i (my-slm-base) elde etmiş olacağız; ancak base modeller henüz soru-cevap yapan bir asistan değildir. Bir sonraki bölümde (Chapter 04) SFT, LoRA, QLoRA ve Unsloth kullanarak bu base modeli kurumsal talimatları takip eden akıllı bir asistana (my-slm-sft) dönüştüreceğiz.",
 
   objectives: [
     "Pretraining döngüsünü (next-token prediction ve cross-entropy loss) korkutucu formüller olmadan anlaşılır ve pratik bir mühendislik perspektifiyle kavramak",
@@ -39,15 +39,15 @@ window.SLM_CHAPTERS["ch03"] = {
       ],
       bullets: [
         {
-          label: "Örnek Kaydırma (Shift):",
+          label: "Next-Token Shift Example:",
           text: "Girdi: ['Türkiye', \"'nin\", ' başkenti', ' Ankara'] → Hedef: [\"'nin\", ' başkenti', ' Ankara', \"'dır\"]. Model 1. konumdan 2.'yi, ilk 2 konumdan 3.'yü aynı anda öğrenir."
         },
         {
-          label: "Loss Sayısı Ne Anlatır?:",
+          label: "What Does the Loss Value Tell Us?:",
           text: "Loss'u modelin 'şaşkınlık skoru' gibi düşünün. 32.000 token'lık bir vocabulary'de tamamen kör atış yapıldığında loss yaklaşık 10.37 başlar; dilbilgisi oturdukça 3.5'e, akıcı metin üretmeye başladıkça 2.2 ve altına iner."
         },
         {
-          label: "Neden Zeka Ortaya Çıkarır?:",
+          label: "Why Does Intelligence Emerge?:",
           text: "'KDV iadesi başvurusu için gereken güncel belgeler...' cümlesini doğru devam ettirebilmek için model yalnızca dilbilgisini değil, arka plandaki dünya ve alan bilgisini de sıkıştırmak zorundadır."
         }
       ],
@@ -69,10 +69,10 @@ window.SLM_CHAPTERS["ch03"] = {
         headers: ["Feature", "Chinchilla Optimal (2022)", "Modern Over-Trained SLM"],
         rows: [
           ["Temel Hedef", "Minimum tek seferlik eğitim maliyeti", "Minimum inference maliyeti ve latency"],
-          ["Token / Parametre Oranı", "~20 token / parametre", "200 – 2.000+ token / parametre"],
-          ["125M Model İçin Veri", "~2.5 milyar token", "50 milyar – 2 trilyon token (SmolLM2 tarzı)"],
-          ["Eğitim Süresi", "Kısa (saatler)", "Uzun (günler, tek seferlik yatırım)"],
-          ["Production'da Kalite / Hız", "Aynı boyutta daha zayıf", "Aynı boyutta çok daha akıllı ve hızlı"]
+          ["Token / Parameter Ratio", "~20 token / parametre", "200 – 2.000+ token / parametre"],
+          ["Data for 125M Model", "~2.5 milyar token", "50 milyar – 2 trilyon token (SmolLM2 tarzı)"],
+          ["Training Duration", "Kısa (saatler)", "Uzun (günler, tek seferlik yatırım)"],
+          ["Production Quality / Speed", "Aynı boyutta daha zayıf", "Aynı boyutta çok daha akıllı ve hızlı"]
         ]
       },
       interactiveWidgetId: "widget-scaling-budget"
@@ -87,7 +87,7 @@ window.SLM_CHAPTERS["ch03"] = {
       ],
       bullets: [
         {
-          label: "Gradient Accumulation (Küçük GPU'da Büyük Batch):",
+          label: "Gradient Accumulation (Large Batch on Small GPU):",
           text: "Pretraining büyük batch'leri (ör. 64 veya 256 blok) sever. T4'e tek seferde 16 blok sığıyorsa gradient'ları 4 adım boyunca biriktirip ağırlıkları 4. adımda bir kez güncellersiniz; efektif batch = 16 × 4 = 64 olur."
         },
         {
@@ -135,15 +135,15 @@ window.SLM_CHAPTERS["ch03"] = {
       ],
       bullets: [
         {
-          label: "Sağlıklı Loss Curve:",
+          label: "Healthy Loss Curve:",
           text: "İlk %5'lik dilimde hızla düşer, ardından pürüzsüz ve giderek yavaşlayan logaritmik bir iniş izler. Validation loss, train loss'u yakından takip eder."
         },
         {
-          label: "Loss Spike (Ani Sıçrama):",
+          label: "Loss Spike:",
           text: "Eğri bir anda 2.4'ten 6.0'a fırlar. Başlıca suçlular: dataset'te kalan bozuk/anlamsız karakter dizileri, çok yüksek learning rate (LR) veya gradient clipping'in (<code>clip_grad_norm_</code>) unutulmasıdır."
         },
         {
-          label: "NaN (Sonsuz/Bozuk) Loss:",
+          label: "NaN Loss (Divergence):",
           text: "Genellikle T4 gibi eski GPU'da yanlışlıkla <code>bf16</code> zorlamaktan, <code>GradScaler</code> olmadan <code>fp16</code> kullanmaktan veya başlangıçta warmup koymadan aşırı yüksek LR vermekten kaynaklanır."
         }
       ],
@@ -165,11 +165,11 @@ window.SLM_CHAPTERS["ch03"] = {
       comparisonTable: {
         headers: ["Criterion", "From-Scratch 125M Pretraining", "Continued Pretraining (CPT)"],
         rows: [
-          ["Başlangıç Ağırlıkları", "Rastgele (sıfırdan öğrenir)", "Open-weight base SLM (Qwen3-0.6B-Base / SmolLM2-135M)"],
+          ["Initial Weights", "Rastgele (sıfırdan öğrenir)", "Open-weight base SLM (Qwen3-0.6B-Base / SmolLM2-135M)"],
           ["Gerekli Temiz Veri", "En az 5B – 50B+ token", "50M – 2B alan token'ı + %20 replay buffer"],
-          ["Tahmini GPU & Bütçe", "A100/H100 (günler, $200 – $2.000+)", "L4/A100 (saatler, $10 – $150)"],
-          ["Tokenizer Özgürlüğü", "%100 özel tokenizer (Bölüm 2'deki gibi)", "Base modelin mevcut tokenizer'ı korunur"],
-          ["Ne Zaman Seçilmeli?", "Eğitim/Ar-Ge, tam kontrol veya metin dışı özel sembol dilleri", "Türkçe/sektörel alan adaptasyonu (%95 kurumsal senaryo)"]
+          ["Estimated GPU & Budget", "A100/H100 (günler, $200 – $2.000+)", "L4/A100 (saatler, $10 – $150)"],
+          ["Tokenizer Freedom", "%100 özel tokenizer (Chapter 02'deki gibi)", "Base modelin mevcut tokenizer'ı korunur"],
+          ["When to Choose", "Eğitim/Ar-Ge, tam kontrol veya metin dışı özel sembol dilleri", "Türkçe/sektörel alan adaptasyonu (%95 kurumsal senaryo)"]
         ]
       },
       callout: {
@@ -239,7 +239,7 @@ window.SLM_CHAPTERS["ch03"] = {
       {
         id: "cell-2",
         title: "Step 2: Load TinyStories Corpus & Build Compact BPE Tokenizer",
-        explanation: "Hızlı yakınsama için roneneldan/TinyStories'ten 25.000 hikaye alır. Varsayılan 4.096 vocab size'lı İngilizce tinystories_bpe.json ile başlangıç loss'u ~8.3 olur; Bölüm 2'deki 16K Türkçe odaklı slm_bpe_tokenizer.json dosyasını yüklerseniz başlangıç loss'u ~9.7 civarında başlar (bu tokenizer asıl olarak Türkçe pretraining/CPT içindir).",
+        explanation: "Hızlı yakınsama için roneneldan/TinyStories'ten 25.000 hikaye alır. Varsayılan 4.096 vocab size'lı İngilizce tinystories_bpe.json ile başlangıç loss'u ~8.3 olur; Chapter 02'deki 16K Türkçe odaklı slm_bpe_tokenizer.json dosyasını yüklerseniz başlangıç loss'u ~9.7 civarında başlar (bu tokenizer asıl olarak Türkçe pretraining/CPT içindir).",
         code: [
           "from datasets import load_dataset",
           "from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders, processors",
@@ -250,10 +250,10 @@ window.SLM_CHAPTERS["ch03"] = {
           "print(f'Yüklenen hikaye sayısı -> Eğitim: {len(raw_train):,} | Validation: {len(raw_val):,}')",
           "",
           "# Not: 4K İngilizce tinystories_bpe.json TinyStories'te ~8.3 başlangıç loss'u verir.",
-          "# Bölüm 2'deki 16K Türkçe odaklı slm_bpe_tokenizer.json takılırsa başlangıç loss'u ~9.7 olur (Türkçe pretraining/CPT içindir).",
+          "# Chapter 02'deki 16K Türkçe odaklı slm_bpe_tokenizer.json takılırsa başlangıç loss'u ~9.7 olur (Türkçe pretraining/CPT içindir).",
           "CH02_TOKENIZER_PATH = 'slm_bpe_tokenizer.json'",
           "if os.path.exists(CH02_TOKENIZER_PATH):",
-          "    print('Bölüm 2 Türkçe odaklı 16K tokenizer dosyası bulundu, doğrudan yükleniyor (başlangıç loss ~9.7)...')",
+          "    print('Chapter 02 Türkçe odaklı 16K tokenizer dosyası bulundu, doğrudan yükleniyor (başlangıç loss ~9.7)...')",
           "    tok_file = CH02_TOKENIZER_PATH",
           "else:",
           "    print('Hızlı İngilizce TinyStories demosu için 4096 vocab size ile kompakt BPE tokenizer eğitiliyor (başlangıç loss ~8.3)...')",
@@ -317,7 +317,7 @@ window.SLM_CHAPTERS["ch03"] = {
       {
         id: "cell-4",
         title: "Step 4: Initialize ModernSLM (RMSNorm + RoPE + GQA + SwiGLU) & Run Pre-Training Smoke Test",
-        explanation: "Bölüm 1'deki modern SLM yapı taşlarını barındıran Hugging Face uyumlu LlamaConfig mimarisini ~11M–15M (4K vs 16K vocab size'a bağlı) hızlı Colab boyutunda başlatır (yorum satırında tam 125M config'i yer alır) ve 0. adımdaki rastgele çıktıyı gösterir.",
+        explanation: "Chapter 01'deki modern SLM yapı taşlarını barındıran Hugging Face uyumlu LlamaConfig mimarisini ~11M–15M (4K vs 16K vocab size'a bağlı) hızlı Colab boyutunda başlatır (yorum satırında tam 125M config'i yer alır) ve 0. adımdaki rastgele çıktıyı gösterir.",
         code: [
           "from transformers import LlamaConfig, LlamaForCausalLM",
           "",
@@ -451,7 +451,7 @@ window.SLM_CHAPTERS["ch03"] = {
       {
         id: "cell-6",
         title: "Step 6: Plot Loss Curves, Test Text Generation & Verify my-slm-base Checkpoint",
-        explanation: "Train/val loss curve'ünü ve WSD learning rate grafiğini çizer, diske kaydedilen en iyi my-slm-base checkpoint'ini geri yükleyip hikaye üretir ve Bölüm 4'e devredilecek dosyaları doğrular.",
+        explanation: "Train/val loss curve'ünü ve WSD learning rate grafiğini çizer, diske kaydedilen en iyi my-slm-base checkpoint'ini geri yükleyip hikaye üretir ve Chapter 04'e devredilecek dosyaları doğrular.",
         code: [
           "fig, axes = plt.subplots(1, 2, figsize=(12, 4))",
           "axes[0].plot(history['step'], history['train_loss'], alpha=0.5, label='Train Loss')",
@@ -487,7 +487,7 @@ window.SLM_CHAPTERS["ch03"] = {
         code: [
           "# 1) Kurumsal CPT için Replay Buffer Veri Karıştırma Kalıbı (Streaming - 0 disk israfı!)",
           "# Farklı dataset'lerin sütun şemaları uyuşsun diye interleave öncesi .select_columns(['text']) çağırıyoruz.",
-          "# Bölüm 2'de ürettiğiniz yerel şirket corpus'unu (clean_turkish_corpus.jsonl) alan kaynağı olarak takmak için:",
+          "# Chapter 02'de ürettiğiniz yerel şirket corpus'unu (clean_turkish_corpus.jsonl) alan kaynağı olarak takmak için:",
           "# domain_stream = load_dataset('json', data_files='clean_turkish_corpus.jsonl', split='train', streaming=True).select_columns(['text'])",
           "from datasets import interleave_datasets",
           "",

@@ -395,7 +395,7 @@
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
             <h2>Appendices (Optional Prerequisites)</h2>
-            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML kalıpları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
+            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML kalıpları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Chapter 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Chapter 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
         ` : ""}
@@ -996,7 +996,7 @@
 
         <div class="callout tip">
           <div class="callout-title">When Should You Plug In Private Company Data (PDF, DOCX, Transcripts)?</div>
-          <p>Önce buradaki açık veri setleriyle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Bölüm 02 (Data Curation) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
+          <p>Önce buradaki açık veri setleriyle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Chapter 02 (Data Curation) ve Chapter 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
         </div>
       </div>
     `;
@@ -1147,12 +1147,12 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Course Summary &amp; Progress Report · ${esc(meta.title)}</div>
+          <div class="hero-eyebrow" lang="en">Course Summary &amp; Progress Report · ${esc(meta.title)}</div>
           <div class="hero-grid">
             <div>
               <h1>${allCoreDone ? "Course Complete — All Core Chapters Finished!" : "Course Summary &amp; Progress"}</h1>
               <p class="lead">${allCoreDone
-                ? "Bölüm 00'dan Bölüm 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
+                ? "Chapter 00'dan Chapter 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
                 : "Tüm ana bölümler ve ön koşul eklerindeki ilerlemenizi, quiz skorlarınızı, Colab lab adımlarınızı ve uçtan uca ürettiğiniz SLM pipeline özetini tek ekranda görebilirsiniz."}</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-summary-sync">☁ Backup / Cloud Sync</button>

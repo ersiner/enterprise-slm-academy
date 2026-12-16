@@ -505,7 +505,7 @@
         <span class="widget-tag">PLAYGROUND</span>
       </div>
       <div style="margin-bottom:0.75rem">
-        <label style="display:block;font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.35rem">Kendi Türkçe veya İngilizce cümlenizi yazın (İngilizce örnekte farkın nasıl kapandığını da test edin):</label>
+        <label style="display:block;font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.35rem">Enter a Turkish or English sentence (test how the gap narrows on English text too):</label>
         <input type="text" data-bpe-input class="search-input" style="margin-bottom:0.5rem" aria-label="Tokenizer test sentence" />
         <div class="seg-group" style="margin-bottom:0" data-bpe-presets></div>
       </div>
@@ -561,7 +561,7 @@
           <div class="kpi-tile"><div class="kpi-tile-label">Turkish-Optimized BPE</div><div class="kpi-tile-val" style="color:var(--accent)">${trToks.length} tok (${trFert}×)</div></div>
           <div class="kpi-tile"><div class="kpi-tile-label">Fertility Delta</div><div class="kpi-tile-val" style="font-size:0.88rem;color:var(--success)">${esc(summaryLabel)}</div></div>
         </div>
-        <div class="vis-caption">Not: Bu playground, kök/ek parçalanmasını tarayıcıda anlık göstermek için kural tabanlı bir simülasyon kullanır. Gerçek GPT-2 vs Qwen3 vs custom BPE ölçümünü Bölüm 02 Colab Lab'da yapabilirsiniz.</div>
+        <div class="vis-caption">Not: Bu playground, kök/ek parçalanmasını tarayıcıda anlık göstermek için kural tabanlı bir simülasyon kullanır. Gerçek GPT-2 vs Qwen3 vs custom BPE ölçümünü Chapter 02 Colab Lab'da yapabilirsiniz.</div>
       `;
     }
 
@@ -1293,7 +1293,7 @@
             <pre><code>${esc(pySnippet)}</code></pre>
           </div>
         </div>
-        <div class="vis-caption ${isQuadraticHeavy ? "is-warn" : "is-ok"}">Sequence Length (<strong>T</strong>) 2× arttığında hidden state belleği 2× büyürken, naive attention matrisi <code>[B, H, T, T]</code> <strong>4× (T²)</strong> büyür. Bölüm 01 ve 07'deki <strong>FlashAttention / SDPA</strong> tam da bu <code>[B, H, T, T]</code> matrisini VRAM'de oluşturmadan hesaplar.</div>
+        <div class="vis-caption ${isQuadraticHeavy ? "is-warn" : "is-ok"}">Sequence Length (<strong>T</strong>) 2× arttığında hidden state belleği 2× büyürken, naive attention matrisi <code>[B, H, T, T]</code> <strong>4× (T²)</strong> büyür. Chapter 01 ve 07'deki <strong>FlashAttention / SDPA</strong> tam da bu <code>[B, H, T, T]</code> matrisini VRAM'de oluşturmadan hesaplar.</div>
       `;
     }
 

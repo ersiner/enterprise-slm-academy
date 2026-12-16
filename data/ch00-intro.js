@@ -33,30 +33,30 @@ window.SLM_CHAPTERS["ch00"] = {
       ],
       bullets: [
         {
-          label: "Veri Gizliliği (Zero Data Leakage):",
+          label: "Data Privacy (Zero Data Leakage):",
           text: "Müşteri sözleşmeleri, İK kayıtları, finansal tablolar ve destek talepleri şirket ağınızdan veya kendi VPC'nizden dışarı çıkmaz; bu da dışa veri aktarımı riskini ortadan kaldırarak KVKK/GDPR uyum süreçlerini ciddi ölçüde kolaylaştırır."
         },
         {
-          label: "Öngörülebilir ve Düşük Maliyet:",
+          label: "Predictable Low Cost:",
           text: "Token başına ödenen bulut API faturaları kullanım arttıkça katlanır. Tek bir orta seviye GPU üzerinde barındırılan 1.7B'lik bir SLM, ayda milyonlarca isteği sabit ve çok düşük bir maliyetle karşılar."
         },
         {
-          label: "Milisaniyelik Latency (Ultra-Low Latency):",
+          label: "Ultra-Low Latency:",
           text: "Küçük modeller çok daha az hesaplama yaptığı için ilk token'ı (TTFT — Time to First Token) milisaniyeler içinde döner; canlı çağrı merkezi asistanları ve anlık sınıflandırma sistemleri için idealdir."
         },
         {
-          label: "Offline ve Edge Özgürlüğü:",
+          label: "Offline & Edge Freedom:",
           text: "4-bit quantization sonrası 1 GB'ın altına inen bir SLM, internet bağlantısı olmadan çalışanların laptop'ında (Ollama / llama.cpp) veya mobil cihazlarda güvenle çalışabilir."
         }
       ],
       comparisonTable: {
         headers: ["Criterion", "Frontier Cloud LLM API", "Small Language Model (0.5B – 3B)"],
         rows: [
-          ["Veri Gizliliği", "Veri üçüncü parti sunuculara gider", "%100 şirket içi (On-Prem / VPC / Offline)"],
-          ["10M İstek Maliyeti", "Değişken, yüksek token faturası", "Sabit, genellikle 5× – 15× daha düşük"],
-          ["Yanıt Hızı (Latency)", "Ağ gecikmesi + yoğunluk dalgalanması", "Milisaniyeler içinde kararlı ve hızlı"],
-          ["Kurumsal Özelleştirme", "Sadece prompt veya kısıtlı fine-tuning", "Tokenizer'dan ağırlıklara kadar tam kontrol"],
-          ["Offline Çalışma", "Mümkün değil", "Laptop ve akıllı telefonda sorunsuz"]
+          ["Data Privacy", "Veri üçüncü parti sunuculara gider", "%100 şirket içi (On-Prem / VPC / Offline)"],
+          ["Cost per 10M Requests", "Değişken, yüksek token faturası", "Sabit, genellikle 5× – 15× daha düşük"],
+          ["Latency", "Ağ gecikmesi + yoğunluk dalgalanması", "Milisaniyeler içinde kararlı ve hızlı"],
+          ["Enterprise Customization", "Sadece prompt veya kısıtlı fine-tuning", "Tokenizer'dan ağırlıklara kadar tam kontrol"],
+          ["Offline Operation", "Mümkün değil", "Laptop ve akıllı telefonda sorunsuz"]
         ]
       },
       callout: {
@@ -76,19 +76,19 @@ window.SLM_CHAPTERS["ch00"] = {
       ],
       bullets: [
         {
-          label: "Bellek ve Maliyet Çarpımı (Dört İşlem):",
+          label: "Memory & Cost Multiplication:",
           text: "1 milyar parametreli bir modelin 16-bit precision'da yaklaşık <code>1B × 2 byte = 2 GB</code>, 4-bit'te ise yaklaşık <code>0.5 GB</code> bellek kapladığını bilmek hangi GPU'yu seçeceğinizi anında belirler."
         },
         {
-          label: "Loss Curve ve Hata Grafiği Okuma:",
+          label: "Reading Loss Curves:",
           text: "Train loss düşerken validation loss yükseliyorsa modelin veriyi ezberlediğini (overfitting) görmek için kalkülüs değil, tıpkı bir otomobil gösterge panelini okur gibi pratik bir okuma refleksi gerekir."
         },
         {
-          label: "Olasılık ve Temperature Mantığı:",
+          label: "Probability & Temperature Intuition:",
           text: "Modelin sıradaki token'ı seçerken olasılık dağılımından sampling yaptığını ve <code>temperature = 0</code> ayarının kurumsal RAG'da neden daha tutarlı yanıt verdiğini kavramak yeterlidir."
         },
         {
-          label: "Doğru Hyperparameter Kararlarını Vermek:",
+          label: "Practical Hyperparameter Decisions:",
           text: "LoRA rank'ini ne zaman 16 yerine 32 yapacağınızı, learning rate'i (LR) neden düşüreceğinizi veya Türkçe metinlerde tokenizer'ın neden kritik olduğunu bilmek pratik ustalığın özüdür."
         }
       ],
@@ -108,31 +108,31 @@ window.SLM_CHAPTERS["ch00"] = {
       ],
       bullets: [
         {
-          label: "Bölüm 1 — Transformer Internals ve Modern SLM Architecture:",
+          label: "Chapter 01 — Transformer Internals & Modern SLM Architecture:",
           text: "RMSNorm, RoPE, GQA, QK-Norm ve SwiGLU ile modern <code>ModernSLM</code> iskeletini kurup gerçek <code>SmolLM2-135M</code> ve <code>Qwen3-0.6B</code> modellerinin röntgenini çekeceğiz."
         },
         {
-          label: "Bölüm 2 — Data Curation & Türkçe BPE Tokenizer:",
+          label: "Chapter 02 — Data Curation & Turkish BPE Tokenizer:",
           text: "Ham veriyi temizleyecek, KVKK için PII masking/redaction ve MinHash deduplication yapacak ve Türkçe dostu özel <code>slm_bpe_tokenizer.json</code> dosyamızı eğiteceğiz."
         },
         {
-          label: "Bölüm 3 — From-Scratch Pretraining (125M) & CPT:",
+          label: "Chapter 03 — From-Scratch Pretraining (125M) & CPT:",
           text: "Temiz veri ve tokenizer ile sıfırdan küçük bir base model eğitecek, ayrıca hazır bir open-weight modeli alan verisiyle güçlendirerek (continued pretraining - CPT) <code>my-slm-base</code> checkpoint'ini oluşturacağız."
         },
         {
-          label: "Bölüm 4 — SFT, LoRA, QLoRA & Unsloth:",
+          label: "Chapter 04 — SFT, LoRA, QLoRA & Unsloth:",
           text: "Base modeli soru-cevap ve kurumsal talimatları anlayan bir asistana (<code>my-slm-sft</code>) dönüştüreceğiz."
         },
         {
-          label: "Bölüm 5 — Preference Alignment (DPO, SimPO, GRPO):",
+          label: "Chapter 05 — Preference Alignment (DPO, SimPO, GRPO):",
           text: "İyi ve kötü cevap çiftleriyle modelin üslubunu, dürüstlüğünü ve adım adım reasoning becerisini align ederek <code>my-slm-aligned</code> sürümüne geçeceğiz."
         },
         {
-          label: "Bölüm 6 — Grounding (Hybrid RAG, RAFT & Evals):",
+          label: "Chapter 06 — Grounding (Hybrid RAG, RAFT & Evals):",
           text: "Modeli şirket belgelerine bağlayacak, kaynak göstermeyi öğretecek ve otomatik eval testleriyle <code>my-slm-raft</code> kalitesini ölçeceğiz."
         },
         {
-          label: "Bölüm 7 & 8 — Inference Engineering, Quantization ve 4 Ortamda Deployment:",
+          label: "Chapters 07 & 08 — Inference Engineering, Quantization & 4-Target Deployment:",
           text: "KV Cache, speculative decoding ve GGUF/AWQ quantization ile modeli hızlandırıp 4 farklı hedefe deploy edeceğiz: <strong>vLLM (On-Prem/VPC)</strong>, <strong>Modal (Serverless Bulut)</strong>, <strong>Ollama / llama.cpp (Laptop)</strong> ve <strong>Offline Mobil</strong>."
         }
       ],

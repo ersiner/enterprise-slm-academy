@@ -725,7 +725,7 @@
       });
 
       const cur = stages.find(function (s) { return s.id === selectedId; }) || stages[0];
-      cap.innerHTML = `<strong>${esc(cur.code)} — ${esc(cur.title)}</strong> (<code>${esc(cur.artifact)}</code>): ${esc(cur.desc)} <a href="#${esc(cur.id)}" style="font-weight:700;margin-left:0.35rem">Modülü Aç →</a>`;
+      cap.innerHTML = `<strong>${esc(cur.code)} — ${esc(cur.title)}</strong> (<code>${esc(cur.artifact)}</code>): ${esc(cur.desc)} <a href="#${esc(cur.id)}" style="font-weight:700;margin-left:0.35rem">Open Module →</a>`;
     }
 
     container.querySelectorAll("[data-f]").forEach(function (b) {

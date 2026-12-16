@@ -10,7 +10,7 @@ window.SLM_COURSE_META = {
   githubRepo: "ersiner/enterprise-slm-academy",
   githubBranch: "main",
   githubUrl: "https://github.com/ersiner/enterprise-slm-academy",
-  totalEstimatedHours: "12–14 saat (kendi temponuzda, ekler dahil)",
+  totalEstimatedHours: "12–14 hours (self-paced, appendices included)",
   chapterOrder: [
     "ch00",
     "ch01",
@@ -34,7 +34,7 @@ window.SLM_COURSE_META = {
     },
     {
       step: "2. Launch or Download Notebook",
-      detail: "Bölüm 01–08 ve Appendix A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Tek Tıkla Google Colab'de Aç' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
+      detail: "Chapter 01–08 ve Appendix A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Open in Google Colab' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
     },
     {
       step: "3. Select GPU Runtime",

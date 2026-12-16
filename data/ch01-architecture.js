@@ -11,7 +11,7 @@ window.SLM_CHAPTERS["ch01"] = {
   tags: ["Transformer", "RMSNorm", "RoPE", "GQA", "QK-Norm", "SwiGLU", "PyTorch"],
   prevChapterId: "ch00",
   nextChapterId: "ch02",
-  bridgeFromPrev: "Bölüm 0'da enterprise SLM'lerin stratejik avantajlarını, ileri matematik olmadan sağlam mühendislik kavrayışıyla ilerleyebileceğimizi gördük ve Colab GPU'muzu doğruladık. Şimdi iç yapısına inip modern bir SLM'nin motor bloklarını yakından inceliyoruz.",
+  bridgeFromPrev: "Chapter 00'da enterprise SLM'lerin stratejik avantajlarını, ileri matematik olmadan sağlam mühendislik kavrayışıyla ilerleyebileceğimizi gördük ve Colab GPU'muzu doğruladık. Şimdi iç yapısına inip modern bir SLM'nin motor bloklarını yakından inceliyoruz.",
   bridgeToNext: "Artık modern bir SLM'nin mimari bileşenlerini (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU) ve bellek karakteristiğini tanıyoruz. Bir sonraki bölümde bu motoru besleyecek en kritik yakıta geçeceğiz: data curation, PII masking/redaction, MinHash deduplication ve Türkçe dostu özel BPE tokenizer (slm_bpe_tokenizer.json) eğitimi!",
   objectives: [
     "Bir token'ın girişten tahmine kadar modern bir Decoder-Only Transformer katmanından nasıl geçtiğini günlük analojilerle kavrayacaksınız.",
@@ -79,7 +79,7 @@ window.SLM_CHAPTERS["ch01"] = {
           text: "Yüksek score alan token'lardan toplanıp harmanlanan gerçek anlam içeriği."
         },
         {
-          label: "PyTorch SDPA (Tek Satır Modern Attention):",
+          label: "PyTorch SDPA (One-Line Modern Attention):",
           text: "Pratikte bu arama ve causal masking işlemini elle döngüyle yazmayız; <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code> çağrısı GPU'da FlashAttention hızıyla otomatik çalışır. (Not: KV Cache ile tek yeni token üretirken <code>t == 1</code> olduğu için <code>q</code> zaten tüm geçmiş anahtarlara bakabilir — Colab Lab'da göreceğiniz gibi cached decode adımında <code>is_causal=False</code> verilmesinin sebebi budur!)"
         }
       ],
@@ -102,7 +102,7 @@ window.SLM_CHAPTERS["ch01"] = {
       callout: {
         type: "intuition",
         title: "GQA Memory Math with Small Numbers",
-        text: "Eski MHA ile 16 KV head yerine GQA ile 4 KV head kullandığınızda, aynı GPU VRAM'ine tam 4 kat daha uzun belge sığdırabilir veya aynı anda 4 kat daha fazla kullanıcıya yanıt verebilirsiniz. Bu bölümün Colab Lab'ında tek kullanıcı için temel KV Cache MB hesabını yapacak, Bölüm 7'de ise batching ve quantization ile üretim ölçeğindeki KV Cache optimizasyonlarını inceleyeceğiz."
+        text: "Eski MHA ile 16 KV head yerine GQA ile 4 KV head kullandığınızda, aynı GPU VRAM'ine tam 4 kat daha uzun belge sığdırabilir veya aynı anda 4 kat daha fazla kullanıcıya yanıt verebilirsiniz. Bu bölümün Colab Lab'ında tek kullanıcı için temel KV Cache MB hesabını yapacak, Chapter 07'de ise batching ve quantization ile üretim ölçeğindeki KV Cache optimizasyonlarını inceleyeceğiz."
       },
       visualId: "vis-ch01-rope-rotation",
       interactiveWidgetId: "widget-gqa-memory"
@@ -116,11 +116,11 @@ window.SLM_CHAPTERS["ch01"] = {
       ],
       bullets: [
         {
-          label: "QK-Norm (Eğitim Sigortası):",
+          label: "QK-Norm (Training Stability Guard):",
           text: "<code>Qwen3-0.6B</code> ve <code>Qwen3-1.7B</code> mimarisinde standarttır. Özellikle BF16/FP16 düşük precision eğitimde istikrarsızlığı kökünden önler."
         },
         {
-          label: "SwiGLU (Akıllı Vana MLP):",
+          label: "SwiGLU (Gated MLP):",
           text: "Üç küçük linear katmandan (<code>gate_proj</code>, <code>up_proj</code>, <code>down_proj</code>) oluşur. Aynı parametre bütçesiyle klasik GELU/ReLU'ya göre ölçülebilir düzeyde daha güçlü reasoning sağlar."
         },
         {
@@ -128,7 +128,7 @@ window.SLM_CHAPTERS["ch01"] = {
           text: "<code>Qwen3-0.6B</code>'nin 151.936 token'lık çok dilli vocabulary'si × 1024 genişlik ≈ <strong>155 milyon parametre</strong> eder! Giriş embedding tablosu ile çıkış <code>lm_head</code> katmanının ağırlıklarını paylaşmak küçük modellerde ~155 milyon parametreyi (<code>Qwen3-1.7B</code>'de ~311M) boşa harcamaktan kurtarır."
         },
         {
-          label: "Deep-and-Thin (Derin ve İnce Kuralı):",
+          label: "Deep-and-Thin Architecture Rule:",
           text: "Aynı ~135M parametre bütçesinde 12 kalın katman yerine <strong>30 ince katman</strong> (ör. <code>SmolLM2-135M</code>: 30 katman × 576 boyut) kullanmak, modelin çok adımlı ilişkileri ve dil bilgisini çok daha derin işlemesini sağlar."
         }
       ],
@@ -159,7 +159,7 @@ window.SLM_CHAPTERS["ch01"] = {
           ["Attention (Q / KV Head)", "MHA (12 / 12)", "GQA (9 / 3 → 3× tasarruf)", "GQA (16 / 8 → 2× tasarruf)", "GQA (16 / 8 → 2× tasarruf)"],
           ["QK-Norm", "Yok", "Yok", "Var (q_norm & k_norm)", "Var (q_norm & k_norm)"],
           ["MLP Activation", "GELU", "SwiGLU", "SwiGLU", "SwiGLU"],
-          ["Derinlik × Genişlik", "12 × 768 (Kısa-Kalın)", "30 × 576 (Deep-and-Thin)", "28 × 1024 (Deep-and-Thin)", "28 × 2048 (Deep-and-Thin)"],
+          ["Depth × Width", "12 × 768 (Kısa-Kalın)", "30 × 576 (Deep-and-Thin)", "28 × 1024 (Deep-and-Thin)", "28 × 2048 (Deep-and-Thin)"],
           ["Context Window", "1.024 token", "8.192 token", "40.960 token", "40.960 token"],
           ["Vocab Size & Weight Tying", "50.257 (Tied)", "49.152 (Tied)", "151.936 (Tied)", "151.936 (Tied)"]
         ]

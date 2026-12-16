@@ -8,14 +8,14 @@ window.SLM_CHAPTERS["appB"] = {
   number: 102,
   slug: "pytorch-essentials",
   title: "Appendix B: PyTorch Essentials for LLMs & SLMs",
-  subtitle: "Tensor ve [B, T, D] shape okuma, GPU/VRAM, Autograd, nn.Module, DataLoader, training loop anatomisi ve mixed precision — Bölüm 01'e geçmeden önce PyTorch'u sıfırdan kavramak",
+  subtitle: "Tensor ve [B, T, D] shape okuma, GPU/VRAM, Autograd, nn.Module, DataLoader, training loop anatomisi ve mixed precision — Chapter 01'e geçmeden önce PyTorch'u sıfırdan kavramak",
   duration: "75 min · T4 GPU / CPU",
   difficulty: "Prerequisite · Core",
   tags: ["PyTorch", "Tensor", "Autograd", "nn.Module", "DataLoader", "Mixed Precision"],
   prevChapterId: "appA",
   nextChapterId: "ch01",
   bridgeFromPrev: "Appendix A'da NumPy array'leri, shape okuma ve broadcasting mantığını oturttuk. PyTorch Tensor'ları aslında bu NumPy bilginizin birebir karşılığıdır — üzerine yalnızca iki kritik yetenek ekler: tek satırda GPU hızlandırması ve model parametrelerini eğitmek için otomatik gradient takibi (Autograd).",
-  bridgeToNext: "Artık LLM ve SLM kod tabanlarında karşınıza çıkacak her PyTorch yapı taşını (<code>nn.Module</code>, <code>[B, T, D]</code> tensor shape dönüşümleri, <code>CrossEntropyLoss</code>, <code>AdamW</code> ve <code>autocast</code>) tanıyorsunuz. Bölüm 01'de tam olarak bu yapı taşlarını kullanarak <code>RMSNorm</code>, <code>RoPE</code>, <code>GQA</code> ve <code>SwiGLU</code> katmanlarını sıfırdan yazacağız.",
+  bridgeToNext: "Artık LLM ve SLM kod tabanlarında karşınıza çıkacak her PyTorch yapı taşını (<code>nn.Module</code>, <code>[B, T, D]</code> tensor shape dönüşümleri, <code>CrossEntropyLoss</code>, <code>AdamW</code> ve <code>autocast</code>) tanıyorsunuz. Chapter 01'de tam olarak bu yapı taşlarını kullanarak <code>RMSNorm</code>, <code>RoPE</code>, <code>GQA</code> ve <code>SwiGLU</code> katmanlarını sıfırdan yazacağız.",
   objectives: [
     "Bir LLM veya SLM kodunda gördüğünüz <code>[B, T, D]</code> ve <code>[B, H, T, head_dim]</code> tensor shape dönüşümlerini (<code>view</code>, <code>reshape</code>, <code>transpose</code>, <code>permute</code>, broadcasting) tek bakışta okuyabileceksiniz.",
     "CPU ve GPU arasındaki farkı, <code>.to(device)</code> kullanımını, meşhur <code>same device</code> hatasını ve <code>FP32</code> / <code>FP16</code> / <code>BF16</code> precision seçiminin VRAM tüketimine etkisini somut sayılarla hesaplayabileceksiniz.",
@@ -35,19 +35,19 @@ window.SLM_CHAPTERS["appB"] = {
       paragraphs: [
         "Appendix A'dan hatırladığınız NumPy <code>ndarray</code> nesnesi neyse, PyTorch'taki <strong>Tensor</strong> da tam olarak odur: çok boyutlu sayısal bir dizi (matrisin genelleştirilmiş hali). <code>torch.tensor</code>, <code>torch.zeros</code>, <code>torch.randn</code> ve <code>torch.arange</code> fonksiyonları NumPy'daki ikizleriyle neredeyse aynı imzaya sahiptir.",
         "LLM ve SLM kodlarını okurken kafanızı en çok rahatlatacak alışkanlık, her satırda tensor'ın <strong>shape</strong> bilgisini takip etmektir. Bir dil modelinin neredeyse her katmanında veri üç boyutlu <code>[B, T, D]</code> kalıbıyla akar: <code>B</code> (batch size) aynı anda işlenen örnek sayısını, <code>T</code> (sequence length) her örnekteki token sayısını, <code>D</code> (hidden dimension) ise her token'ı temsil eden feature vector'ünün uzunluğunu verir.",
-        "Bunu bir ofis masası gibi düşünebilirsiniz: masada aynı anda <code>B = 4</code> müşteri dosyası açık, her dosyada <code>T = 128</code> token (kelime veya kelime parçası) var ve her token <code>D = 576</code> sayıdan oluşan bir anlam kartıyla temsil ediliyor. Attention katmanına girildiğinde ise bu <code>D</code> uzunluğundaki kart birden fazla paralel bakış açısına (head) bölünür: <code>[B, T, D]</code> → <code>[B, T, H, head_dim]</code> → <code>[B, H, T, head_dim]</code>! Bu dönüşümü bir kez gözünüzde canlandırdığınızda Bölüm 01'deki tüm Attention kodlarını zahmetsizce okuyacaksınız."
+        "Bunu bir ofis masası gibi düşünebilirsiniz: masada aynı anda <code>B = 4</code> müşteri dosyası açık, her dosyada <code>T = 128</code> token (kelime veya kelime parçası) var ve her token <code>D = 576</code> sayıdan oluşan bir anlam kartıyla temsil ediliyor. Attention katmanına girildiğinde ise bu <code>D</code> uzunluğundaki kart birden fazla paralel bakış açısına (head) bölünür: <code>[B, T, D]</code> → <code>[B, T, H, head_dim]</code> → <code>[B, H, T, head_dim]</code>! Bu dönüşümü bir kez gözünüzde canlandırdığınızda Chapter 01'deki tüm Attention kodlarını zahmetsizce okuyacaksınız."
       ],
       bullets: [
         {
-          label: "[B, T, D] Altın Kalıbı:",
+          label: "The [B, T, D] Shape Convention:",
           text: "Batch size × Sequence length × Hidden dimension. Örneğin <code>torch.Size([4, 128, 576])</code> şeklindeki bir tensor, her biri 128 token uzunluğunda 4 metin parçasını 576 boyutlu vector'lar halinde taşır."
         },
         {
-          label: "view vs reshape:",
+          label: "view vs. reshape:",
           text: "<code>view()</code> bellekte kopyalama yapmadan anında yeni shape verir ama tensor'ın bellekte bitişik (<code>contiguous</code>) olmasını şart koşar. <code>reshape()</code> ise gerekirse kopya alarak güvenli biçimde çalışır."
         },
         {
-          label: "transpose ve permute:",
+          label: "transpose & permute:",
           text: "<code>transpose(1, 2)</code> sadece iki eksenin yerini değiştirir; <code>permute(0, 2, 1, 3)</code> ise tüm eksenleri istediğiniz yeni sıraya dizer. Multi-Head Attention'da <code>H</code> (head) eksenini öne almak için her zaman kullanılır."
         },
         {
@@ -81,15 +81,15 @@ window.SLM_CHAPTERS["appB"] = {
       ],
       bullets: [
         {
-          label: "Device Taşıma Kuralı:",
+          label: "Device Placement Rule:",
           text: "Model için <code>model = model.to(device)</code> (in-place çalışır), Tensor için ise mutlaka atama yaparak <code>x = x.to(device)</code> yazın; çünkü <code>x.to(device)</code> yeni bir tensor döndürür."
         },
         {
-          label: "Token ID Dtype Kuralı:",
+          label: "Token ID dtype Rule:",
           text: "<code>nn.Embedding</code> ve <code>CrossEntropyLoss</code> hedef etiketleri ondalıklı sayı kabul etmez; token ID tensor'ları her zaman <code>torch.long</code> (<code>int64</code>) tipinde olmalıdır."
         },
         {
-          label: "T4-Güvenli BF16 Kontrolü:",
+          label: "T4-Safe BF16 Guard:",
           text: "Colab T4'te yazılım emülasyonu nedeniyle yanıltıcı sonuç verebilen kısayol kontroller yerine daima donanım neslini doğrudan doğrulayan <code>use_bf16 = torch.cuda.is_available() and (torch.cuda.get_device_capability()[0] >= 8)</code> kalıbını kullanın."
         }
       ],
@@ -104,7 +104,7 @@ window.SLM_CHAPTERS["appB"] = {
       callout: {
         type: "intuition",
         title: "Quick VRAM Math: Why a 1B Model Doesn't Fit in 2 GB During Training",
-        text: "Inference sırasında bellekte yalnızca model ağırlıkları (~2 GB FP16) ve KV Cache tutulur. Ancak full training yaparken her parametre için ağırlık + gradient + <code>AdamW</code> durumları + ara activation'lar birlikte saklanır; bu da parametre başına yaklaşık <strong>16–18 byte</strong> demektir. Yani 1B modeli tam eğitmek 16 GB T4'e sığmaz — işte Bölüm 04'te göreceğimiz LoRA ve QLoRA tam bu darboğazı aşmak için vardır."
+        text: "Inference sırasında bellekte yalnızca model ağırlıkları (~2 GB FP16) ve KV Cache tutulur. Ancak full training yaparken her parametre için ağırlık + gradient + <code>AdamW</code> durumları + ara activation'lar birlikte saklanır; bu da parametre başına yaklaşık <strong>16–18 byte</strong> demektir. Yani 1B modeli tam eğitmek 16 GB T4'e sığmaz — işte Chapter 04'te göreceğimiz LoRA ve QLoRA tam bu darboğazı aşmak için vardır."
       },
       codeSnippet: {
         title: "Safe Device + Precision Setup for Every GPU & CPU",
@@ -131,7 +131,7 @@ window.SLM_CHAPTERS["appB"] = {
           text: "Tek sayı (scalar) olan <code>loss</code> değerinden başlayarak computational graph üzerinde geriye yürür ve tüm eğitilebilir (leaf) parametrelerin <code>.grad</code> özelliğini doldurur."
         },
         {
-          label: ".grad Birikmesi ve zero_grad():",
+          label: ".grad Accumulation & zero_grad():",
           text: "Her yeni adım öncesi <code>optimizer.zero_grad(set_to_none=True)</code> çağırmak şarttır; yoksa eski adımların gradient'leri yeni adıma eklenerek büyür."
         },
         {
@@ -174,22 +174,22 @@ window.SLM_CHAPTERS["appB"] = {
           text: "Katmanları düz bir Python <code>list</code> içinde saklarsanız PyTorch onları <strong>görmez</strong> (GPU'ya taşımaz, eğitmez!). Tekrarlanan Transformer katmanlarını her zaman <code>nn.ModuleList</code> içine koyun."
         },
         {
-          label: "nn.Parameter ve register_buffer():",
-          text: "Özel bir katmanda eğitilecek ham bir ağırlık tanımlarken <code>nn.Parameter(torch.ones(dim))</code> kullanılır (optimizer bunu otomatik görür — Bölüm 01'deki <code>RMSNorm</code> gibi). Eğitilmeyecek ama <code>model.to(device)</code> ve <code>state_dict</code> ile birlikte taşınacak sabit tablolar için ise <code>self.register_buffer(\"cos\", ...)</code> kullanılır (Bölüm 01'deki <code>RoPE</code> gibi)."
+          label: "nn.Parameter & register_buffer():",
+          text: "Özel bir katmanda eğitilecek ham bir ağırlık tanımlarken <code>nn.Parameter(torch.ones(dim))</code> kullanılır (optimizer bunu otomatik görür — Chapter 01'deki <code>RMSNorm</code> gibi). Eğitilmeyecek ama <code>model.to(device)</code> ve <code>state_dict</code> ile birlikte taşınacak sabit tablolar için ise <code>self.register_buffer(\"cos\", ...)</code> kullanılır (Chapter 01'deki <code>RoPE</code> gibi)."
         },
         {
           label: "train() vs eval():",
           text: "Eğitim döngüsünün başında <code>model.train()</code>, validation ve üretim başında <code>model.eval()</code> + <code>with torch.inference_mode():</code> ikilisini birlikte kullanın."
         },
         {
-          label: "state_dict ve Checkpoint:",
+          label: "state_dict & Checkpoints:",
           text: "<code>torch.save(model.state_dict(), \"ckpt.pt\")</code> ile sadece ağırlıkları kaydedin; yüklerken <code>torch.load(\"ckpt.pt\", map_location=device, weights_only=True)</code> kullanın."
         }
       ],
       callout: {
         type: "tip",
         title: "One-Line Pro Pattern for Counting Model Parameters",
-        text: "Herhangi bir PyTorch veya Hugging Face modelinin boyutunu şu iki satırla anında denetleyebilirsiniz:<br><code>total = sum(p.numel() for p in model.parameters())</code><br><code>trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)</code><br>Bölüm 04'te LoRA açtığınızda <code>trainable</code> oranının %1'in altına düştüğünü tam bu iki satırla doğrulayacaksınız."
+        text: "Herhangi bir PyTorch veya Hugging Face modelinin boyutunu şu iki satırla anında denetleyebilirsiniz:<br><code>total = sum(p.numel() for p in model.parameters())</code><br><code>trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)</code><br>Chapter 04'te LoRA açtığınızda <code>trainable</code> oranının %1'in altına düştüğünü tam bu iki satırla doğrulayacaksınız."
       },
       codeSnippet: {
         title: "Clean nn.Module Skeleton, Parameter Count & Checkpointing",
@@ -208,23 +208,23 @@ window.SLM_CHAPTERS["appB"] = {
       ],
       bullets: [
         {
-          label: "Adım 1 — optimizer.zero_grad(set_to_none=True):",
+          label: "Step 1 — optimizer.zero_grad(set_to_none=True):",
           text: "Önceki adımın gradient'lerini sıfırlar. <code>set_to_none=True</code> bellek yazma maliyetini düşürdüğü için modern standarttır."
         },
         {
-          label: "Adım 2 — Forward Pass (logits = model(x)):",
+          label: "Step 2 — Forward Pass (logits = model(x)):",
           text: "Girdi token ID'lerini modelden geçirip her konum için <code>V</code> adet ham skor (<code>logits</code>) üretir."
         },
         {
-          label: "Adım 3 — CrossEntropyLoss (Ham Logits + ignore_index=-100):",
+          label: "Step 3 — CrossEntropyLoss (Raw Logits + ignore_index=-100):",
           text: "Tahmin edilen dağılımın gerçek sonraki token'dan ne kadar saptığını ölçer. Padding veya prompt maskeleme konumlarına <code>-100</code> yazıldığında loss hesabından otomatik dışlanır."
         },
         {
-          label: "Adım 4 — loss.backward() + Gradient Clipping:",
+          label: "Step 4 — loss.backward() + Gradient Clipping:",
           text: "Gradient'leri hesaplar; ardından <code>clip_grad_norm_(model.parameters(), 1.0)</code> tek bir aşırı gürültülü batch'in ağırlıkları patlatmasını önleyen sigorta görevi görür."
         },
         {
-          label: "Adım 5 — optimizer.step() (AdamW):",
+          label: "Step 5 — optimizer.step() (AdamW):",
           text: "<code>torch.optim.AdamW</code> ile her ağırlığı learning rate ve weight decay kurallarına göre günceller."
         }
       ],
@@ -263,7 +263,7 @@ window.SLM_CHAPTERS["appB"] = {
           text: "Matris çarpımlarını otomatik olarak <code>FP16</code>/<code>BF16</code>'ya indirirken, <code>LayerNorm</code> ve <code>CrossEntropyLoss</code> gibi sayısal olarak kritik işlemleri <code>FP32</code>'de tutar."
         },
         {
-          label: "torch.amp.GradScaler (Yalnızca FP16 İçin):",
+          label: "torch.amp.GradScaler (FP16 Only):",
           text: "T4 GPU'da <code>FP16</code> gradient'lerini geçici olarak büyütüp (scale) sıfıra yuvarlanmasını önler; ağırlık güncellemesinden önce geri küçültür (<code>unscale_</code>) ve <code>NaN/Inf</code> görürse o adımı güvenle atlar."
         }
       ],
@@ -331,7 +331,7 @@ window.SLM_CHAPTERS["appB"] = {
         id: "appb-cell-4",
         title: "Step 4: TinySLM with nn.Module, train()/eval() Difference & state_dict Checkpointing",
         explanation: "nn.Embedding, nn.ModuleList, nn.LayerNorm, nn.Linear ve PyTorch SDPA kullanarak temiz bir TinySLM sınıfı kurar; parametre sayımını, train() vs eval() determinizm farkını ve weights_only=True ile checkpoint kaydetme/yükleme akışını doğrular.",
-        code: "class MiniCausalBlock(nn.Module):\n    def __init__(self, dim: int, n_heads: int, dropout: float = 0.1):\n        super().__init__()\n        assert dim % n_heads == 0, \"dim, n_heads'e tam bölünmelidir\"\n        self.n_heads = n_heads\n        self.head_dim = dim // n_heads\n        self.dropout_p = dropout\n\n        self.ln1 = nn.LayerNorm(dim)\n        self.q_proj = nn.Linear(dim, dim, bias=False)\n        self.k_proj = nn.Linear(dim, dim, bias=False)\n        self.v_proj = nn.Linear(dim, dim, bias=False)\n        self.o_proj = nn.Linear(dim, dim, bias=False)\n        self.resid_drop = nn.Dropout(dropout)\n\n        self.ln2 = nn.LayerNorm(dim)\n        self.mlp = nn.Sequential(  # nn.Sequential: katmanları sırayla birbirine bağlar\n            nn.Linear(dim, 4 * dim),\n            nn.GELU(),\n            nn.Linear(4 * dim, dim),\n            nn.Dropout(dropout),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        b, t, d = x.shape\n        h = self.ln1(x)\n        q = self.q_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n        k = self.k_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n        v = self.v_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n\n        # PyTorch'un yerleşik attention fonksiyonu; is_causal=True geleceğe bakmayı engeller — detayını Bölüm 01'de göreceğiz\n        attn_out = F.scaled_dot_product_attention(\n            q, k, v,\n            dropout_p=self.dropout_p if self.training else 0.0,\n            is_causal=True,\n        )\n        attn_out = attn_out.transpose(1, 2).contiguous().view(b, t, d)\n        x = x + self.resid_drop(self.o_proj(attn_out))\n        x = x + self.mlp(self.ln2(x))\n        return x\n\n\nclass TinySLM(nn.Module):\n    def __init__(self, vocab_size: int, dim: int = 96, n_heads: int = 4, n_layers: int = 2, max_seq_len: int = 64, dropout: float = 0.1):\n        super().__init__()\n        self.max_seq_len = max_seq_len\n        self.tok_emb = nn.Embedding(vocab_size, dim)\n        self.pos_emb = nn.Embedding(max_seq_len, dim)  # Bölüm 01'de bunun yerine modern RoPE koyacağız!\n        self.drop = nn.Dropout(dropout)\n        self.blocks = nn.ModuleList([MiniCausalBlock(dim, n_heads, dropout) for _ in range(n_layers)])\n        self.ln_f = nn.LayerNorm(dim)\n        self.lm_head = nn.Linear(dim, vocab_size, bias=False)\n        # Weight Tying: input embedding ile output lm_head aynı weight matrisini paylaşır, parametre tasarrufu sağlar\n        self.lm_head.weight = self.tok_emb.weight\n\n    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:\n        b, t = input_ids.shape\n        pos = torch.arange(t, device=input_ids.device)\n        x = self.drop(self.tok_emb(input_ids) + self.pos_emb(pos))\n        for block in self.blocks:\n            x = block(x)\n        return self.lm_head(self.ln_f(x))              # [B, T, vocab_size] ham logits\n\n\ndemo_model = TinySLM(vocab_size=128, dim=96, n_heads=4, n_layers=2, dropout=0.2).to(device)\ntotal_params = sum(p.numel() for p in demo_model.parameters())\ntrainable_params = sum(p.numel() for p in demo_model.parameters() if p.requires_grad)\nprint(f\"TinySLM Parametreleri -> Toplam: {total_params:,} | Eğitilebilir: {trainable_params:,}\")\n\n# train() vs eval() farkı (Dropout etkisi)\nsample_ids = torch.randint(0, 128, (2, 16), device=device)\ndemo_model.train()\ndiff_train = (demo_model(sample_ids) - demo_model(sample_ids)).abs().max().item()\ndemo_model.eval()\nwith torch.inference_mode():\n    out_eval_1 = demo_model(sample_ids)\n    out_eval_2 = demo_model(sample_ids)\ndiff_eval = (out_eval_1 - out_eval_2).abs().max().item()\nprint(f\"train() modunda 2 koşu farkı (Dropout aktif) : {diff_train:.6f}\")\nprint(f\"eval()  modunda 2 koşu farkı (Deterministik) : {diff_eval:.6f}\")\nassert diff_eval == 0.0\n\n# Güvenli state_dict checkpoint kaydetme ve geri yükleme\nckpt_path = \"tiny_slm_demo_ckpt.pt\"\ntorch.save(demo_model.state_dict(), ckpt_path)\nreloaded = TinySLM(vocab_size=128, dim=96, n_heads=4, n_layers=2, dropout=0.2).to(device)\nreloaded.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=True))\nreloaded.eval()\nwith torch.inference_mode():\n    ckpt_diff = (out_eval_1 - reloaded(sample_ids)).abs().max().item()\nprint(f\"Checkpoint reload max fark (0.0 olmalı)      : {ckpt_diff:.6f}\")\nassert ckpt_diff == 0.0"
+        code: "class MiniCausalBlock(nn.Module):\n    def __init__(self, dim: int, n_heads: int, dropout: float = 0.1):\n        super().__init__()\n        assert dim % n_heads == 0, \"dim, n_heads'e tam bölünmelidir\"\n        self.n_heads = n_heads\n        self.head_dim = dim // n_heads\n        self.dropout_p = dropout\n\n        self.ln1 = nn.LayerNorm(dim)\n        self.q_proj = nn.Linear(dim, dim, bias=False)\n        self.k_proj = nn.Linear(dim, dim, bias=False)\n        self.v_proj = nn.Linear(dim, dim, bias=False)\n        self.o_proj = nn.Linear(dim, dim, bias=False)\n        self.resid_drop = nn.Dropout(dropout)\n\n        self.ln2 = nn.LayerNorm(dim)\n        self.mlp = nn.Sequential(  # nn.Sequential: katmanları sırayla birbirine bağlar\n            nn.Linear(dim, 4 * dim),\n            nn.GELU(),\n            nn.Linear(4 * dim, dim),\n            nn.Dropout(dropout),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        b, t, d = x.shape\n        h = self.ln1(x)\n        q = self.q_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n        k = self.k_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n        v = self.v_proj(h).view(b, t, self.n_heads, self.head_dim).transpose(1, 2)\n\n        # PyTorch'un yerleşik attention fonksiyonu; is_causal=True geleceğe bakmayı engeller — detayını Chapter 01'de göreceğiz\n        attn_out = F.scaled_dot_product_attention(\n            q, k, v,\n            dropout_p=self.dropout_p if self.training else 0.0,\n            is_causal=True,\n        )\n        attn_out = attn_out.transpose(1, 2).contiguous().view(b, t, d)\n        x = x + self.resid_drop(self.o_proj(attn_out))\n        x = x + self.mlp(self.ln2(x))\n        return x\n\n\nclass TinySLM(nn.Module):\n    def __init__(self, vocab_size: int, dim: int = 96, n_heads: int = 4, n_layers: int = 2, max_seq_len: int = 64, dropout: float = 0.1):\n        super().__init__()\n        self.max_seq_len = max_seq_len\n        self.tok_emb = nn.Embedding(vocab_size, dim)\n        self.pos_emb = nn.Embedding(max_seq_len, dim)  # Chapter 01'de bunun yerine modern RoPE koyacağız!\n        self.drop = nn.Dropout(dropout)\n        self.blocks = nn.ModuleList([MiniCausalBlock(dim, n_heads, dropout) for _ in range(n_layers)])\n        self.ln_f = nn.LayerNorm(dim)\n        self.lm_head = nn.Linear(dim, vocab_size, bias=False)\n        # Weight Tying: input embedding ile output lm_head aynı weight matrisini paylaşır, parametre tasarrufu sağlar\n        self.lm_head.weight = self.tok_emb.weight\n\n    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:\n        b, t = input_ids.shape\n        pos = torch.arange(t, device=input_ids.device)\n        x = self.drop(self.tok_emb(input_ids) + self.pos_emb(pos))\n        for block in self.blocks:\n            x = block(x)\n        return self.lm_head(self.ln_f(x))              # [B, T, vocab_size] ham logits\n\n\ndemo_model = TinySLM(vocab_size=128, dim=96, n_heads=4, n_layers=2, dropout=0.2).to(device)\ntotal_params = sum(p.numel() for p in demo_model.parameters())\ntrainable_params = sum(p.numel() for p in demo_model.parameters() if p.requires_grad)\nprint(f\"TinySLM Parametreleri -> Toplam: {total_params:,} | Eğitilebilir: {trainable_params:,}\")\n\n# train() vs eval() farkı (Dropout etkisi)\nsample_ids = torch.randint(0, 128, (2, 16), device=device)\ndemo_model.train()\ndiff_train = (demo_model(sample_ids) - demo_model(sample_ids)).abs().max().item()\ndemo_model.eval()\nwith torch.inference_mode():\n    out_eval_1 = demo_model(sample_ids)\n    out_eval_2 = demo_model(sample_ids)\ndiff_eval = (out_eval_1 - out_eval_2).abs().max().item()\nprint(f\"train() modunda 2 koşu farkı (Dropout aktif) : {diff_train:.6f}\")\nprint(f\"eval()  modunda 2 koşu farkı (Deterministik) : {diff_eval:.6f}\")\nassert diff_eval == 0.0\n\n# Güvenli state_dict checkpoint kaydetme ve geri yükleme\nckpt_path = \"tiny_slm_demo_ckpt.pt\"\ntorch.save(demo_model.state_dict(), ckpt_path)\nreloaded = TinySLM(vocab_size=128, dim=96, n_heads=4, n_layers=2, dropout=0.2).to(device)\nreloaded.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=True))\nreloaded.eval()\nwith torch.inference_mode():\n    ckpt_diff = (out_eval_1 - reloaded(sample_ids)).abs().max().item()\nprint(f\"Checkpoint reload max fark (0.0 olmalı)      : {ckpt_diff:.6f}\")\nassert ckpt_diff == 0.0"
       },
       {
         id: "appb-cell-5",

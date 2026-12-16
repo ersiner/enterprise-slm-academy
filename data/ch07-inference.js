@@ -13,7 +13,7 @@ window.SLM_CHAPTERS["ch07"] = {
   nextChapterId: "ch08",
 
   bridgeFromPrev: "Önceki bölümde aligned modelimizi Hybrid RAG, RAFT ve otomatik Eval Harness ile şirket belgelerine dayandırdık (my-slm-raft). Modelimiz artık grounded ve doğru yanıt veriyor — ancak her yanıt 6 saniye sürüyorsa veya 10 kullanıcı aynı anda bağlandığında VRAM doluyorsa üretime çıkamayız. Şimdi bu modeli hızlandırma ve sıkıştırma zamanı!",
-  bridgeToNext: "Bu bölümde KV Cache, 4-bit/8-bit Quantization VRAM tasarrufu ve Speculative Decoding hız-kalite dengesini gerçek ölçümlerle doğruladık. Bir sonraki ve son bölümde (Bölüm 8) bu mühendislik kararlarını eyleme döküp my-slm-raft (veya my-slm-raft-merged) checkpoint'ini base modele birleştirecek (merge_and_unload), GGUF (Q4_K_M) formatına quantize edecek ve dört gerçek dünya ortamına — bulut (vLLM/Modal), offline laptop (Ollama/llama.cpp/MLX), offline mobil (ExecuTorch/MLC-LLM/PocketPal AI) ve Hugging Face Hub — deploy edeceğiz.",
+  bridgeToNext: "Bu bölümde KV Cache, 4-bit/8-bit Quantization VRAM tasarrufu ve Speculative Decoding hız-kalite dengesini gerçek ölçümlerle doğruladık. Bir sonraki ve son bölümde (Chapter 08) bu mühendislik kararlarını eyleme döküp my-slm-raft (veya my-slm-raft-merged) checkpoint'ini base modele birleştirecek (merge_and_unload), GGUF (Q4_K_M) formatına quantize edecek ve dört gerçek dünya ortamına — bulut (vLLM/Modal), offline laptop (Ollama/llama.cpp/MLX), offline mobil (ExecuTorch/MLC-LLM/PocketPal AI) ve Hugging Face Hub — deploy edeceğiz.",
 
   objectives: [
     "Prefill (TTFT) ile Decode (tokens/sn) arasındaki temel donanım darboğazını pratik açıdan teşhis etmek.",
@@ -37,17 +37,17 @@ window.SLM_CHAPTERS["ch07"] = {
         "<strong>Decode</strong> ise yemeği kaşık kaşık servis etmeye benzer. Model her adımda yalnızca <strong>tek bir yeni token</strong> üretir; ancak o tek kelimeyi seçebilmek için tüm model ağırlıklarını ekran kartı belleğinden (VRAM) işlem çekirdeklerine baştan sona taşımak zorundadır. Çekirdekler saniyenin binde birinde işi bitirip yeni veri bekler — asıl darboğaz VRAM ile GPU çekirdekleri arasındaki Memory Bandwidth'tir (<strong>Memory-Bandwidth-bound</strong>) ve bu faz <strong>TPOT (Time Per Output Token)</strong> ile <strong>tokens/saniye</strong> akış hızını belirler."
       ],
       bullets: [
-        { label: "Somut Bakkal Hesabı:", text: "1.7B parametreli bir SLM, FP16 (2 byte) formatında yaklaşık 3.4 GB yer kaplar. Ücretsiz Colab T4 GPU'nun Memory Bandwidth'i ~300 GB/sn'dir. Her tek token için 3.4 GB okumak zorundaysanız fiziksel tavan hızınız kabaca 300 ÷ 3.4 ≈ 88 token/sn olur." },
-        { label: "Quantization'ın Fiziksel Etkisi:", text: "Aynı 1.7B modeli 4-bit'e (~1.0 GB) sıkıştırdığınızda her token için bellekten 3.4 kat daha az veri taşınır; teorik hız tavanınız aynı T4 üzerinde bir anda ~300 token/sn seviyesine fırlar!" },
-        { label: "Kullanıcı Hissi:", text: "İnsan okuma hızı yaklaşık 10–15 token/sn'dir. Kurumsal sohbette hedefiniz genelde TTFT 0.5 sn altında ve akış hızı 30 token/sn üzerinde olmalıdır." }
+        { label: "Back-of-the-Envelope Memory Math:", text: "1.7B parametreli bir SLM, FP16 (2 byte) formatında yaklaşık 3.4 GB yer kaplar. Ücretsiz Colab T4 GPU'nun Memory Bandwidth'i ~300 GB/sn'dir. Her tek token için 3.4 GB okumak zorundaysanız fiziksel tavan hızınız kabaca 300 ÷ 3.4 ≈ 88 token/sn olur." },
+        { label: "Physical Impact of Quantization:", text: "Aynı 1.7B modeli 4-bit'e (~1.0 GB) sıkıştırdığınızda her token için bellekten 3.4 kat daha az veri taşınır; teorik hız tavanınız aynı T4 üzerinde bir anda ~300 token/sn seviyesine fırlar!" },
+        { label: "Perceived Speed for Users:", text: "İnsan okuma hızı yaklaşık 10–15 token/sn'dir. Kurumsal sohbette hedefiniz genelde TTFT 0.5 sn altında ve akış hızı 30 token/sn üzerinde olmalıdır." }
       ],
       comparisonTable: {
         headers: ["Property", "Prefill (Prompt Processing)", "Decode (Token Generation)"],
         rows: [
-          ["İşlem Biçimi", "Tüm prompt token'ları paralel işlenir", "Adım adım, tek seferde 1 token üretilir"],
-          ["Ana Darboğaz", "Compute-bound", "Memory-Bandwidth-bound"],
-          ["Belirlediği Metrik", "TTFT (İlk Kelimeye Kadar Süre)", "TPOT ve tokens/saniye akış hızı"],
-          ["Başlıca Hızlandırma", "FlashAttention / SDPA, Prefix Caching", "Quantization, KV Cache, Speculative Decoding"]
+          ["Execution Mode", "Tüm prompt token'ları paralel işlenir", "Adım adım, tek seferde 1 token üretilir"],
+          ["Primary Bottleneck", "Compute-bound", "Memory-Bandwidth-bound"],
+          ["Metric Governed", "TTFT (İlk Kelimeye Kadar Süre)", "TPOT ve tokens/saniye akış hızı"],
+          ["Key Optimization", "FlashAttention / SDPA, Prefix Caching", "Quantization, KV Cache, Speculative Decoding"]
         ]
       },
       callout: {
@@ -60,13 +60,13 @@ window.SLM_CHAPTERS["ch07"] = {
       id: "sec-2",
       title: "2. KV Cache: Avoid Re-Reading the Same Book on Every Word",
       paragraphs: [
-        "Bölüm 1'de gördüğümüz gibi Transformer her yeni token'ı üretirken geçmişteki tüm token'lar üzerinde <em>attention</em> hesaplar. Eğer önlem almazsanız, model 500. kelimeyi üretirken ilk 499 kelimenin <strong>Key (K)</strong> ve <strong>Value (V)</strong> özetlerini sıfırdan tekrar hesaplar — 501. kelimede ilk 500'ü yine baştan hesaplar! Bu gereksiz tekrar, uzun yanıtlarda hızı dramatik biçimde çökertir.",
+        "Chapter 01'de gördüğümüz gibi Transformer her yeni token'ı üretirken geçmişteki tüm token'lar üzerinde <em>attention</em> hesaplar. Eğer önlem almazsanız, model 500. kelimeyi üretirken ilk 499 kelimenin <strong>Key (K)</strong> ve <strong>Value (V)</strong> özetlerini sıfırdan tekrar hesaplar — 501. kelimede ilk 500'ü yine baştan hesaplar! Bu gereksiz tekrar, uzun yanıtlarda hızı dramatik biçimde çökertir.",
         "<strong>KV Cache</strong> bu israfı kökten çözer: Geçmiş token'ların K ve V özetleri bir kez hesaplanıp VRAM'deki KV Cache alanına iğnelenir. Yeni token geldiğinde yalnızca o tek token'ın K/V çifti hesaplanır ve listenin sonuna eklenir. Böylece yanıt uzadıkça hesaplama işi katlanarak büyümek yerine her yeni kelimede sabit ve küçük bir adıma iner.",
-        "Elbette bunun bir bedeli (<em>trade-off</em>) vardır: Context Length uzadıkça ve aynı anda bağlanan kullanıcı sayısı arttıkça bu KV Cache alanı büyür. İşte Bölüm 1'de öğrendiğimiz <strong>GQA (Grouped Query Attention)</strong> burada hayat kurtarır — modern SLM'ler K/V head'lerini paylaştırarak KV Cache VRAM tüketimini eski Multi-Head Attention (MHA) modellerine kıyasla tipik olarak <strong>2×–4×</strong> azaltır (örneğin Bölüm 1'de gördüğümüz gibi <code>Qwen3-0.6B</code> 16 query / 8 KV head'iyle <strong>2×</strong>, <code>SmolLM2-135M</code> ise 9 query / 3 KV head'iyle <strong>3×</strong> tasarruf sağlar)."
+        "Elbette bunun bir bedeli (<em>trade-off</em>) vardır: Context Length uzadıkça ve aynı anda bağlanan kullanıcı sayısı arttıkça bu KV Cache alanı büyür. İşte Chapter 01'de öğrendiğimiz <strong>GQA (Grouped Query Attention)</strong> burada hayat kurtarır — modern SLM'ler K/V head'lerini paylaştırarak KV Cache VRAM tüketimini eski Multi-Head Attention (MHA) modellerine kıyasla tipik olarak <strong>2×–4×</strong> azaltır (örneğin Chapter 01'de gördüğümüz gibi <code>Qwen3-0.6B</code> 16 query / 8 KV head'iyle <strong>2×</strong>, <code>SmolLM2-135M</code> ise 9 query / 3 KV head'iyle <strong>3×</strong> tasarruf sağlar)."
       ],
       bullets: [
         { label: "Prefix Caching:", text: "Şirketinizdeki 100 çalışan aynı 2.000 token'lık system prompt ve RAG şirket politikasıyla soru soruyorsa, modern motorlar (vLLM, SGLang) o ortak başlangıcın KV Cache'ini yalnızca bir kez hesaplar ve 100 kullanıcı arasında ortak kullanır. TTFT %70–90 düşer!" },
-        { label: "Bellek Tuzağı:", text: "Model ağırlıkları yalnızca 3.4 GB tutsa bile, 50 eşzamanlı kullanıcı 8.000 token'lık belge yüklediğinde asıl VRAM'i dolduran şey ağırlıklar değil, şişen KV Cache olur." }
+        { label: "KV Cache Memory Trap:", text: "Model ağırlıkları yalnızca 3.4 GB tutsa bile, 50 eşzamanlı kullanıcı 8.000 token'lık belge yüklediğinde asıl VRAM'i dolduran şey ağırlıklar değil, şişen KV Cache olur." }
       ],
       codeSnippet: {
         title: "Enable KV Cache in Transformers with One Parameter (Default: True)",
@@ -83,9 +83,9 @@ window.SLM_CHAPTERS["ch07"] = {
         "İkincisi <strong>Continuous Batching</strong> tekniğidir. Bunu dolmuş ile metro arasındaki fark gibi düşünün: Eski <em>static batching</em> yönteminde 8 yolcu aynı dolmuşa biner; 7 kişinin yanıtı 20 kelimede bitse bile 8. kişinin 500 kelimelik raporu bitmeden kimse inemez, 7 GPU koltuğu boş bekler. Continuous Batching'de ise her token adımında işi biten kullanıcının koltuğuna bekleme sırasındaki yeni kullanıcı <strong>anında</strong> oturur."
       ],
       bullets: [
-        { label: "vLLM (Üretim Standardı):", text: "PagedAttention'ın mucidi. Kurumsal sunucularda en geniş model desteği, otomatik Prefix Caching (--enable-prefix-caching) ve OpenAI uyumlu API sunar." },
+        { label: "vLLM (Production Standard):", text: "PagedAttention'ın mucidi. Kurumsal sunucularda en geniş model desteği, otomatik Prefix Caching (--enable-prefix-caching) ve OpenAI uyumlu API sunar." },
         { label: "SGLang (RadixAttention):", text: "Çok turlu agent döngülerinde, ortak RAG context'lerinde ve yapısal JSON çıktılarında KV Cache ağacını (Radix Tree) yeniden kullanarak ekstra hız kazanır." },
-        { label: "Ne Zaman Şart?", text: "Tek başınıza laptopta çalışırken şart değildir; ama 5 veya daha fazla eşzamanlı kullanıcısı olan her kurumsal API'de Hugging Face generate() yerine mutlaka vLLM veya SGLang kullanmalısınız." }
+        { label: "When Is It Mandatory?:", text: "Tek başınıza laptopta çalışırken şart değildir; ama 5 veya daha fazla eşzamanlı kullanıcısı olan her kurumsal API'de Hugging Face generate() yerine mutlaka vLLM veya SGLang kullanmalısınız." }
       ],
       callout: {
         type: "tooling",
@@ -103,9 +103,9 @@ window.SLM_CHAPTERS["ch07"] = {
         "Eğer Target Model ilk 4 taslak kelimeyi onaylarsa, tek bir Target Model adımı maliyetine tam 4 onaylı kelime + kıdemlinin 5. düzeltme kelimesi olmak üzere <strong>5 kelime birden</strong> kazanırsınız! Uyuşmayan noktada Target Model kendi dağılımından düzeltme yaptığı için nihai yanıt, Target Model'i tek başına çalıştırdığınızda alacağınız yanıtla <strong>birebir aynı olasılık dağılımına</strong> sahiptir."
       ],
       bullets: [
-        { label: "Gerçek Hız Kazancı ve Donanım Koşulu:", text: "vLLM/SGLang gibi CUDA Graphs destekli production motorlarında veya geniş target/draft oranlarında (ör. 0.6B → 8B) genellikle 1.8×–3× hızlanma sağlar; özellikle Bölüm 6'daki RAG citation'ları, JSON şemaları ve kurumsal şablonlarda kabul oranı %80'in üzerine çıkar. Colab'daki eager PyTorch testinde (Qwen3-0.6B → Qwen3-1.7B, ikisi de 28 katmanlı) hızlanma daha mütevazı (~1.0×–1.3×) kalır; esas olarak lossless kabul mekanizmasını doğrudan doğrularız." },
-        { label: "Kritik Şart (Tokenizer Eşleşmesi):", text: "Klasik Draft Model yaklaşımında stajyer ve kıdemli model aynı tokenizer vocabulary'sini paylaşmalıdır (örneğin Qwen/Qwen3-0.6B + Qwen/Qwen3-1.7B aynı ailedendir ve sorunsuz eşleşir)." },
-        { label: "Modern Alternatif — EAGLE & Medusa / MTP:", text: "Ayrı bir Draft Model yüklemek istemiyorsanız, EAGLE veya Medusa gibi yöntemler Target Model'in son katmanına yalnızca birkaç megabaytlık minik tahmin head'leri ekler. vLLM ve SGLang bu yöntemleri doğrudan destekler." }
+        { label: "Real Speedup & Hardware Conditions:", text: "vLLM/SGLang gibi CUDA Graphs destekli production motorlarında veya geniş target/draft oranlarında (ör. 0.6B → 8B) genellikle 1.8×–3× hızlanma sağlar; özellikle Chapter 06'daki RAG citation'ları, JSON şemaları ve kurumsal şablonlarda kabul oranı %80'in üzerine çıkar. Colab'daki eager PyTorch testinde (Qwen3-0.6B → Qwen3-1.7B, ikisi de 28 katmanlı) hızlanma daha mütevazı (~1.0×–1.3×) kalır; esas olarak lossless kabul mekanizmasını doğrudan doğrularız." },
+        { label: "Strict Requirement (Tokenizer Match):", text: "Klasik Draft Model yaklaşımında stajyer ve kıdemli model aynı tokenizer vocabulary'sini paylaşmalıdır (örneğin Qwen/Qwen3-0.6B + Qwen/Qwen3-1.7B aynı ailedendir ve sorunsuz eşleşir)." },
+        { label: "Modern Alternatives — EAGLE & Medusa / MTP:", text: "Ayrı bir Draft Model yüklemek istemiyorsanız, EAGLE veya Medusa gibi yöntemler Target Model'in son katmanına yalnızca birkaç megabaytlık minik tahmin head'leri ekler. vLLM ve SGLang bu yöntemleri doğrudan destekler." }
       ],
       codeSnippet: {
         title: "Speculative Decoding in 5 Lines with Hugging Face Transformers",
@@ -135,7 +135,7 @@ window.SLM_CHAPTERS["ch07"] = {
       callout: {
         type: "warning",
         title: "Critical Quantization Warning for Sub-1B SLMs!",
-        text: "70B'lik bir LLM'de bolca yedek kapasite olduğu için 4-bit PTQ neredeyse hiç hissedilmez. Ancak 135M–0.6B gibi çok kompakt SLM'lerde agresif 4-bit veya 3-bit PTQ, Türkçe eklerde ve RAG citation'larında gözle görülür düşüş yapabilir! Kuralımız net: Quantization sonrası mutlaka Bölüm 6 Eval Harness testini yeniden koşturun; düşüş varsa 0.6B modelde Q6_K / Q8_0 seçin (sadece +200 MB ekler!) veya QAT uygulayın."
+        text: "70B'lik bir LLM'de bolca yedek kapasite olduğu için 4-bit PTQ neredeyse hiç hissedilmez. Ancak 135M–0.6B gibi çok kompakt SLM'lerde agresif 4-bit veya 3-bit PTQ, Türkçe eklerde ve RAG citation'larında gözle görülür düşüş yapabilir! Kuralımız net: Quantization sonrası mutlaka Chapter 06 Eval Harness testini yeniden koşturun; düşüş varsa 0.6B modelde Q6_K / Q8_0 seçin (sadece +200 MB ekler!) veya QAT uygulayın."
       }
     },
     {
@@ -150,7 +150,7 @@ window.SLM_CHAPTERS["ch07"] = {
 
   colabLab: {
     title: "Colab Lab: KV Cache, Quantization & Speculative Decoding Benchmark",
-    summary: "Tekrarlanabilir ve birebir karşılaştırılabilir (apples-to-apples) latency/VRAM ölçümleri için bu lab'da temiz Qwen/Qwen3-0.6B ve Qwen/Qwen3-1.7B modellerini benchmark'a alıyoruz; Bölüm 6'daki ./my-slm-raft checkpoint'inin merge ve GGUF quantization adımlarını Bölüm 8'de gerçekleştireceğiz. Ücretsiz Colab T4 GPU üzerinde 3 kontrollü deney yapacaksınız: (1) KV Cache kapalı vs açık TTFT & decode hız ölçümü, (2) FP16 vs 8-bit vs 4-bit (bitsandbytes) VRAM ve hız kıyaslaması, (3) Qwen3-0.6B Draft Model'iyle Qwen3-1.7B üzerinde lossless Speculative Decoding doğrulaması!",
+    summary: "Tekrarlanabilir ve birebir karşılaştırılabilir (apples-to-apples) latency/VRAM ölçümleri için bu lab'da temiz Qwen/Qwen3-0.6B ve Qwen/Qwen3-1.7B modellerini benchmark'a alıyoruz; Chapter 06'daki ./my-slm-raft checkpoint'inin merge ve GGUF quantization adımlarını Chapter 08'de gerçekleştireceğiz. Ücretsiz Colab T4 GPU üzerinde 3 kontrollü deney yapacaksınız: (1) KV Cache kapalı vs açık TTFT & decode hız ölçümü, (2) FP16 vs 8-bit vs 4-bit (bitsandbytes) VRAM ve hız kıyaslaması, (3) Qwen3-0.6B Draft Model'iyle Qwen3-1.7B üzerinde lossless Speculative Decoding doğrulaması!",
     notebookFile: "notebooks/07_inference_kvcache_quantization.ipynb",
     gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~10 min",
     estimatedCost: "$0 (Colab Free)",
@@ -199,7 +199,7 @@ window.SLM_CHAPTERS["ch07"] = {
         id: "cell-4",
         title: "Step 4: Experiment 2 — FP16 vs. 8-bit vs. 4-bit NF4 VRAM & Speed Comparison",
         explanation: "Şimdi daha büyük olan Qwen/Qwen3-1.7B modelini sırasıyla FP16/BF16, 8-bit ve 4-bit (NF4 + double quant) olarak yüklüyoruz. VRAM'in ~3.5 GB'tan ~1.3 GB'a nasıl düştüğüne ve bitsandbytes (eğitim odaklı) vs AWQ/GGUF (inference odaklı) arasındaki pratik hız farkına dikkat edin!",
-        code: "quant_results = []\n\nconfigs = [\n    (\"FP16/BF16 (Base)\", None),\n    (\"8-bit (bitsandbytes)\", BitsAndBytesConfig(load_in_8bit=True)),\n    (\n        \"4-bit NF4 (bitsandbytes)\",\n        BitsAndBytesConfig(\n            load_in_4bit=True,\n            bnb_4bit_quant_type=\"nf4\",\n            bnb_4bit_use_double_quant=True,\n            bnb_4bit_compute_dtype=compute_dtype,\n        ),\n    ),\n]\n\nfor label, q_cfg in configs:\n    if q_cfg is not None and not has_cuda:\n        print(f\"{label} GPU gerektirdiği için CPU ortamında atlandı.\")\n        continue\n    clear_gpu()\n    load_kwargs = {\"device_map\": \"auto\" if has_cuda else None}\n    if q_cfg is not None:\n        load_kwargs[\"quantization_config\"] = q_cfg\n    else:\n        load_kwargs[\"torch_dtype\"] = compute_dtype\n\n    m = AutoModelForCausalLM.from_pretrained(MODEL_LARGE, **load_kwargs)\n    m.eval()\n    res = benchmark_generate(m, inputs, max_new_tokens=96, use_cache=True)\n    vram = peak_vram_gb()\n    quant_results.append((label, vram, res[\"ttft_ms\"], res[\"tok_per_sec\"], res[\"decode_tps\"]))\n    print(f\"{label:26s} | VRAM: {vram:4.2f} GB | TTFT: {res['ttft_ms']:6.1f} ms | Genel: {res['tok_per_sec']:5.1f} | Decode: {res['decode_tps']:5.1f} tok/sn\")\n    del m\n    clear_gpu()\n\nprint(\"\\nMühendis Notu: bitsandbytes NF4 VRAM'i %60+ düşürür (QLoRA için harikadır),\")\nprint(\"ancak üretim hızı için Bölüm 8'de göreceğimiz GGUF Q4_K_M ve AWQ (Marlin) kernel'ları çok daha hızlıdır!\")"
+        code: "quant_results = []\n\nconfigs = [\n    (\"FP16/BF16 (Base)\", None),\n    (\"8-bit (bitsandbytes)\", BitsAndBytesConfig(load_in_8bit=True)),\n    (\n        \"4-bit NF4 (bitsandbytes)\",\n        BitsAndBytesConfig(\n            load_in_4bit=True,\n            bnb_4bit_quant_type=\"nf4\",\n            bnb_4bit_use_double_quant=True,\n            bnb_4bit_compute_dtype=compute_dtype,\n        ),\n    ),\n]\n\nfor label, q_cfg in configs:\n    if q_cfg is not None and not has_cuda:\n        print(f\"{label} GPU gerektirdiği için CPU ortamında atlandı.\")\n        continue\n    clear_gpu()\n    load_kwargs = {\"device_map\": \"auto\" if has_cuda else None}\n    if q_cfg is not None:\n        load_kwargs[\"quantization_config\"] = q_cfg\n    else:\n        load_kwargs[\"torch_dtype\"] = compute_dtype\n\n    m = AutoModelForCausalLM.from_pretrained(MODEL_LARGE, **load_kwargs)\n    m.eval()\n    res = benchmark_generate(m, inputs, max_new_tokens=96, use_cache=True)\n    vram = peak_vram_gb()\n    quant_results.append((label, vram, res[\"ttft_ms\"], res[\"tok_per_sec\"], res[\"decode_tps\"]))\n    print(f\"{label:26s} | VRAM: {vram:4.2f} GB | TTFT: {res['ttft_ms']:6.1f} ms | Genel: {res['tok_per_sec']:5.1f} | Decode: {res['decode_tps']:5.1f} tok/sn\")\n    del m\n    clear_gpu()\n\nprint(\"\\nMühendis Notu: bitsandbytes NF4 VRAM'i %60+ düşürür (QLoRA için harikadır),\")\nprint(\"ancak üretim hızı için Chapter 08'de göreceğimiz GGUF Q4_K_M ve AWQ (Marlin) kernel'ları çok daha hızlıdır!\")"
       },
       {
         id: "cell-5",
@@ -210,8 +210,8 @@ window.SLM_CHAPTERS["ch07"] = {
       {
         id: "cell-6",
         title: "Step 6: Benchmark Summary Report & Prep for Chapter 8",
-        explanation: "Üç deneyin bulgularını tek tabloda özetleyip Bölüm 8'de (GGUF dönüştürme, Ollama, vLLM/Modal ve mobil deployment) kullanacağımız donanım bütçesi kararımızı çıkarıyoruz.",
-        code: "print(\"=\" * 82)\nprint(\"BÖLÜM 7 INFERENCE ENGINEERING BENCHMARK ÖZETİ\")\nprint(\"=\" * 82)\nprint(f\"1. KV Cache Etkisi (0.6B):       {speedup_kv:.2f}x hızlanma | Decode: {res_nocache['decode_tps']:.1f} -> {res_cache['decode_tps']:.1f} tok/sn\")\nfor label, vram, ttft, tps, dtps in quant_results:\n    print(f\"2. Quantization [{label:24s}]: {vram:4.2f} GB VRAM | TTFT: {ttft:5.1f} ms | Genel: {tps:5.1f} | Decode: {dtps:5.1f} tok/sn\")\nprint(f\"3. Speculative Decoding (1.7B):  {speedup_spec:.2f}x hızlanma | Decode: {res_target_only['decode_tps']:.1f} -> {res_spec['decode_tps']:.1f} tok/sn | Eşleşme: {exact_match}\")\nprint(\"-\" * 82)\nprint(\"Sonraki Adım (Bölüm 8): my-slm-raft (veya my-slm-raft-merged) checkpoint'ini\")\nprint(\"GGUF (Q4_K_M), Ollama Modelfile ve Modal+vLLM bulut sunucusuna dönüştüreceğiz!\")"
+        explanation: "Üç deneyin bulgularını tek tabloda özetleyip Chapter 08'de (GGUF dönüştürme, Ollama, vLLM/Modal ve mobil deployment) kullanacağımız donanım bütçesi kararımızı çıkarıyoruz.",
+        code: "print(\"=\" * 82)\nprint(\"CHAPTER 07 INFERENCE ENGINEERING BENCHMARK SUMMARY\")\nprint(\"=\" * 82)\nprint(f\"1. KV Cache Etkisi (0.6B):       {speedup_kv:.2f}x hızlanma | Decode: {res_nocache['decode_tps']:.1f} -> {res_cache['decode_tps']:.1f} tok/sn\")\nfor label, vram, ttft, tps, dtps in quant_results:\n    print(f\"2. Quantization [{label:24s}]: {vram:4.2f} GB VRAM | TTFT: {ttft:5.1f} ms | Genel: {tps:5.1f} | Decode: {dtps:5.1f} tok/sn\")\nprint(f\"3. Speculative Decoding (1.7B):  {speedup_spec:.2f}x hızlanma | Decode: {res_target_only['decode_tps']:.1f} -> {res_spec['decode_tps']:.1f} tok/sn | Eşleşme: {exact_match}\")\nprint(\"-\" * 82)\nprint(\"Sonraki Adım (Chapter 08): my-slm-raft (veya my-slm-raft-merged) checkpoint'ini\")\nprint(\"GGUF (Q4_K_M), Ollama Modelfile ve Modal+vLLM bulut sunucusuna dönüştüreceğiz!\")"
       }
     ],
     checklist: [
@@ -272,7 +272,7 @@ window.SLM_CHAPTERS["ch07"] = {
       id: "ex-4",
       type: "mcq",
       difficulty: "Scenario",
-      question: "0.6B parametreli kurumsal RAG modelinizi (my-slm-raft) agresif 3-bit PTQ ile sıkıştırdınız. Hız harika oldu ama Bölüm 6'daki Eval Harness testinde Türkçe Citation Accuracy %92'den %71'e düştü. En mantıklı ilk aksiyon nedir?",
+      question: "0.6B parametreli kurumsal RAG modelinizi (my-slm-raft) agresif 3-bit PTQ ile sıkıştırdınız. Hız harika oldu ama Chapter 06'daki Eval Harness testinde Türkçe Citation Accuracy %92'den %71'e düştü. En mantıklı ilk aksiyon nedir?",
       hint: "0.6B gibi çok küçük bir modelde 3-bit ile 6-bit/8-bit arasındaki RAM farkı sadece birkaç yüz megabayttır.",
       options: [
         "3-bit modelin hızını korumak için yalnızca retrieval top_k değerini 3'ten 15'e çıkarıp daha uzun context göndermek.",
@@ -289,6 +289,6 @@ window.SLM_CHAPTERS["ch07"] = {
     "Prefill Compute-bound'dur (TTFT'yi belirler); Decode ise Memory-Bandwidth-bound'dur (tokens/sn'yi belirler) — küçük ve quantized SLM'ler bu yüzden fiziksel olarak çok daha hızlıdır.",
     "Üretim sunucusunda ham generate() yerine vLLM veya SGLang kullanın: PagedAttention, Continuous Batching ve Prefix Caching aynı GPU'da 5–15× daha fazla kullanıcı taşır.",
     "Speculative Decoding aynı aileden küçük bir Draft Model ile çıktı kalitesini bozmadan hız kazancı sunar: vLLM/SGLang (CUDA Graphs) veya geniş target/draft oranında (ör. 0.6B → 8B) 1.8×–3× hızlanma sağlarken, Colab T4 eager PyTorch'ta (0.6B → 1.7B) lossless doğrulama mekanizmasını (~1.0×–1.3×) test ederiz.",
-    "Quantization körü körüne yapılmaz: Sunucuda FP8/AWQ, laptop ve mobilde GGUF (Q4_K_M; 1B altı modellerde gerekirse Q6_K/Q8_0) seçin ve her Quantization sonrası Bölüm 6 Eval Harness'ı mutlaka yeniden koşturun."
+    "Quantization körü körüne yapılmaz: Sunucuda FP8/AWQ, laptop ve mobilde GGUF (Q4_K_M; 1B altı modellerde gerekirse Q6_K/Q8_0) seçin ve her Quantization sonrası Chapter 06 Eval Harness'ı mutlaka yeniden koşturun."
   ]
 };

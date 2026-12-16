@@ -12,8 +12,8 @@ window.SLM_CHAPTERS["ch04"] = {
   prevChapterId: "ch03",
   nextChapterId: "ch05",
 
-  bridgeFromPrev: "Önceki bölümde (Bölüm 3) pretraining ve CPT süreçlerini tamamladık; elimizde metin akışını tutarlı sürdürebilen bir base model (my-slm-base veya open-weight Qwen/Qwen3-0.6B-Base) var. Ancak base modele bir soru sorduğunuzda cevap vermek yerine yeni sorular türetmeye devam edebilir! Şimdi SFT, LoRA, QLoRA ve Unsloth ile onu talimatları eksiksiz uygulayan kurumsal bir asistana (my-slm-sft) dönüştüreceğiz.",
-  bridgeToNext: "Bu bölümün sonunda kurumsal soruları doğru formatta yanıtlayan kendi LoRA adapter'ımızı (my-slm-sft) oluşturacağız. Ancak SFT tek başına 'hangi yanıt daha dürüst, daha güvenli veya şirket üslubuna daha uygun?' gibi ince tercih sınırlarını mükemmel çizemez; bir sonraki bölümde (Bölüm 5) DPO, SimPO, RLAIF ve GRPO ile preference alignment yaparak asistanımızı bir üst seviyeye taşıyacağız (my-slm-aligned).",
+  bridgeFromPrev: "Önceki bölümde (Chapter 03) pretraining ve CPT süreçlerini tamamladık; elimizde metin akışını tutarlı sürdürebilen bir base model (my-slm-base veya open-weight Qwen/Qwen3-0.6B-Base) var. Ancak base modele bir soru sorduğunuzda cevap vermek yerine yeni sorular türetmeye devam edebilir! Şimdi SFT, LoRA, QLoRA ve Unsloth ile onu talimatları eksiksiz uygulayan kurumsal bir asistana (my-slm-sft) dönüştüreceğiz.",
+  bridgeToNext: "Bu bölümün sonunda kurumsal soruları doğru formatta yanıtlayan kendi LoRA adapter'ımızı (my-slm-sft) oluşturacağız. Ancak SFT tek başına 'hangi yanıt daha dürüst, daha güvenli veya şirket üslubuna daha uygun?' gibi ince tercih sınırlarını mükemmel çizemez; bir sonraki bölümde (Chapter 05) DPO, SimPO, RLAIF ve GRPO ile preference alignment yaparak asistanımızı bir üst seviyeye taşıyacağız (my-slm-aligned).",
 
   objectives: [
     "Base model ile assistant (instruct) model arasındaki davranış farkını ve Supervised Fine-Tuning (SFT) aşamasının neden şart olduğunu netleştirmek",
@@ -33,17 +33,17 @@ window.SLM_CHAPTERS["ch04"] = {
       id: "sec-1",
       title: "1. From Base Model to Assistant: Why SFT Is Essential",
       paragraphs: [
-        "Bölüm 3'te eğittiğimiz <strong>base model</strong> yalnızca tek bir görevde ustadır: önüne konulan belgeyi istatistiksel olarak en olası şekilde devam ettirmek. Ona <em>'Türkiye'de yıllık izin hakkı kaç gündür?'</em> yazdığınızda, internet üzerindeki test kitaplarını hatırlayıp cevabı vermek yerine <em>'2) Kıdem tazminatı hangi hallerde doğar? 3) İhbar süresi...'</em> diye yeni sorular sıralayabilir!",
+        "Chapter 03'te eğittiğimiz <strong>base model</strong> yalnızca tek bir görevde ustadır: önüne konulan belgeyi istatistiksel olarak en olası şekilde devam ettirmek. Ona <em>'Türkiye'de yıllık izin hakkı kaç gündür?'</em> yazdığınızda, internet üzerindeki test kitaplarını hatırlayıp cevabı vermek yerine <em>'2) Kıdem tazminatı hangi hallerde doğar? 3) İhbar süresi...'</em> diye yeni sorular sıralayabilir!",
         "<strong>Supervised Fine-Tuning (SFT)</strong>, modele yepyeni bir dünya ansiklopedisi ezberletmekten çok, sahip olduğu bilgiyi <strong>sohbet ve görev çözme biçiminde sunmayı</strong> öğretir. Pretraining tüm hukuk kitaplarını okumaksa, SFT 'müvekkile kısa, nazik, maddeler halinde nasıl yanıt verilir ve nerede durulur?' stajıdır.",
         "Bu yüzden SFT aşamasında modelin davranışını birkaç bin özenle seçilmiş soru-cevap çifti bile çarpıcı biçimde değiştirebilir; çünkü temel dil zekası zaten ağırlıkların içinde hazırdır."
       ],
       comparisonTable: {
         headers: ["Feature", "Base Model (Base / CPT)", "Assistant Model (SFT / Instruct)"],
         rows: [
-          ["Temel Alışkanlık", "Metni belge gibi devam ettirir", "Kullanıcı talimatını yerine getirir"],
-          ["Soru Gelince Davranış", "Yeni soru türetebilir veya konuyu dağıtabilir", "Doğrudan yanıt verir ve yapılandırır"],
+          ["Core Behavior", "Metni belge gibi devam ettirir", "Kullanıcı talimatını yerine getirir"],
+          ["Response to Questions", "Yeni soru türetebilir veya konuyu dağıtabilir", "Doğrudan yanıt verir ve yapılandırır"],
           ["Durma Bilinci", "Uzun metin akıtır", "Cevap bitince <|im_end|> ile temizce durur"],
-          ["Gerekli Veri Ölçeği", "Milyarlarca token düz metin", "1.000 – 50.000 kaliteli soru-cevap çifti"]
+          ["Required Data Scale", "Milyarlarca token düz metin", "1.000 – 50.000 kaliteli soru-cevap çifti"]
         ]
       }
     },
@@ -53,7 +53,7 @@ window.SLM_CHAPTERS["ch04"] = {
       paragraphs: [
         "Modelin kimin konuştuğunu (sistem kuralı mı, kullanıcı mı, asistan mı?) şaşırmadan ayırt edebilmesi için özel rol ayırıcıları kullanırız. Modern SLM dünyasında en yaygın standart <strong>ChatML</strong> şablonudur: her mesaj <code><|im_start|>rol</code> ile başlar ve <code><|im_end|></code> ile biter.",
         "Pratikte metinleri elinizle <code>'User: ' + soru + '\\nAssistant: '</code> diye birleştirmek yerine daima <code>tokenizer.apply_chat_template(...)</code> fonksiyonunu kullanmalısınız. Böylece hem eğitimde hem inference sırasında birebir aynı special token'lar kullanılır.",
-        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır! Ayrıca <code>Qwen3</code> gibi <strong>hibrit thinking modelleri</strong> hem doğrudan yanıt (<code>enable_thinking=False</code>) hem de <code><think>...</think></code> iç muhakeme modunu destekler; bu kurstaki varsayılan kurumsal asistan hattında düşük gecikmeli, hızlı ve kısa yanıtlar için <code>enable_thinking=False</code> ile <strong>non-thinking</strong> asistan eğitiyoruz (Bölüm 05'te GRPO ile akıl yürütme açma seçeneğini de göreceksiniz)."
+        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır! Ayrıca <code>Qwen3</code> gibi <strong>hibrit thinking modelleri</strong> hem doğrudan yanıt (<code>enable_thinking=False</code>) hem de <code><think>...</think></code> iç muhakeme modunu destekler; bu kurstaki varsayılan kurumsal asistan hattında düşük gecikmeli, hızlı ve kısa yanıtlar için <code>enable_thinking=False</code> ile <strong>non-thinking</strong> asistan eğitiyoruz (Chapter 05'te GRPO ile akıl yürütme açma seçeneğini de göreceksiniz)."
       ],
       callout: {
         type: "intuition",
@@ -97,11 +97,11 @@ window.SLM_CHAPTERS["ch04"] = {
           text: "LoRA notlarının base modele etki şiddetini ayarlayan ölçek katsayısıdır. Genel başlangıç kuralı: <code>lora_alpha = 2 * r</code> (ör. <code>r=16</code> için <code>lora_alpha=32</code>) ile başlayın."
         },
         {
-          label: "target_modules (Güncel En İyi Pratik):",
+          label: "target_modules (Modern Best Practice):",
           text: "Eski 2023 örnekleri sadece <code>q_proj, v_proj</code> hedeflerdi. Artık tüm linear katmanları (<code>q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj</code> — veya kısaca <code>'all-linear'</code>) hedeflemek full fine-tuning kalitesine çok yaklaşır."
         },
         {
-          label: "rsLoRA ve DoRA (İleri Seçenekler):",
+          label: "rsLoRA & DoRA (Advanced Variants):",
           text: "Yüksek rank'larda (<code>r ≥ 64</code>) istikrarı koruyan <code>use_rslora=True</code> ve ağırlığın yönü ile büyüklüğünü ayrı güncelleyerek küçük dataset'lerde kaliteyi artıran <code>use_dora=True</code> PEFT içinde tek parametrelik yükseltmelerdir."
         }
       ],
@@ -140,15 +140,15 @@ window.SLM_CHAPTERS["ch04"] = {
       ],
       bullets: [
         {
-          label: "Dinamik Kolon Kontrolü:",
+          label: "Dynamic Column Detection:",
           text: "Open dataset'lerde kolon adları (ör. <code>talimat</code>, <code>giriş</code>, <code>çıktı</code>) Türkçe karakter içerebilir veya güncellenebilir; kodunuzda daima <code>ds.column_names</code> inceleyip boş/kısa satırları eleyin."
         },
         {
-          label: "Altın Karışım Oranı (%70 / %30):",
+          label: "Golden Mix Ratio (70% / 30%):",
           text: "Sadece dar bir görev (ör. sadece JSON extraction) ile eğitirseniz model genel sohbeti ve 'bilmiyorum' demeyi unutur. Karışıma %20–30 genel kaliteli sohbet ve refusal (\"bilmiyorum\") örnekleri ekleyin."
         },
         {
-          label: "Overfitting Alarmı:",
+          label: "Overfitting Warning:",
           text: "SFT genellikle <strong>1–3 epoch</strong> arasında zirveye ulaşır. Validation loss yükselmeye başlarken train loss 0.2'ye iniyorsa model overfitting yapıyordur; hemen epoch'u düşürün veya veriyi çeşitlendirin."
         }
       ],
@@ -200,7 +200,7 @@ window.SLM_CHAPTERS["ch04"] = {
 
   colabLab: {
     title: "Colab Lab 04: Turkish Assistant Training with QLoRA SFT (TRL + PEFT + Unsloth)",
-    summary: "Tek satırlık değişkenle Qwen/Qwen3-0.6B (veya Qwen/Qwen2.5-0.5B-Instruct / Qwen/Qwen3-0.6B-Base / Bölüm 3'teki my-slm-base) modelini 4-bit NF4 QLoRA ile yükleyecek, merve/turkish_instructions (veya HuggingFaceTB/smol-smoltalk) üzerinde modern TRL SFTTrainer + assistant-only loss masking ile fine-tune edecek, Önce/Sonra çıktıları karşılaştıracak ve Bölüm 5'e devredilecek my-slm-sft adapter'ını kaydedeceksiniz.",
+    summary: "Tek satırlık değişkenle Qwen/Qwen3-0.6B (veya Qwen/Qwen2.5-0.5B-Instruct / Qwen/Qwen3-0.6B-Base / Chapter 03'teki my-slm-base) modelini 4-bit NF4 QLoRA ile yükleyecek, merve/turkish_instructions (veya HuggingFaceTB/smol-smoltalk) üzerinde modern TRL SFTTrainer + assistant-only loss masking ile fine-tune edecek, Önce/Sonra çıktıları karşılaştıracak ve Chapter 05'e devredilecek my-slm-sft adapter'ını kaydedeceksiniz.",
     notebookFile: "notebooks/04_sft_lora_qlora_unsloth.ipynb",
     gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~6–10 min",
     estimatedCost: "$0 (Colab Free T4) / Optional 1.7B–8B Cloud Run: Modal L4/A100 (~$1–$8)",
@@ -235,7 +235,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "MODEL_ID = 'Qwen/Qwen3-0.6B'            # Alternatifler: 'Qwen/Qwen2.5-0.5B-Instruct', 'Qwen/Qwen3-0.6B-Base', 'Qwen/Qwen3-1.7B'",
           "DATASET_CHOICE = 'turkish'              # 'turkish' -> merve/turkish_instructions | 'smoltalk' -> HuggingFaceTB/smol-smoltalk",
           "MAX_TRAIN_SAMPLES = 800                 # Colab T4'te ~5-7 dk için ideal (tam eğitim için artırabilirsiniz)",
-          "OUTPUT_DIR = './my-slm-sft'             # Bölüm 5'e (DPO/GRPO) devredilecek adapter klasörü",
+          "OUTPUT_DIR = './my-slm-sft'             # Chapter 05'e (DPO/GRPO) devredilecek adapter klasörü",
           "",
           "has_cuda = torch.cuda.is_available()",
           "use_bf16 = torch.cuda.is_available() and (torch.cuda.get_device_capability()[0] >= 8)",
@@ -564,7 +564,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "tokenizer.save_pretrained('./my-slm-sft-unsloth')",
           "'''",
           "",
-          "merge_code = '''# LoRA adapter'ını 16-bit base modele birleştir (sıfır inference latency / Bölüm 5 & 7 hazırlığı)",
+          "merge_code = '''# LoRA adapter'ını 16-bit base modele birleştir (sıfır inference latency / Chapter 05 & 07 hazırlığı)",
           "import torch",
           "from peft import AutoPeftModelForCausalLM",
           "from transformers import AutoTokenizer",
@@ -598,7 +598,7 @@ window.SLM_CHAPTERS["ch04"] = {
       { id: "lab-1", text: "merve/turkish_instructions kolonlarını dinamik doğruladım ve ChatML prompt/completion yapısını inceledim" },
       { id: "lab-2", text: "4-bit NF4 QLoRA ile modelin Colab T4'te yükleme anında ~1 GB altında VRAM tükettiğini gördüm" },
       { id: "lab-3", text: "Modern TRL SFTTrainer + LoraConfig (tüm linear katmanlar) eğitimini başarıyla tamamladım" },
-      { id: "lab-4", text: "Önce/Sonra yanıtlarını karşılaştırdım ve my-slm-sft adapter'ını Bölüm 5 için kaydettim" }
+      { id: "lab-4", text: "Önce/Sonra yanıtlarını karşılaştırdım ve my-slm-sft adapter'ını Chapter 05 için kaydettim" }
     ]
   },
 
@@ -669,6 +669,6 @@ window.SLM_CHAPTERS["ch04"] = {
     "Pretraining bilgi kazandırır, SFT ise o bilgiyi kurumsal asistan davranışına dönüştürür; ChatML şablonu ve assistant-only loss masking (-100) bu dönüşümün temel kuralıdır.",
     "LoRA tüm ansiklopediyi yeniden basmak yerine kritik tüm linear katmanlara (q, k, v, o, gate, up, down) ince not katmanları ekler; pratik başlangıç r=16 ve lora_alpha=32'dir.",
     "QLoRA (4-bit NF4 + double quantization) ile 0.6B–8B modeller ücretsiz 16 GB Colab T4'te 0 TL'ye fine-tune edilebilir; Unsloth ise aynı TRL hattını ~2× hızlandırır.",
-    "SFT'de 1.000 temiz, tutarlı altın örnek 50.000 gürültülü örnekten iyidir; eğitim bitince my-slm-sft adapter'ını ister merge_and_unload() ile birleştirin ister Bölüm 5'te preference alignment ile bir üst seviyeye taşıyın."
+    "SFT'de 1.000 temiz, tutarlı altın örnek 50.000 gürültülü örnekten iyidir; eğitim bitince my-slm-sft adapter'ını ister merge_and_unload() ile birleştirin ister Chapter 05'te preference alignment ile bir üst seviyeye taşıyın."
   ]
 };

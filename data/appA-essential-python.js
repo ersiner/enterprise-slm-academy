@@ -14,7 +14,7 @@ window.SLM_CHAPTERS["appA"] = {
   tags: ["Python", "Comprehensions", "Generators", "JSONL", "NumPy", "Broadcasting"],
   prevChapterId: "ch00",
   nextChapterId: "appB",
-  bridgeFromPrev: "Bölüm 00'da enterprise SLM yol haritamızı netleştirdik. İyi haber şu: SLM geliştirmek için yılların Python uzmanı olmanız gerekmiyor. Bu ek bölümde, gerçek PyTorch ve Hugging Face script'lerinin %95'inde tekrar tekrar karşınıza çıkan o en kritik %20'lik Python kalıplarını doğrudan ML örnekleriyle öğreneceksiniz.",
+  bridgeFromPrev: "Chapter 00'da enterprise SLM yol haritamızı netleştirdik. İyi haber şu: SLM geliştirmek için yılların Python uzmanı olmanız gerekmiyor. Bu ek bölümde, gerçek PyTorch ve Hugging Face script'lerinin %95'inde tekrar tekrar karşınıza çıkan o en kritik %20'lik Python kalıplarını doğrudan ML örnekleriyle öğreneceksiniz.",
   bridgeToNext: "NumPy array'lerinde vectorization, <code>shape</code> okuma ve broadcasting alışkanlığını oturttunuz. Appendix B'de bu bilgiyi doğrudan GPU dünyasına taşıyacağız: PyTorch <code>Tensor</code>'ları, CUDA/VRAM yönetimi ve <code>autograd</code> mekanizması aslında NumPy'nin GPU hızlandırmalı ve otomatik türev alabilen kardeşi gibi çalışır.",
   objectives: [
     "<code>list</code>/<code>dict</code> comprehension, <code>*args</code>/<code>**kwargs</code> unpacking, <code>zip</code> ve <code>enumerate</code> kalıplarını okuyup Hugging Face config ve dataset dönüşümlerinde akıcı biçimde kullanabileceksiniz.",
@@ -33,7 +33,7 @@ window.SLM_CHAPTERS["appA"] = {
       title: "1. Comprehensions, Unpacking (*args, **kwargs), zip & enumerate",
       paragraphs: [
         "Java, C# veya Go alışkanlığıyla bir listeyi filtreleyip dönüştürmek istediğinizde genellikle önce boş bir liste açar, ardından 5 satırlık bir <code>for</code> döngüsüyle <code>append</code> yaparsınız. Python'da ve özellikle SLM data preprocessing script'lerinde bu iş tek bir <strong>list comprehension</strong> veya <strong>dict comprehension</strong> ile çözülür. Bu kısa yazım sadece estetik değildir; hem niyeti tek bakışta belli eder hem de C seviyesinde optimize edildiği için klasik <code>append</code> döngüsünden daha hızlı çalışır.",
-        "Hugging Face dünyasında neredeyse her notebook'ta göreceğiniz ikinci kalıp <strong>unpacking</strong> operatörleridir: <code>*</code> bir listeyi/tuple'ı pozisyonel argümanlara, <code>**</code> ise bir <code>dict</code>'i anahtar-değer (keyword) argümanlarına açar. Bölüm 00'daki <code>inputs = tokenizer(text, return_tensors=\"pt\")</code> çağrısı aslında <code>{\"input_ids\": ..., \"attention_mask\": ...}</code> biçiminde bir <code>dict</code> döner. Bunu <code>model.generate(**inputs, max_new_tokens=64)</code> şeklinde geçirdiğinizde Python <code>dict</code> anahtarlarını otomatik olarak fonksiyon parametrelerine eşler.",
+        "Hugging Face dünyasında neredeyse her notebook'ta göreceğiniz ikinci kalıp <strong>unpacking</strong> operatörleridir: <code>*</code> bir listeyi/tuple'ı pozisyonel argümanlara, <code>**</code> ise bir <code>dict</code>'i anahtar-değer (keyword) argümanlarına açar. Chapter 00'daki <code>inputs = tokenizer(text, return_tensors=\"pt\")</code> çağrısı aslında <code>{\"input_ids\": ..., \"attention_mask\": ...}</code> biçiminde bir <code>dict</code> döner. Bunu <code>model.generate(**inputs, max_new_tokens=64)</code> şeklinde geçirdiğinizde Python <code>dict</code> anahtarlarını otomatik olarak fonksiyon parametrelerine eşler.",
         "Üçüncü günlük refleks ise manuel indeks sayacı tutmamaktır. <code>for i in range(len(prompts)):</code> yazmak yerine satır numarası gerekiyorsa <strong><code>enumerate</code></strong>, iki listeyi (örneğin prompt'lar ile domain etiketlerini veya token ID'ler ile mask'ları) yan yana eşleştirmek gerekiyorsa <strong><code>zip</code></strong> kullanılır."
       ],
       bullets: [
@@ -57,9 +57,9 @@ window.SLM_CHAPTERS["appA"] = {
       comparisonTable: {
         headers: ["Need", "Verbose Habit (Legacy)", "Modern Python / SLM Pattern"],
         rows: [
-          ["Filtrele + dönüştür", "Boş liste aç, <code>for</code> ile gez, <code>append</code> et", "<code>[len(p.split()) for p in prompts if p.strip()]</code>"],
-          ["Sıra numarası + eleman", "<code>for i in range(len(xs)): x = xs[i]</code>", "<code>for idx, x in enumerate(xs, start=1):</code>"],
-          ["İki listeyi eşleştirme", "<code>for i in range(len(a)): pair(a[i], b[i])</code>", "<code>for prompt, dom in zip(prompts, domains, strict=True):</code>"],
+          ["Filter + Transform", "Boş liste aç, <code>for</code> ile gez, <code>append</code> et", "<code>[len(p.split()) for p in prompts if p.strip()]</code>"],
+          ["Index + Element", "<code>for i in range(len(xs)): x = xs[i]</code>", "<code>for idx, x in enumerate(xs, start=1):</code>"],
+          ["Pair Two Lists", "<code>for i in range(len(a)): pair(a[i], b[i])</code>", "<code>for prompt, dom in zip(prompts, domains, strict=True):</code>"],
           ["Config override", "<code>cfg = base.copy(); cfg.update(override)</code>", "<code>cfg = base | override</code> veya <code>{**base, **override}</code>"],
           ["Dict'i fonksiyona verme", "<code>fn(input_ids=d['input_ids'], attention_mask=d['attention_mask'])</code>", "<code>fn(**inputs, max_new_tokens=64)</code>"]
         ]
@@ -87,18 +87,18 @@ window.SLM_CHAPTERS["appA"] = {
       bullets: [
         {
           label: "@dataclass + Type Hint:",
-          text: "Hem <code>SFTExample</code> gibi dataset kayıtları hem de Bölüm 01 ve 03'teki <code>ModelConfig</code> / <code>TrainConfig</code> sınıfları için sade, okunabilir ve IDE dostu yapı."
+          text: "Hem <code>SFTExample</code> gibi dataset kayıtları hem de Chapter 01 ve 03'teki <code>ModelConfig</code> / <code>TrainConfig</code> sınıfları için sade, okunabilir ve IDE dostu yapı."
         },
         {
           label: "pathlib.Path:",
           text: "<code>Path(\"checkpoints\") / \"my-slm-sft\" / \"config.json\"</code> — işletim sisteminden bağımsız dosya yolu, tek metotla <code>.exists()</code>, <code>.stat().st_size</code> ve <code>.open()</code> erişimi."
         },
         {
-          label: "Türkçe İçin Altın Ayar (ensure_ascii=False):",
+          label: "Turkish-Safe JSON (ensure_ascii=False):",
           text: "<code>json.dumps(obj, ensure_ascii=False)</code> ve <code>encoding=\"utf-8\"</code> kullanmayı refleks haline getirin; aksi halde <code>ğ, ü, ş, ı, ö, ç</code> karakterleri <code>\\u011f</code> gibi okunmaz kodlara dönüşür."
         },
         {
-          label: "Defansif Satır Doğrulama:",
+          label: "Defensive Line Validation:",
           text: "Her JSONL satırını <code>json.loads()</code> ile parse edip boş <code>instruction</code>/<code>response</code> alanlarını eleyin ve kaç satırın hangi sebeple elendiğini mutlaka loglayın."
         }
       ],
@@ -106,15 +106,15 @@ window.SLM_CHAPTERS["appA"] = {
         headers: ["Criterion", "Single Large JSON (.json)", "JSON Lines (.jsonl)"],
         rows: [
           ["Bellek (RAM) Maliyeti", "Tüm dosya tek seferde RAM'e yüklenir", "Satır satır streaming — sabit küçük bellek"],
-          ["Bozuk Kayıt Etkisi", "Tek syntax hatası tüm dosyayı geçersiz kılar", "Yalnızca bozuk satır atlanır, geri kalanı kurtulur"],
-          ["Yeni Örnek Ekleme", "Dosyanın tamamını okuyup tekrar yazmak gerekir", "Dosya sonuna tek satır <code>append</code> yeterli"],
-          ["Tipik ML Kullanımı", "Küçük <code>config.json</code> ve tokenizer ayarları", "SFT, DPO, RAG ve pretraining dataset standardı"]
+          ["Corrupted Record Impact", "Tek syntax hatası tüm dosyayı geçersiz kılar", "Yalnızca bozuk satır atlanır, geri kalanı kurtulur"],
+          ["Appending New Samples", "Dosyanın tamamını okuyup tekrar yazmak gerekir", "Dosya sonuna tek satır <code>append</code> yeterli"],
+          ["Typical ML Usage", "Küçük <code>config.json</code> ve tokenizer ayarları", "SFT, DPO, RAG ve pretraining dataset standardı"]
         ]
       },
       callout: {
         type: "tooling",
         title: "One Clean Bridge from Company Documents to Hugging Face Datasets",
-        text: "Bölüm 02, 04 ve 06'da kendi şirket PDF'lerinizi veya destek kayıtlarınızı sisteme bağlarken üreteceğiniz ara çıktı tam olarak <code>sirket_sft.jsonl</code> olacak. Ardından <code>load_dataset(\"json\", data_files=\"sirket_sft.jsonl\", split=\"train\")</code> tek satırda bu dosyayı Hugging Face <code>Dataset</code> objesine dönüştürür."
+        text: "Chapter 02, 04 ve 06'da kendi şirket PDF'lerinizi veya destek kayıtlarınızı sisteme bağlarken üreteceğiniz ara çıktı tam olarak <code>sirket_sft.jsonl</code> olacak. Ardından <code>load_dataset(\"json\", data_files=\"sirket_sft.jsonl\", split=\"train\")</code> tek satırda bu dosyayı Hugging Face <code>Dataset</code> objesine dönüştürür."
       },
       codeSnippet: {
         title: "Safe JSONL Reading & Validation with dataclass + pathlib",
@@ -137,7 +137,7 @@ window.SLM_CHAPTERS["appA"] = {
           text: "<code>[f(x) for x in data]</code> köşeli parantezle tüm sonuçları hemen RAM'de oluşturur; <code>(f(x) for x in data)</code> yuvarlak parantezle bellekte yer tutmayan bir generator expression üretir."
         },
         {
-          label: "islice ile Güvenli Önizleme:",
+          label: "Safe Preview with islice:",
           text: "50 milyon satırlık bir stream'in ilk 3 örneğine bakmak için asla <code>list(stream)[:3]</code> yazmayın (tüm veriyi RAM'e çeker!). Bunun yerine <code>from itertools import islice; list(islice(stream, 3))</code> kullanın."
         },
         {
@@ -162,21 +162,21 @@ window.SLM_CHAPTERS["appA"] = {
       id: "appa-context-decorators",
       title: "4. Context Managers (with ...:) & Decorators (@): Inside PyTorch",
       paragraphs: [
-        "Bölüm 00'daki 5 dakikalık smoke test'te bile karşınıza <code>with torch.no_grad():</code> satırı çıktı. İlerleyen bölümlerde <code>with torch.amp.autocast(\"cuda\", dtype=torch.bfloat16):</code> ve <code>@torch.inference_mode()</code> gibi ifadeleri neredeyse her script'te göreceksiniz. Bunlar gizemli PyTorch büyüleri değil; Python'un iki standart kalıbı olan <strong>context manager</strong> ve <strong>decorator</strong> mekanizmalarıdır.",
+        "Chapter 00'daki 5 dakikalık smoke test'te bile karşınıza <code>with torch.no_grad():</code> satırı çıktı. İlerleyen bölümlerde <code>with torch.amp.autocast(\"cuda\", dtype=torch.bfloat16):</code> ve <code>@torch.inference_mode()</code> gibi ifadeleri neredeyse her script'te göreceksiniz. Bunlar gizemli PyTorch büyüleri değil; Python'un iki standart kalıbı olan <strong>context manager</strong> ve <strong>decorator</strong> mekanizmalarıdır.",
         "<strong>Context manager</strong> (<code>with ...:</code>), bir kod bloğuna girerken bir kaynağı açan veya geçici bir çalışma modu ayarlayan (dosya açmak, kronometre başlatmak, gradient kaydını kapatmak) ve bloktan çıkarken — <em>arada bir exception fırlatılsa bile</em> — temizliği garanti eden güvenlik kafesidir. Arkasında yalnızca <code>__enter__</code> / <code>__exit__</code> metotları ya da <code>@contextmanager</code> ile tek bir <code>try / yield / finally</code> bloğu yatar.",
         "<strong>Decorator</strong> (<code>@isim</code>) ise bir fonksiyonun kendi kodunu hiç değiştirmeden dışına yeni bir davranış katmanı saran bir <strong>wrapper</strong> fonksiyondur. Örneğin bir inference fonksiyonunun tepesine <code>@torch.no_grad()</code> yazdığınızda, o fonksiyon her çağrıldığında otomatik olarak <code>with torch.no_grad():</code> kafesi içinde çalışır. Kendi SLM pipeline'larınızda latency ölçme (<code>@profile_call</code>), geçici ağ hatalarında yeniden deneme (<code>@retry</code>) veya bellek izleme için decorator yazmak kodu çok temiz tutar."
       ],
       bullets: [
         {
-          label: "Exception Güvenliği (finally Garantisi):",
+          label: "Exception Safety (finally Guarantee):",
           text: "Manuel olarak <code>set_grad(False)</code> yazıp sonda <code>set_grad(True)</code> derseniz, ortada bir hata çıkıp yakalandığında gradient takibi kapalı kalır. <code>with</code> bloğu <code>finally</code> garantisiyle durumu her koşulda eski haline döndürür."
         },
         {
-          label: "@contextmanager Kısayolu:",
+          label: "@contextmanager Shortcut:",
           text: "Ayrı sınıf yazmadan <code>from contextlib import contextmanager</code> ile <code>yield</code> öncesini giriş, <code>finally</code> bloğunu çıkış temizliği yapabilirsiniz."
         },
         {
-          label: "@functools.wraps(fn) Kuralı:",
+          label: "@functools.wraps(fn) Rule:",
           text: "Kendi decorator'ınızı yazarken içteki wrapper fonksiyonun üstüne mutlaka <code>@functools.wraps(fn)</code> ekleyin; aksi halde loglarda ve traceback'lerde asıl fonksiyon adınız kaybolup <code>\"wrapper\"</code> görünür."
         }
       ],
@@ -212,19 +212,19 @@ window.SLM_CHAPTERS["appA"] = {
       ],
       bullets: [
         {
-          label: "İlk Debugging Refleksi — .shape ve .dtype:",
+          label: "First Debugging Reflex — .shape & .dtype:",
           text: "SLM hatalarının %80'i shape uyuşmazlığıdır. Şüpheye düştüğünüz an <code>print(x.shape, x.dtype)</code> yazın. Transformer katmanlarında en sık göreceğiniz 3D kalıp <code>(B, T, D)</code> yani <code>(batch_size, seq_len, d_model)</code>'dir."
         },
         {
-          label: "keepdims=True Hayat Kurtarır:",
+          label: "Why keepdims=True Matters:",
           text: "<code>(2, 4, 8)</code> şeklindeki activation'ın son ekseninde (<code>axis=-1</code>) ortalama veya RMS alırken <code>keepdims=True</code> derseniz sonuç <code>(2, 4, 1)</code> olur ve <code>(2, 4, 8)</code> ile temizce broadcast edilir. Unutursanız sonuç <code>(2, 4)</code> çıkar ve bölme anında <code>ValueError</code> alırsınız."
         },
         {
-          label: "dtype ve Memory Footprint:",
+          label: "dtype & Memory Footprint:",
           text: "Aynı <code>(4096, 4096)</code> ağırlık matrisi (16.7M sayı) <code>float64</code>'te 128 MB, <code>float32</code>'de 64 MB, <code>float16</code>'da 32 MB, <code>int8</code>'de 16 MB yer kaplar. Tüm kurs boyunca yapacağımız dört işlemle yapılan VRAM hesaplarının özü budur."
         },
         {
-          label: "axis=-1 Alışkanlığı:",
+          label: "Always Prefer axis=-1:",
           text: "<code>axis=-1</code> her zaman en son ekseni (SLM'lerde genellikle özellik boyutu <code>d_model</code> veya <code>vocab_size</code> eksenini) seçer; aynı kodun hem 2D hem 3D array'lerde sorunsuz çalışmasını sağlar."
         }
       ],
