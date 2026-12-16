@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise SLM Academy — Sıfırdan Kurumsal Küçük Dil Modeli</title>
-  <meta name="description" content="Ağır matematiğe boğulmadan, sezgisel anlatım, doğrulanmış açık veri setleri ve Google Colab defterleriyle sıfırdan kurumsal Küçük Dil Modeli (SLM) eğitme, hizalama, RAFT ve dağıtım platformu." />
+  <title>Enterprise SLM Academy — From Scratch to Production</title>
+  <meta name="description" content="Ağır matematiğe boğulmadan; pratik anlatım, open dataset'ler ve Google Colab notebook'larıyla sıfırdan production'a Enterprise SLM (Python & PyTorch Prerequisites, Pretraining, SFT, LoRA, DPO, RAFT, Inference ve Deployment) eğitimi." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='22' fill='%23ffffff'%3ESLM%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
         <span class="brand-mark" aria-hidden="true">SLM</span>
         <span class="brand-text">
           <span class="brand-title">Enterprise SLM Academy</span>
-          <span class="brand-sub">Sıfırdan Üretime · Uygulamalı Eğitim</span>
+          <span class="brand-sub">From Scratch to Production</span>
         </span>
       </button>
     </div>
@@ -31,7 +31,7 @@
           <span id="topbar-progress-count">0 / 9 bölüm</span>
           <span id="topbar-progress-pct">%0</span>
         </div>
-        <div class="progress-track">
+        <div class="progress-track" id="topbar-progress-track" role="progressbar" aria-label="Genel kurs ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="progress-fill" id="topbar-progress-fill" style="width:0%"></div>
         </div>
       </div>
@@ -40,7 +40,7 @@
     <div class="topbar-actions">
       <button type="button" class="icon-btn" id="btn-search" aria-label="Kursta ara">
         <span>Ara</span>
-        <span class="kbd hide-xs">⌘K</span>
+        <span class="kbd hide-xs" id="search-shortcut-kbd">⌘K</span>
       </button>
       <button type="button" class="icon-btn" id="btn-sync" aria-label="İlerleme ve yedekleme">
         <span>İlerleme</span>
@@ -70,7 +70,7 @@
         <h2 id="search-modal-title" style="margin:0;font-size:1.05rem">Kursta Ara</h2>
         <button type="button" class="btn btn-sm" id="close-search-modal">Kapat</button>
       </div>
-      <input type="search" id="global-search-input" class="search-input" aria-label="Kursta ara" placeholder="Bölüm, konu veya terim yazın (ör. LoRA, RAFT, BPE, vLLM, GGUF)..." />
+      <input type="search" id="global-search-input" class="search-input" aria-label="Kursta ara" placeholder="Bölüm, konu, dataset veya terim yazın (ör. PyTorch, LoRA, RAFT, BPE, vLLM)..." />
       <div class="search-results" id="global-search-results"></div>
     </div>
   </div>
@@ -79,11 +79,11 @@
   <div class="modal-backdrop" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 id="sync-modal-title" style="margin:0;font-size:1.05rem">İlerleme Kaydı &amp; Yedekleme</h2>
+        <h2 id="sync-modal-title" style="margin:0;font-size:1.05rem">İlerleme &amp; Cloud Sync</h2>
         <button type="button" class="btn btn-sm" id="close-sync-modal">Kapat</button>
       </div>
       <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0">
-        Tüm tamamlanan bölümleriniz, quiz cevaplarınız, Colab kontrol listeleriniz ve kişisel notlarınız tarayıcınızın <code>localStorage</code> alanında otomatik saklanır.
+        Tamamladığınız tüm bölümler, quiz cevaplarınız, Colab checklist'leriniz ve kişisel notlarınız tarayıcınızın <code>localStorage</code> alanında otomatik saklanır.
       </p>
       <div class="callout intuition" style="margin:0.85rem 0">
         <div class="callout-title">Mevcut Kayıt Durumu</div>
@@ -91,31 +91,31 @@
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin:1rem 0">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-export-json">⬇ JSON Yedek İndir</button>
-        <button type="button" class="btn btn-sm" id="btn-import-trigger">⬆ JSON Yedek Yükle</button>
-        <input type="file" id="input-import-json" accept="application/json" style="display:none" aria-label="JSON yedek dosyası seç" />
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export-json">⬇ JSON Backup İndir</button>
+        <button type="button" class="btn btn-sm" id="btn-import-trigger">⬆ JSON Backup Yükle</button>
+        <input type="file" id="input-import-json" accept="application/json" style="display:none" aria-label="JSON backup dosyası seç" />
         <button type="button" class="btn btn-sm" id="btn-reset-all" style="margin-left:auto;color:var(--danger)">Tümünü Sıfırla</button>
       </div>
 
       <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem">
-        <h3 style="font-size:0.92rem;margin-bottom:0.35rem">here.now Bulut Senkronizasyonu (Site Data)</h3>
+        <h3 style="font-size:0.92rem;margin-bottom:0.35rem">here.now Cloud Sync (Site Data)</h3>
         <p style="font-size:0.8rem;color:var(--ink-muted);margin:0 0 0.7rem">
-          İlerlemenizi <code>here.now</code> Site Data katmanına kaydedip başka bir cihazda (telefon/laptop) <strong>Senkronizasyon Kodu</strong> ile geri yükleyebilirsiniz. <em>(Siteyi ücretsiz here.now hesabınıza sahiplendikten sonra aktif olur.)</em>
+          İlerlemenizi <code>here.now</code> Site Data katmanına kaydedip başka bir cihazda (telefon/laptop) <strong>Sync Code</strong> ile geri yükleyebilirsiniz.
         </p>
         <div style="display:grid;grid-template-columns:1fr auto;gap:0.5rem;margin-bottom:0.6rem">
-          <input type="text" id="cloud-profile-input" class="search-input" aria-label="Profil adı" style="margin:0;font-size:0.84rem" placeholder="Profil adınız (ör. Ersin)" maxlength="64" />
-          <button type="button" class="btn btn-primary btn-sm" id="btn-cloud-push">☁ Buluta Kaydet</button>
+          <input type="text" id="cloud-profile-input" class="search-input" aria-label="Profil adı" style="margin:0;font-size:0.84rem" placeholder="Profil adınız (ör. Deniz)" maxlength="64" />
+          <button type="button" class="btn btn-primary btn-sm" id="btn-cloud-push">☁ Cloud'a Kaydet</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr auto auto;gap:0.5rem;margin-bottom:0.55rem">
-          <input type="text" id="cloud-record-input" class="search-input" aria-label="Senkronizasyon Kodu" style="margin:0;font-size:0.84rem;font-family:var(--font-mono)" placeholder="Senkronizasyon Kodu (rec_...)" />
+          <input type="text" id="cloud-record-input" class="search-input" aria-label="Sync Code" style="margin:0;font-size:0.84rem;font-family:var(--font-mono)" placeholder="Sync Code (rec_...)" />
           <button type="button" class="btn btn-sm" id="btn-cloud-copy" title="Kodu kopyala">Kopyala</button>
           <button type="button" class="btn btn-sm" id="btn-cloud-pull">⬇ Yükle</button>
         </div>
         <label class="check-row" style="padding:0.25rem 0;font-size:0.82rem">
           <input type="checkbox" id="cloud-autosync-cb" />
-          <span>Senkronizasyon Kodu bağlıyken değişiklikleri buluta otomatik eşitle</span>
+          <span>Sync Code bağlıyken değişiklikleri otomatik Cloud Sync ile kaydet</span>
         </label>
-        <p id="cloud-sync-status" style="font-size:0.78rem;color:var(--ink-muted);margin:0.35rem 0 0"></p>
+        <p id="cloud-sync-status" role="status" aria-live="polite" style="font-size:0.78rem;color:var(--ink-muted);margin:0.35rem 0 0"></p>
       </div>
     </div>
   </div>
@@ -125,6 +125,8 @@
 
   <!-- Static Scripts (No build step required; works on here.now, localhost, and file://) -->
   <script src="data/course-meta.js"></script>
+  <script src="data/appA-essential-python.js"></script>
+  <script src="data/appB-pytorch-essentials.js"></script>
   <script src="data/ch00-intro.js"></script>
   <script src="data/ch01-architecture.js"></script>
   <script src="data/ch02-data-tokenizer.js"></script>

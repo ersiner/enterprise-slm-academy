@@ -4,44 +4,44 @@ window.SLM_CHAPTERS["ch04"] = {
   id: "ch04",
   number: 4,
   slug: "sft-lora",
-  title: "SFT, LoRA, QLoRA ve Unsloth ile Kurumsal Asistan Eğitimi",
-  subtitle: "Baz modeli tek bir ücretsiz Colab T4 GPU'da kurumsal talimatları izleyen akıllı bir asistana dönüştürme rehberi.",
+  title: "SFT, LoRA, QLoRA ve Unsloth ile Assistant Training",
+  subtitle: "Base modeli tek bir ücretsiz Colab T4 GPU'da kurumsal talimatları izleyen akıllı bir asistana dönüştürme rehberi.",
   duration: "45 dk okuma + 30 dk Colab Lab",
   difficulty: "Orta",
   tags: ["SFT", "LoRA", "QLoRA", "ChatML", "TRL", "PEFT", "Unsloth"],
   prevChapterId: "ch03",
   nextChapterId: "ch05",
 
-  bridgeFromPrev: "Önceki bölümde (Bölüm 3) pretraining ve CPT süreçlerini tamamladık; elimizde metin akışını tutarlı sürdürebilen bir baz model (my-slm-base veya açık kaynaklı Qwen/Qwen3-0.6B-Base) var. Ancak baz modele bir soru sorduğunuzda cevap vermek yerine yeni sorular türetmeye devam edebilir! Şimdi SFT, LoRA, QLoRA ve Unsloth ile onu talimatları eksiksiz uygulayan kurumsal bir asistana (my-slm-sft) dönüştüreceğiz.",
-  bridgeToNext: "Bu bölümün sonunda kurumsal soruları doğru formatta yanıtlayan kendi LoRA adaptörümüzü (my-slm-sft) üreteceğiz. Ancak SFT tek başına 'hangi yanıt daha dürüst, daha güvenli veya şirket üslubuna daha uygun?' gibi ince tercih sınırlarını mükemmel çizemez; bir sonraki bölümde (Bölüm 5) DPO, SimPO, RLAIF ve GRPO ile asistanımızı hizalayacağız (my-slm-aligned).",
+  bridgeFromPrev: "Önceki bölümde (Bölüm 3) pretraining ve CPT süreçlerini tamamladık; elimizde metin akışını tutarlı sürdürebilen bir base model (my-slm-base veya open-weight Qwen/Qwen3-0.6B-Base) var. Ancak base modele bir soru sorduğunuzda cevap vermek yerine yeni sorular türetmeye devam edebilir! Şimdi SFT, LoRA, QLoRA ve Unsloth ile onu talimatları eksiksiz uygulayan kurumsal bir asistana (my-slm-sft) dönüştüreceğiz.",
+  bridgeToNext: "Bu bölümün sonunda kurumsal soruları doğru formatta yanıtlayan kendi LoRA adapter'ımızı (my-slm-sft) oluşturacağız. Ancak SFT tek başına 'hangi yanıt daha dürüst, daha güvenli veya şirket üslubuna daha uygun?' gibi ince tercih sınırlarını mükemmel çizemez; bir sonraki bölümde (Bölüm 5) DPO, SimPO, RLAIF ve GRPO ile preference alignment yaparak asistanımızı bir üst seviyeye taşıyacağız (my-slm-aligned).",
 
   objectives: [
-    "Baz model ile asistan (instruct) model arasındaki davranış farkını ve SFT'nin neden şart olduğunu netleştirmek",
-    "ChatML şablonları ve Assistant-Only Loss Masking ile modelin soruyu ezberlemek yerine sadece cevaptan öğrenmesini sağlamak",
+    "Base model ile assistant (instruct) model arasındaki davranış farkını ve Supervised Fine-Tuning (SFT) aşamasının neden şart olduğunu netleştirmek",
+    "ChatML şablonları ve assistant-only loss masking ile modelin soruyu ezberlemek yerine sadece cevaptan öğrenmesini sağlamak",
     "LoRA'nın çalışma mantığını (r, lora_alpha, target_modules, rsLoRA, DoRA) ağır matris matematiği olmadan kavramak",
-    "QLoRA (4-bit NF4 + Double Quantization) ile 1.7B–8B modelleri ücretsiz 16 GB Colab T4 GPU'da 0 TL'ye eğitebilmek",
-    "Modern 2026 araç zincirini (TRL SFTConfig/SFTTrainer, PEFT ve Unsloth) gerçek Türkçe talimat verisiyle uçtan uca uygulamak"
+    "QLoRA (4-bit NF4 + double quantization) ile 1.7B–8B modelleri ücretsiz 16 GB Colab T4 GPU'da 0 TL'ye fine-tune edebilmek",
+    "Modern tooling stack'ini (TRL SFTConfig/SFTTrainer, PEFT ve Unsloth) gerçek Türkçe instruction dataset'iyle uçtan uca uygulamak"
   ],
 
   whyItMatters: {
     title: "Pratikte Ne İşe Yarar?",
-    body: "Kurumsal SLM projelerinin %80'inde asıl sihir SFT + QLoRA aşamasında gerçekleşir. Sıfırdan pretraining için haftalarca A100 kiralamak yerine, güçlü bir açık modelin (Qwen3-0.6B, Qwen3-1.7B veya Qwen2.5-0.5B-Instruct) üzerine 1.000–5.000 kaliteli kurumsal örnek ile QLoRA uygulayarak birkaç dolarlık (veya ücretsiz Colab) maliyetle şirketinize özel JSON üreten, politika özetleyen ve müşteri sorularını çözen uzman bir asistan çıkarabilirsiniz."
+    body: "Enterprise SLM projelerinin %80'inde en büyük iş değeri SFT + QLoRA aşamasında elde edilir. From-scratch pretraining için haftalarca A100 kiralamak yerine, güçlü bir open-weight modelin (Qwen3-0.6B, Qwen3-1.7B veya Qwen2.5-0.5B-Instruct) üzerine 1.000–5.000 kaliteli kurumsal örnek ile QLoRA uygulayarak birkaç dolarlık (veya ücretsiz Colab) maliyetle şirketinize özel JSON üreten, politika özetleyen ve müşteri sorularını çözen uzman bir asistan çıkarabilirsiniz."
   },
 
   sections: [
     {
       id: "sec-1",
-      title: "Baz Modelden Asistana: Neden SFT Şarttır?",
+      title: "Base Modelden Asistana: Neden SFT Şarttır?",
       paragraphs: [
-        "Bölüm 3'te eğittiğimiz <strong>baz model (base model)</strong> yalnızca tek bir görevde ustadır: önüne konulan belgeyi istatistiksel olarak en olası şekilde devam ettirmek. Ona <em>'Türkiye'de yıllık izin hakkı kaç gündür?'</em> yazdığınızda, internet üzerindeki test kitaplarını hatırlayıp cevabı vermek yerine <em>'2) Kıdem tazminatı hangi hallerde doğar? 3) İhbar süresi...'</em> diye yeni sorular sıralayabilir!",
-        "<strong>SFT (Supervised Fine-Tuning / Denetimli İnce Ayar)</strong>, modele yepyeni bir dünya ansiklopedisi ezberletmekten çok, sahip olduğu bilgiyi <strong>sohbet ve görev çözme biçiminde sunmayı</strong> öğretir. Pretraining tüm hukuk kitaplarını okumaksa, SFT 'müvekkile kısa, nazik, maddeler halinde nasıl yanıt verilir ve nerede durulur?' stajıdır.",
+        "Bölüm 3'te eğittiğimiz <strong>base model</strong> yalnızca tek bir görevde ustadır: önüne konulan belgeyi istatistiksel olarak en olası şekilde devam ettirmek. Ona <em>'Türkiye'de yıllık izin hakkı kaç gündür?'</em> yazdığınızda, internet üzerindeki test kitaplarını hatırlayıp cevabı vermek yerine <em>'2) Kıdem tazminatı hangi hallerde doğar? 3) İhbar süresi...'</em> diye yeni sorular sıralayabilir!",
+        "<strong>Supervised Fine-Tuning (SFT)</strong>, modele yepyeni bir dünya ansiklopedisi ezberletmekten çok, sahip olduğu bilgiyi <strong>sohbet ve görev çözme biçiminde sunmayı</strong> öğretir. Pretraining tüm hukuk kitaplarını okumaksa, SFT 'müvekkile kısa, nazik, maddeler halinde nasıl yanıt verilir ve nerede durulur?' stajıdır.",
         "Bu yüzden SFT aşamasında modelin davranışını birkaç bin özenle seçilmiş soru-cevap çifti bile çarpıcı biçimde değiştirebilir; çünkü temel dil zekası zaten ağırlıkların içinde hazırdır."
       ],
       comparisonTable: {
-        headers: ["Özellik", "Baz Model (Base / CPT)", "Asistan Model (SFT / Instruct)"],
+        headers: ["Özellik", "Base Model (Base / CPT)", "Assistant Model (SFT / Instruct)"],
         rows: [
           ["Temel Alışkanlık", "Metni belge gibi devam ettirir", "Kullanıcı talimatını yerine getirir"],
-          ["Soru Gelince Davranış", "Yeni soru üretebilir veya konuyu dağıtabilir", "Doğrudan yanıt verir ve yapılandırır"],
+          ["Soru Gelince Davranış", "Yeni soru türetebilir veya konuyu dağıtabilir", "Doğrudan yanıt verir ve yapılandırır"],
           ["Durma Bilinci", "Uzun metin akıtır", "Cevap bitince <|im_end|> ile temizce durur"],
           ["Gerekli Veri Ölçeği", "Milyarlarca token düz metin", "1.000 – 50.000 kaliteli soru-cevap çifti"]
         ]
@@ -49,19 +49,19 @@ window.SLM_CHAPTERS["ch04"] = {
     },
     {
       id: "sec-2",
-      title: "Chat Şablonları (ChatML) ve Assistant-Only Loss Masking",
+      title: "Chat Templates (ChatML) ve Assistant-Only Loss Masking",
       paragraphs: [
-        "Modelin kimin konuştuğunu (sistem kuralı mı, kullanıcı mı, asistan mı?) şaşırmadan ayırt edebilmesi için özel rol ayırıcıları kullanırız. 2026 SLM dünyasında en yaygın standart <strong>ChatML</strong> şablonudur: her mesaj <code><|im_start|>rol</code> ile başlar ve <code><|im_end|></code> ile biter.",
-        "Pratikte metinleri elinizle <code>'User: ' + soru + '\\nAssistant: '</code> diye birleştirmek yerine daima <code>tokenizer.apply_chat_template(...)</code> fonksiyonunu kullanmalısınız. Böylece hem eğitimde hem üretimde birebir aynı özel token'lar kullanılır.",
-        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> (Yalnızca Asistan Yanıtından Hata Hesaplama) tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır!"
+        "Modelin kimin konuştuğunu (sistem kuralı mı, kullanıcı mı, asistan mı?) şaşırmadan ayırt edebilmesi için özel rol ayırıcıları kullanırız. Modern SLM dünyasında en yaygın standart <strong>ChatML</strong> şablonudur: her mesaj <code><|im_start|>rol</code> ile başlar ve <code><|im_end|></code> ile biter.",
+        "Pratikte metinleri elinizle <code>'User: ' + soru + '\\nAssistant: '</code> diye birleştirmek yerine daima <code>tokenizer.apply_chat_template(...)</code> fonksiyonunu kullanmalısınız. Böylece hem eğitimde hem inference sırasında birebir aynı special token'lar kullanılır.",
+        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır!"
       ],
       callout: {
         type: "intuition",
-        title: "Matematik Olmadan Sezgi: Sınav Kağıdı Kuralı",
-        text: "Bir öğretmenin öğrencinin sınav kağıdını okurken soruyu değil yalnızca öğrencinin yazdığı cevabı puanladığını düşünün. Assistant-Only Loss Masking yapmazsanız, model kapasitesinin yarısını 500 kelimelik sistem prompt'unu ve kullanıcı sorularını ezberlemeye harcar; oysa bize gereken tek şey kusursuz asistan cevaplarıdır."
+        title: "Sınav Kağıdı Analojisi",
+        text: "Bir öğretmenin öğrencinin sınav kağıdını okurken soruyu değil yalnızca öğrencinin yazdığı cevabı puanladığını düşünün. Assistant-only loss masking yapmazsanız, model kapasitesinin yarısını 500 kelimelik system prompt'u ve kullanıcı sorularını ezberlemeye harcar; oysa bize gereken tek şey kusursuz asistan cevaplarıdır."
       },
       codeSnippet: {
-        title: "ChatML Formatı ve Modern TRL'de Prompt/Completion Maskeleme",
+        title: "ChatML Formatı ve Modern TRL'de Prompt/Completion Loss Masking",
         language: "python",
         code: [
           "# 1) Kullanıcı sorusunu ChatML ile hazırlayıp asistan başlangıcını ekle",
@@ -80,11 +80,11 @@ window.SLM_CHAPTERS["ch04"] = {
     },
     {
       id: "sec-3",
-      title: "LoRA Sezgisi: Ansiklopediyi Baştan Basmadan Uzmanlaşmak",
+      title: "LoRA Nasıl Çalışır? Ansiklopediyi Baştan Basmadan Uzmanlaşmak",
       paragraphs: [
-        "Eski yöntem olan <strong>Full Fine-Tuning</strong> sırasında modeldeki tüm parametreleri (ör. 1.7 milyar sayının tamamını) tek tek güncellersiniz. Bu işlem hem devasa GPU belleği ister hem de her müşteri/departman için diske gigabaytlarca ayrı model kopyası kaydetmenize yol açar.",
-        "<strong>LoRA (Low-Rank Adaptation)</strong> bu sorunu dahice bir fikirle çözer: 1.000 sayfalık kalın bir kurumsal ansiklopediyi (orijinal baz ağırlıkları) tamamen dondurun ve matbaada baştan basmayın; bunun yerine yalnızca kritik sayfaların üzerine <strong>ince, şeffaf aydınger not katmanları</strong> yapıştırıp sadece o küçük notları eğitin!",
-        "Küçük bir sayı örneğiyle farkı hemen görün: Modeldeki tek bir <code>2048 × 2048</code> ağırlık tablosu <strong>4.194.304</strong> parametre içerir. Rank <code>r = 16</code> ile bunu iki ince şerit halinde (<code>2048 × 16</code> ve <code>16 × 2048</code>) temsil ettiğimizde yalnızca <strong>65.536</strong> parametre eğitiriz — yani <strong>%98.4 daha az</strong> eğitilebilir ağırlık! Eğitim sonunda ortaya gigabaytlık model yerine yalnızca 20–50 MB'lık minik bir adaptör klasörü çıkar."
+        "Eski yöntem olan <strong>full fine-tuning</strong> sırasında modeldeki tüm parametreleri (ör. 1.7 milyar sayının tamamını) tek tek güncellersiniz. Bu işlem hem devasa GPU belleği ister hem de her müşteri/departman için diske gigabaytlarca ayrı model kopyası kaydetmenize yol açar.",
+        "<strong>LoRA (Low-Rank Adaptation)</strong> bu sorunu oldukça pratik bir yaklaşımla çözer: 1.000 sayfalık kalın bir kurumsal ansiklopediyi (orijinal base ağırlıkları) tamamen dondurun ve matbaada baştan basmayın; bunun yerine yalnızca kritik sayfaların üzerine <strong>ince, şeffaf aydınger not katmanları</strong> yapıştırıp sadece o küçük notları eğitin!",
+        "Küçük bir sayı örneğiyle farkı hemen görün: Modeldeki tek bir <code>2048 × 2048</code> ağırlık tablosu <strong>4.194.304</strong> parametre içerir. Rank <code>r = 16</code> ile bunu iki ince şerit halinde (<code>2048 × 16</code> ve <code>16 × 2048</code>) temsil ettiğimizde yalnızca <strong>65.536</strong> parametre eğitiriz — yani <strong>%98.4 daha az</strong> eğitilebilir ağırlık! Eğitim sonunda ortaya gigabaytlık model yerine yalnızca 20–50 MB'lık küçük bir adapter klasörü çıkar."
       ],
       bullets: [
         {
@@ -93,15 +93,15 @@ window.SLM_CHAPTERS["ch04"] = {
         },
         {
           label: "lora_alpha:",
-          text: "LoRA notlarının baz modele etki şiddetini ayarlayan ölçek katsayısıdır. 2026 pratik kuralı: <code>lora_alpha = 2 * r</code> (ör. <code>r=16</code> için <code>lora_alpha=32</code>) ile başlayın."
+          text: "LoRA notlarının base modele etki şiddetini ayarlayan ölçek katsayısıdır. Genel başlangıç kuralı: <code>lora_alpha = 2 * r</code> (ör. <code>r=16</code> için <code>lora_alpha=32</code>) ile başlayın."
         },
         {
-          label: "target_modules (Kritik 2026 Güncellemesi):",
-          text: "Eski 2023 örnekleri sadece <code>q_proj, v_proj</code> hedeflerdi. Artık tüm doğrusal katmanları (<code>q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj</code> — veya kısaca <code>'all-linear'</code>) hedeflemek Full Fine-Tuning kalitesine çok yaklaşır."
+          label: "target_modules (Güncel En İyi Pratik):",
+          text: "Eski 2023 örnekleri sadece <code>q_proj, v_proj</code> hedeflerdi. Artık tüm linear katmanları (<code>q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj</code> — veya kısaca <code>'all-linear'</code>) hedeflemek full fine-tuning kalitesine çok yaklaşır."
         },
         {
           label: "rsLoRA ve DoRA (İleri Seçenekler):",
-          text: "Yüksek rank'larda (<code>r ≥ 64</code>) istikrarı koruyan <code>use_rslora=True</code> ve ağırlığın yönü ile büyüklüğünü ayrı güncelleyerek küçük veri setlerinde kaliteyi artıran <code>use_dora=True</code> PEFT içinde tek parametrelik yükseltmelerdir."
+          text: "Yüksek rank'larda (<code>r ≥ 64</code>) istikrarı koruyan <code>use_rslora=True</code> ve ağırlığın yönü ile büyüklüğünü ayrı güncelleyerek küçük dataset'lerde kaliteyi artıran <code>use_dora=True</code> PEFT içinde tek parametrelik yükseltmelerdir."
         }
       ],
       interactiveWidgetId: "widget-lora-rank"
@@ -110,59 +110,59 @@ window.SLM_CHAPTERS["ch04"] = {
       id: "sec-4",
       title: "QLoRA (4-Bit NF4): Ücretsiz Colab T4'te 0 TL ile Fine-Tuning",
       paragraphs: [
-        "LoRA eğitilen parametre sayısını %98 azaltır ama baz modelin kendisi yine de GPU belleğinde durmak zorundadır. Örneğin <code>Qwen/Qwen3-1.7B</code> modeli 16-bit'te ~3.4 GB, 7B bir model ise ~14 GB ağırlık tutar; aktivasyonlar ve optimizer da eklenince 16 GB'lık ücretsiz Colab T4 hızla <strong>CUDA Out-Of-Memory (OOM)</strong> hatasına düşer.",
-        "<strong>QLoRA</strong> bu engeli iki zeki sıkıştırmayla aşar: Dondurulmuş baz ağırlıkları belleğe 16-bit yerine <strong>4-bit NF4 (NormalFloat4)</strong> formatında yükler (ağırlık belleğini ~4× küçültür!) ve <strong>Double Quantization</strong> ile sıkıştırma katsayılarını da sıkıştırır. Hesaplama anında yalnızca o anki katman geçici olarak 16-bit'e açılır; sadece minicik LoRA adaptörleri 16-bit hassasiyetle güncellenir.",
-        "Pratik sonuç inanılmazdır: <code>Qwen/Qwen3-0.6B</code> ve <code>Qwen/Qwen3-1.7B</code> modelleri ücretsiz Colab T4'te sadece 1–3 GB VRAM ile rahatça fine-tune edilir; hatta 7B–8B modeller bile <code>gradient_checkpointing=True</code> ve <code>paged_adamw_8bit</code> optimizer ile tek bir ücretsiz 16 GB T4'e sığar! Bulut GPU'da bile çoğu kurumsal SFT koşusu <strong>$5–$20'ın altında</strong> tamamlanır."
+        "LoRA eğitilen parametre sayısını %98 azaltır ama base modelin kendisi yine de GPU belleğinde durmak zorundadır. Örneğin <code>Qwen/Qwen3-1.7B</code> modeli 16-bit'te ~3.4 GB, 7B bir model ise ~14 GB ağırlık tutar; activation'lar ve optimizer da eklenince 16 GB'lık ücretsiz Colab T4 hızla <strong>CUDA Out-Of-Memory (OOM)</strong> hatasına düşer.",
+        "<strong>QLoRA</strong> bu engeli iki akıllı quantization tekniğiyle aşar: Dondurulmuş base ağırlıkları belleğe 16-bit yerine <strong>4-bit NF4 (NormalFloat4)</strong> formatında yükler (ağırlık belleğini ~4× küçültür!) ve <strong>double quantization</strong> ile quantization katsayılarını da sıkıştırır. Hesaplama anında yalnızca o anki katman geçici olarak 16-bit'e açılır; sadece küçük LoRA adapter'ları 16-bit precision'da güncellenir.",
+        "Pratik sonuç son derece nettir: <code>Qwen/Qwen3-0.6B</code> ve <code>Qwen/Qwen3-1.7B</code> modelleri ücretsiz Colab T4'te sadece 1–3 GB VRAM ile rahatça fine-tune edilir; hatta 7B–8B modeller bile <code>gradient_checkpointing=True</code> ve <code>paged_adamw_8bit</code> optimizer ile tek bir ücretsiz 16 GB T4'e sığar! Bulut GPU'da bile çoğu kurumsal SFT koşusu <strong>$5–$20'ın altında</strong> tamamlanır."
       ],
       comparisonTable: {
         headers: ["Yöntem (Qwen3-1.7B için)", "Yaklaşık VRAM", "Eğitilen Parametre", "Çıktı Boyutu", "Ücretsiz T4 (16 GB)"],
         rows: [
           ["Full Fine-Tuning (16-bit)", "~28 – 34 GB", "%100 (1.7B)", "~3.4 GB", "Sığmaz (OOM)"],
-          ["LoRA (16-bit Baz + r=16)", "~7 – 9 GB", "~%1.2 (20M)", "~40 MB adaptör", "Sığar (orta batch)"],
-          ["QLoRA (4-bit NF4 + r=16)", "~3 – 4.5 GB", "~%1.2 (20M)", "~40 MB adaptör", "Çok Rahat Sığar!"]
+          ["LoRA (16-bit Base + r=16)", "~7 – 9 GB", "~%1.2 (20M)", "~40 MB adapter", "Sığar (orta batch)"],
+          ["QLoRA (4-bit NF4 + r=16)", "~3 – 4.5 GB", "~%1.2 (20M)", "~40 MB adapter", "Çok Rahat Sığar!"]
         ]
       },
       callout: {
         type: "tip",
-        title: "Üretimde Sıfır Gecikme İçin: merge_and_unload() veya Multi-LoRA",
-        text: "Eğitim bitince elinizdeki 40 MB'lık adaptörü isterseniz <code>model.merge_and_unload()</code> ile 16-bit baz modele birleştirip sıfır ek gecikmeyle tek model gibi servis edebilirsiniz. Ya da aynı baz modelin üzerinde İK, Hukuk ve Teknik Destek için 3 ayrı küçük LoRA adaptörünü vLLM ile anlık değiştirebilirsiniz (Multi-LoRA)."
+        title: "Production'da Sıfır Latency İçin: merge_and_unload() veya Multi-LoRA",
+        text: "Eğitim bitince elinizdeki 40 MB'lık adapter'ı isterseniz <code>model.merge_and_unload()</code> ile 16-bit base modele birleştirip sıfır ek latency ile tek model gibi servis edebilirsiniz. Ya da aynı base modelin üzerinde İK, Hukuk ve Teknik Destek için 3 ayrı küçük LoRA adapter'ını vLLM ile anlık değiştirebilirsiniz (Multi-LoRA)."
       }
     },
     {
       id: "sec-5",
-      title: "SFT Veri Mühendisliği ve Sentetik Damıtma (Kalite > Miktar)",
+      title: "SFT Veri Mühendisliği ve Synthetic Data Distillation (Kalite > Miktar)",
       paragraphs: [
-        "SFT'de acemilerle kıdemli mühendisleri ayıran tek bir ilke vardır: <strong>1.000 tertemiz, tutarlı 'altın örnek', gürültülü ve çelişkili 50.000 örnekten açık ara daha iyi asistan üretir.</strong> Model eğitim setinizdeki her tutarsız üslubu, boş yanıtı veya hatalı bilgiyi ışık hızıyla kopyalar.",
-        "Hızlı başlangıç ve Türkçe/çok dilli kıyaslama için doğrulanmış açık veri setlerinden yararlanabilirsiniz: <code>merve/turkish_instructions</code> (Türkçe talimat-giriş-çıktı çiftleri) ve Hugging Face ekibinin çok turlu sohbet koleksiyonu <code>HuggingFaceTB/smol-smoltalk</code> (veya tam sürümü <code>HuggingFaceTB/smoltalk</code>) mükemmel başlangıç taşlarıdır.",
-        "Peki elinizde henüz şirket içi soru-cevap verisi yoksa? 2026'nın en etkili kurumsal tekniği <strong>Sentetik Veri Damıtma (Synthetic Data Distillation)</strong> yaklaşımıdır: Şirket PDF ve wiki dokümanlarınızı güçlü bir öğretmen modele verip her bölümden 5 gerçekçi çalışan/müşteri sorusu ve dokümana dayalı cevap taslağı üretir, ardından tekrar/format filtreleri ve <strong>insan uzman onayı</strong> ile altın SFT setinize dönüştürürsünüz."
+        "SFT'de acemilerle kıdemli mühendisleri ayıran tek bir ilke vardır: <strong>1.000 tertemiz, tutarlı 'altın örnek', gürültülü ve çelişkili 50.000 örnekten açık ara daha iyi asistan çıkarır.</strong> Model eğitim setinizdeki her tutarsız üslubu, boş yanıtı veya hatalı bilgiyi hemen kopyalar.",
+        "Hızlı başlangıç ve Türkçe/çok dilli kıyaslama için doğrulanmış open dataset'lerden yararlanabilirsiniz: <code>merve/turkish_instructions</code> (Türkçe talimat-giriş-çıktı çiftleri) ve Hugging Face ekibinin çok turlu sohbet koleksiyonu <code>HuggingFaceTB/smol-smoltalk</code> (veya tam sürümü <code>HuggingFaceTB/smoltalk</code>) mükemmel başlangıç taşlarıdır.",
+        "Peki elinizde henüz şirket içi soru-cevap verisi yoksa? En etkili kurumsal tekniklerden biri <strong>synthetic data distillation</strong> yaklaşımıdır: Şirket PDF ve wiki dokümanlarınızı güçlü bir teacher modele verip her bölümden 5 gerçekçi çalışan/müşteri sorusu ve dokümana dayalı cevap taslağı oluşturur, ardından deduplication/format filtreleri ve <strong>insan uzman onayı</strong> ile altın SFT dataset'inize dönüştürürsünüz."
       ],
       bullets: [
         {
           label: "Dinamik Kolon Kontrolü:",
-          text: "Açık veri setlerinde kolon adları (ör. <code>talimat</code>, <code>giriş</code>, <code>çıktı</code>) Türkçe karakter içerebilir veya güncellenebilir; kodunuzda daima <code>ds.column_names</code> inceleyip boş/kısa satırları eleyin."
+          text: "Open dataset'lerde kolon adları (ör. <code>talimat</code>, <code>giriş</code>, <code>çıktı</code>) Türkçe karakter içerebilir veya güncellenebilir; kodunuzda daima <code>ds.column_names</code> inceleyip boş/kısa satırları eleyin."
         },
         {
           label: "Altın Karışım Oranı (%70 / %30):",
-          text: "Sadece dar bir görev (ör. sadece JSON çıkarma) ile eğitirseniz model genel sohbeti ve 'bilmiyorum' demeyi unutur. Karışıma %20–30 genel kaliteli sohbet ve reddetme örnekleri ekleyin."
+          text: "Sadece dar bir görev (ör. sadece JSON extraction) ile eğitirseniz model genel sohbeti ve 'bilmiyorum' demeyi unutur. Karışıma %20–30 genel kaliteli sohbet ve refusal (\"bilmiyorum\") örnekleri ekleyin."
         },
         {
           label: "Overfitting Alarmı:",
-          text: "SFT genellikle <strong>1–3 epoch</strong> arasında zirveye ulaşır. Val loss yükselmeye başlarken train loss 0.2'ye iniyorsa model ezberliyordur; hemen epoch'u düşürün veya veriyi çeşitlendirin."
+          text: "SFT genellikle <strong>1–3 epoch</strong> arasında zirveye ulaşır. Validation loss yükselmeye başlarken train loss 0.2'ye iniyorsa model overfitting yapıyordur; hemen epoch'u düşürün veya veriyi çeşitlendirin."
         }
       ],
       callout: {
         type: "warning",
         title: "Chat Template ve EOS Token Tuzağı",
-        text: "SFT sonrası asistanınız soruyu doğru yanıtlıyor ama durmayıp kendi kendine 'Kullanıcı: ... Asistan: ...' diye devam ediyorsa %99 ihtimalle iki sorundan biri vardır: ya eğitim verisinde cevap sonuna <code>eos_token</code> / <code><|im_end|></code> eklenmemiştir ya da eğitim ile çıkarım (inference) şablonları birbiriyle uyuşmuyordur."
+        text: "SFT sonrası asistanınız soruyu doğru yanıtlıyor ama durmayıp kendi kendine 'Kullanıcı: ... Asistan: ...' diye devam ediyorsa %99 ihtimalle iki sorundan biri vardır: ya eğitim verisinde cevap sonuna <code>eos_token</code> / <code><|im_end|></code> eklenmemiştir ya da training ile inference chat template'leri birbiriyle uyuşmuyordur."
       }
     },
     {
       id: "sec-6",
-      title: "Modern Araç Zinciri: TRL + PEFT ve Unsloth Turbo",
+      title: "Modern Tooling Stack: TRL + PEFT ve Unsloth Turbo",
       paragraphs: [
-        "Pratikte kimse QLoRA eğitim döngüsünü sıfırdan yazmaz. Hugging Face ekosisteminin modern üçlüsü — <code>bitsandbytes</code> (4-bit NF4), <code>peft</code> (LoRA adaptörleri) ve <code>trl</code> (<code>SFTConfig</code> + <code>SFTTrainer</code>) — şeffaf, kararlı ve her donanımda çalışan endüstri standardıdır.",
-        "Eğitim süresini yarıya indirmek ve VRAM'den ekstra %60 tasarruf etmek istediğinizde sahneye <strong>Unsloth</strong> çıkar. Unsloth, Triton ile elle optimize edilmiş özel GPU çekirdekleri (fused RoPE, RMSNorm ve cross-entropy) kullanır; doğrudan <code>trl.SFTTrainer</code> ile uyumludur ve ücretsiz T4 üzerinde bile <strong>~2× daha hızlı</strong> çalışır.",
-        "Dikkat edilmesi gereken güncel bir 2025–2026 API notu: İnternetteki eski rehberlerde göreceğiniz <code>SFTTrainer(..., tokenizer=tokenizer, max_seq_length=512)</code> sözdizimi modern <code>trl</code> sürümlerinde kaldırıldı/taşındı. Güncel doğru kalıp, hiperparametreleri <code>SFTConfig</code> içine koymak ve eğitmen nesnesine <code>processing_class=tokenizer</code> geçirmektir."
+        "Pratikte kimse QLoRA eğitim döngüsünü sıfırdan yazmaz. Hugging Face ekosisteminin modern üçlüsü — <code>bitsandbytes</code> (4-bit NF4), <code>peft</code> (LoRA adapter'ları) ve <code>trl</code> (<code>SFTConfig</code> + <code>SFTTrainer</code>) — şeffaf, kararlı ve her donanımda çalışan endüstri standardıdır.",
+        "Eğitim süresini yarıya indirmek ve VRAM'den ekstra %60 tasarruf etmek istediğinizde sahneye <strong>Unsloth</strong> çıkar. Unsloth, Triton ile elle optimize edilmiş özel GPU kernel'ları (fused RoPE, RMSNorm ve cross-entropy loss) kullanır; doğrudan <code>trl.SFTTrainer</code> ile uyumludur ve ücretsiz T4 üzerinde bile <strong>~2× daha hızlı</strong> çalışır.",
+        "Önemli bir güncel API notu: İnternetteki eski rehberlerde göreceğiniz <code>SFTTrainer(..., tokenizer=tokenizer, max_seq_length=512)</code> sözdizimi modern <code>trl</code> sürümlerinde kaldırıldı/taşındı. Güncel doğru kalıp, hyperparameter'ları <code>SFTConfig</code> içine koymak ve trainer nesnesine <code>processing_class=tokenizer</code> geçirmektir."
       ],
       codeSnippet: {
         title: "Unsloth ile 2× Hızlı QLoRA Drop-In Değişimi (TRL Uyumlu)",
@@ -171,7 +171,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "from unsloth import FastLanguageModel",
           "from trl import SFTTrainer, SFTConfig",
           "",
-          "# 1) Modeli 4-bit + optimize Triton çekirdekleriyle yükle (~2x hız, ~%60 az VRAM)",
+          "# 1) Modeli 4-bit + optimize Triton kernel'larıyla yükle (~2x hız, ~%60 az VRAM)",
           "model, tokenizer = FastLanguageModel.from_pretrained(",
           "    model_name='Qwen/Qwen3-1.7B',",
           "    max_seq_length=2048,",
@@ -191,14 +191,14 @@ window.SLM_CHAPTERS["ch04"] = {
       callout: {
         type: "tooling",
         title: "Colab Lab Stratejimiz: Önce Evrensel TRL+PEFT, Bonus Olarak Unsloth",
-        text: "Aşağıdaki Colab Lab'da tüm Colab sürümlerinde sıfır sürprizle çalışan saf <code>TRL + PEFT + bitsandbytes</code> QLoRA hattını canlı çalıştırıp <code>my-slm-sft</code> adaptörünüzü üreteceksiniz. 7. hücrede ise Unsloth turbo eğitim scriptini (<code>unsloth_sft_turbo.py</code>) ve üretim için merge scriptini (<code>merge_lora_adapter.py</code>) hazır dosya olarak alacaksınız!"
+        text: "Aşağıdaki Colab Lab'da tüm Colab sürümlerinde sıfır sürprizle çalışan saf <code>TRL + PEFT + bitsandbytes</code> QLoRA hattını canlı çalıştırıp <code>my-slm-sft</code> adapter'ınızı eğiteceksiniz. 7. hücrede ise Unsloth turbo eğitim scriptini (<code>unsloth_sft_turbo.py</code>) ve production için merge scriptini (<code>merge_lora_adapter.py</code>) hazır dosya olarak alacaksınız!"
       }
     }
   ],
 
   colabLab: {
-    title: "Colab Lab: QLoRA SFT ile Türkçe Kurumsal Asistan Eğitimi (TRL + PEFT + Unsloth)",
-    summary: "Tek satırlık değişkenle Qwen/Qwen3-0.6B (veya Qwen/Qwen2.5-0.5B-Instruct / Bölüm 3'teki my-slm-base) modelini 4-bit NF4 QLoRA ile yükleyecek, merve/turkish_instructions (veya HuggingFaceTB/smol-smoltalk) üzerinde modern TRL SFTTrainer + Assistant-Only Loss Masking ile fine-tune edecek, Önce/Sonra çıktıları karşılaştıracak ve Bölüm 5'e devredilecek my-slm-sft adaptörünü kaydedeceksiniz.",
+    title: "Colab Lab: QLoRA SFT ile Türkçe Kurumsal Assistant Training (TRL + PEFT + Unsloth)",
+    summary: "Tek satırlık değişkenle Qwen/Qwen3-0.6B (veya Qwen/Qwen2.5-0.5B-Instruct / Qwen/Qwen3-0.6B-Base / Bölüm 3'teki my-slm-base) modelini 4-bit NF4 QLoRA ile yükleyecek, merve/turkish_instructions (veya HuggingFaceTB/smol-smoltalk) üzerinde modern TRL SFTTrainer + assistant-only loss masking ile fine-tune edecek, Önce/Sonra çıktıları karşılaştıracak ve Bölüm 5'e devredilecek my-slm-sft adapter'ını kaydedeceksiniz.",
     notebookFile: "notebooks/04_sft_lora_qlora_unsloth.ipynb",
     gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~6–10 dk",
     estimatedCost: "Ücretsiz (Colab Free T4) / 1.7B–8B Bulut Koşusu: Modal L4/A100 (~$1–$8)",
@@ -222,8 +222,8 @@ window.SLM_CHAPTERS["ch04"] = {
     cells: [
       {
         id: "cell-1",
-        title: "Adım 1: Modern 2026 SFT Kütüphanelerini Kur ve Model/Veri Seç",
-        explanation: "TRL, PEFT, BitsAndBytes ve Transformers kütüphanelerini kurar; tek satırdan model (Qwen3-0.6B / Qwen2.5-0.5B-Instruct / my-slm-base) ve veri seti seçimi ile GPU hassasiyetini ayarlar.",
+        title: "Adım 1: Modern SFT Kütüphanelerini Kur ve Model/Veri Seç",
+        explanation: "TRL, PEFT, BitsAndBytes ve Transformers kütüphanelerini kurar; tek satırdan model ve dataset seçimi ile mixed-precision dtype ayarını yapar. Varsayılan Qwen/Qwen3-0.6B hâlihazırda ön-talimatlı (instructed) bir modeldir; bu sayede 5 dakikalık Colab koşusunda Türkçe kurumsal üslup ve alan SFT etkisini temizce gözlemleyebiliriz. Ham bir Base modelin sıfırdan asistana dönüşümünü doğrudan deneyimlemek için MODEL_ID değişkenini 'Qwen/Qwen3-0.6B-Base' yapmanız yeterlidir.",
         code: [
           "!pip install -q -U transformers datasets peft trl bitsandbytes accelerate",
           "",
@@ -233,7 +233,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "MODEL_ID = 'Qwen/Qwen3-0.6B'            # Alternatifler: 'Qwen/Qwen2.5-0.5B-Instruct', 'Qwen/Qwen3-0.6B-Base', 'Qwen/Qwen3-1.7B'",
           "DATASET_CHOICE = 'turkish'              # 'turkish' -> merve/turkish_instructions | 'smoltalk' -> HuggingFaceTB/smol-smoltalk",
           "MAX_TRAIN_SAMPLES = 800                 # Colab T4'te ~5-7 dk için ideal (tam eğitim için artırabilirsiniz)",
-          "OUTPUT_DIR = './my-slm-sft'             # Bölüm 5'e (DPO/GRPO) devredilecek adaptör klasörü",
+          "OUTPUT_DIR = './my-slm-sft'             # Bölüm 5'e (DPO/GRPO) devredilecek adapter klasörü",
           "",
           "has_cuda = torch.cuda.is_available()",
           "use_bf16 = torch.cuda.is_available() and (torch.cuda.get_device_capability()[0] >= 8)",
@@ -248,7 +248,7 @@ window.SLM_CHAPTERS["ch04"] = {
       },
       {
         id: "cell-2",
-        title: "Adım 2: Tokenizer'ı Yükle, Veri Setini Dinamik İncele ve ChatML Prompt/Completion Oluştur",
+        title: "Adım 2: Tokenizer'ı Yükle, Dataset'i Dinamik İncele ve ChatML Prompt/Completion Oluştur",
         explanation: "merve/turkish_instructions kolonlarını (talimat/giriş/çıktı) dinamik ve güvenli biçimde okur, gürültülü satırları temizler ve Assistant-Only Loss Masking için prompt + completion çiftlerine çevirir.",
         code: [
           "from datasets import load_dataset",
@@ -257,12 +257,12 @@ window.SLM_CHAPTERS["ch04"] = {
           "tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)",
           "if tokenizer.pad_token is None:",
           "    tokenizer.pad_token = tokenizer.eos_token",
-          "# Qwen3-0.6B-Base gibi modellerde eos_token == pad_token olmasını (EOS maskeleme tuzağını) önle",
+          "# Qwen3-0.6B-Base gibi modellerde eos_token == pad_token olmasını (EOS loss masking tuzağını) önle",
           "if tokenizer.eos_token == tokenizer.pad_token and '<|im_end|>' in tokenizer.get_vocab():",
           "    tokenizer.eos_token = '<|im_end|>'",
           "tokenizer.padding_side = 'right'  # SFT eğitimi için sağdan padding",
           "",
-          "# Baz bir model (ör. Qwen3-0.6B-Base veya my-slm-base) seçildiyse güvenli ChatML şablonu tanımla",
+          "# Base bir model (ör. Qwen3-0.6B-Base veya my-slm-base) seçildiyse güvenli ChatML şablonu tanımla",
           "if not tokenizer.chat_template:",
           "    tokenizer.chat_template = (",
           "        \"{% for m in messages %}\"",
@@ -290,7 +290,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "",
           "if DATASET_CHOICE == 'turkish':",
           "    raw_ds = load_dataset('merve/turkish_instructions', split='train')",
-          "    print('Veri seti kolonları:', raw_ds.column_names)",
+          "    print('Dataset kolonları:', raw_ds.column_names)",
           "    col_inst = pick_col(raw_ds.column_names, ['talimat', 'instruction', 'prompt', 'soru'])",
           "    col_inp = pick_col(raw_ds.column_names, ['giriş', 'giris', 'input', 'context'])",
           "    col_out = pick_col(raw_ds.column_names, ['çıktı', 'cikti', 'output', 'response', 'cevap'])",
@@ -310,7 +310,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "        }",
           "else:",
           "    raw_ds = load_dataset('HuggingFaceTB/smol-smoltalk', split='train[:3000]')",
-          "    print('Veri seti kolonları:', raw_ds.column_names)",
+          "    print('Dataset kolonları:', raw_ds.column_names)",
           "",
           "    def to_prompt_completion(row):",
           "        msgs = row.get('messages', [])",
@@ -331,7 +331,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "train_ds = split['train'].select(range(min(len(split['train']), MAX_TRAIN_SAMPLES if has_cuda else 40)))",
           "eval_ds = split['test'].select(range(min(len(split['test']), 80 if has_cuda else 10)))",
           "",
-          "print(f'Hazır örnekler -> Eğitim: {len(train_ds)} | Doğrulama: {len(eval_ds)}')",
+          "print(f'Hazır örnekler -> Train: {len(train_ds)} | Validation: {len(eval_ds)}')",
           "print('\\n--- ÖRNEK PROMPT (Maskelenen -100 Kısım) ---')",
           "print(train_ds[0]['prompt'][:260])",
           "print('--- ÖRNEK COMPLETION (Loss Hesaplanan Asistan Cevabı) ---')",
@@ -341,7 +341,7 @@ window.SLM_CHAPTERS["ch04"] = {
       {
         id: "cell-3",
         title: "Adım 3: Modeli 4-Bit NF4 QLoRA ile Yükle ve Eğitim Öncesi Yanıtları Kaydet",
-        explanation: "BitsAndBytesConfig (4-bit NF4 + Double Quantization) ile modeli minimum VRAM ile belleğe alır ve aynı 3 kurumsal/Türkçe test sorusu için eğitim öncesi cevapları saklar.",
+        explanation: "BitsAndBytesConfig (4-bit NF4 + double quantization) ile modeli minimum VRAM ile belleğe alır ve aynı 3 kurumsal/Türkçe test sorusu için eğitim öncesi cevapları saklar. Varsayılan Qwen/Qwen3-0.6B hâlihazırda talimat takip edebildiğinden Önce/Sonra farkı Türkçe kurumsal ton ve alan uyumunda görülür; ham Base → Assistant dönüşümünü ilk elden gözlemlemek için Adım 1'de MODEL_ID = 'Qwen/Qwen3-0.6B-Base' seçebilirsiniz.",
         code: [
           "from transformers import AutoModelForCausalLM, BitsAndBytesConfig",
           "from peft import prepare_model_for_kbit_training",
@@ -385,6 +385,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "            do_sample=True,",
           "            temperature=0.4,",
           "            top_p=0.9,",
+          "            eos_token_id=tokenizer.eos_token_id,",
           "            pad_token_id=tokenizer.eos_token_id,",
           "        )",
           "    reply_ids = out[0][inputs['input_ids'].shape[1]:]",
@@ -400,14 +401,18 @@ window.SLM_CHAPTERS["ch04"] = {
           "",
           "# 4-bit modeli QLoRA eğitimine hazırla (gradient checkpointing + layer norm kararlılığı)",
           "if has_cuda:",
-          "    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)",
+          "    model = prepare_model_for_kbit_training(",
+          "        model,",
+          "        use_gradient_checkpointing=True,",
+          "        gradient_checkpointing_kwargs={'use_reentrant': False},",
+          "    )",
           "model.config.use_cache = False"
         ].join("\n")
       },
       {
         id: "cell-4",
-        title: "Adım 4: LoRA Adaptör Yapılandırması (r=16, lora_alpha=32, Tüm Linear Katmanlar)",
-        explanation: "2026 en iyi pratiğine uygun olarak yalnızca q_proj/v_proj değil tüm dikkat ve MLP doğrusal katmanlarını hedefleyen LoraConfig nesnesini kurar.",
+        title: "Adım 4: LoRA Adapter Config'i (r=16, lora_alpha=32, Tüm Linear Katmanlar)",
+        explanation: "Güncel en iyi pratiğe uygun olarak yalnızca q_proj/v_proj değil tüm attention ve MLP linear katmanlarını hedefleyen LoraConfig nesnesini kurar.",
         code: [
           "from peft import LoraConfig",
           "",
@@ -423,17 +428,17 @@ window.SLM_CHAPTERS["ch04"] = {
           "    ],",
           "    # İleri denemeler için: use_rslora=True veya use_dora=True açabilirsiniz",
           ")",
-          "print('LoRA konfigürasyonu hazır:', lora_config.target_modules)"
+          "print('LoRA config hazır:', lora_config.target_modules)"
         ].join("\n")
       },
       {
         id: "cell-5",
         title: "Adım 5: Modern TRL (SFTConfig + SFTTrainer) ile QLoRA SFT Eğitimi",
-        explanation: "Modern TRL SFTConfig ve SFTTrainer(processing_class=tokenizer) API'si ile Assistant-Only Loss Masking açık şekilde QLoRA ince ayarını yürütür ve my-slm-sft adaptörünü kaydeder.",
+        explanation: "Modern TRL SFTConfig ve SFTTrainer(processing_class=tokenizer) API'si ile assistant-only loss masking açık şekilde QLoRA fine-tuning koşusunu yürütür ve my-slm-sft adapter'ını kaydeder.",
         code: [
           "from trl import SFTConfig, SFTTrainer",
           "",
-          "# Farklı TRL 0.15 - 0.22+ sürümlerine otomatik uyumlu SFTConfig argüman sözlüğü",
+          "# Farklı TRL 0.15 - 0.22+ sürümlerine otomatik uyumlu SFTConfig argüman dict'i",
           "sft_params = inspect.signature(SFTConfig.__init__).parameters",
           "sft_kwargs = dict(",
           "    output_dir=OUTPUT_DIR,",
@@ -480,13 +485,13 @@ window.SLM_CHAPTERS["ch04"] = {
           "",
           "trainer.save_model(OUTPUT_DIR)",
           "tokenizer.save_pretrained(OUTPUT_DIR)",
-          "print(f'Adaptör kaydedildi -> {OUTPUT_DIR}')"
+          "print(f'Adapter kaydedildi -> {OUTPUT_DIR}')"
         ].join("\n")
       },
       {
         id: "cell-6",
-        title: "Adım 6: Önce vs. Sonra Asistan Karşılaştırması ve Adaptör Boyutu Kontrolü",
-        explanation: "Aynı 3 soruyu fine-tune edilen my-slm-sft modeline sorar, eğitim öncesi yanıtlarla yan yana kıyaslar ve diske kaydedilen adaptörün sadece birkaç on MB tuttuğunu doğrular.",
+        title: "Adım 6: Önce vs. Sonra Asistan Karşılaştırması ve Adapter Boyutu Kontrolü",
+        explanation: "Aynı 3 soruyu fine-tune edilen my-slm-sft modeline sorar, eğitim öncesi yanıtlarla yan yana kıyaslar ve diske kaydedilen adapter'ın sadece birkaç on MB tuttuğunu doğrular.",
         code: [
           "print('=== ÖNCE vs. SONRA KARŞILAŞTIRMASI (my-slm-sft) ===')",
           "for i, (q, before) in enumerate(zip(TEST_QUESTIONS, before_answers), 1):",
@@ -501,14 +506,14 @@ window.SLM_CHAPTERS["ch04"] = {
           "    for f in os.listdir(OUTPUT_DIR)",
           "    if os.path.isfile(os.path.join(OUTPUT_DIR, f))",
           ")",
-          "print(f'\\nKaydedilen {OUTPUT_DIR} adaptör klasörü toplam boyutu: {total_bytes / (1024 * 1024):.1f} MB')",
+          "print(f'\\nKaydedilen {OUTPUT_DIR} adapter klasörü toplam boyutu: {total_bytes / (1024 * 1024):.1f} MB')",
           "print('Dosyalar:', sorted(os.listdir(OUTPUT_DIR)))"
         ].join("\n")
       },
       {
         id: "cell-7",
-        title: "Adım 7: Bonus — Unsloth (2× Hız) Scripti ve Üretim İçin LoRA Merge Reçetesi",
-        explanation: "Mevcut Colab oturumunun GPU belleğini zorlamadan, yeni bir oturumda hemen çalıştırabileceğiniz Unsloth 2× hızlı SFT reçetesini (unsloth_sft_turbo.py) ve adaptörü baz modele gömen merge_lora_adapter.py dosyasını üretir.",
+        title: "Adım 7: Bonus — Unsloth (2× Hız) Scripti ve Production İçin LoRA Merge Reçetesi",
+        explanation: "Mevcut Colab oturumunun GPU belleğini zorlamadan, yeni bir oturumda hemen çalıştırabileceğiniz Unsloth 2× hızlı SFT reçetesini (unsloth_sft_turbo.py) ve adapter'ı base modele gömen merge_lora_adapter.py dosyasını oluşturur.",
         code: [
           "unsloth_code = '''# Yeni bir Colab T4/L4 oturumunda: !pip install -q unsloth trl datasets",
           "import torch",
@@ -557,7 +562,7 @@ window.SLM_CHAPTERS["ch04"] = {
           "tokenizer.save_pretrained('./my-slm-sft-unsloth')",
           "'''",
           "",
-          "merge_code = '''# LoRA adaptörünü 16-bit baz modele birleştir (sıfır inference gecikmesi / Bölüm 5 & 7 hazırlığı)",
+          "merge_code = '''# LoRA adapter'ını 16-bit base modele birleştir (sıfır inference latency / Bölüm 5 & 7 hazırlığı)",
           "import torch",
           "from peft import AutoPeftModelForCausalLM",
           "from transformers import AutoTokenizer",
@@ -583,15 +588,15 @@ window.SLM_CHAPTERS["ch04"] = {
           "with open('merge_lora_adapter.py', 'w', encoding='utf-8') as f:",
           "    f.write(merge_code)",
           "",
-          "print('Hazır üretim reçeteleri oluşturuldu: unsloth_sft_turbo.py ve merge_lora_adapter.py')"
+          "print('Hazır production reçeteleri oluşturuldu: unsloth_sft_turbo.py ve merge_lora_adapter.py')"
         ].join("\n")
       }
     ],
     checklist: [
       { id: "lab-1", text: "merve/turkish_instructions kolonlarını dinamik doğruladım ve ChatML prompt/completion yapısını inceledim" },
-      { id: "lab-2", text: "4-bit NF4 QLoRA ile modelin Colab T4'te ~1 GB altında VRAM tükettiğini gördüm" },
+      { id: "lab-2", text: "4-bit NF4 QLoRA ile modelin Colab T4'te yükleme anında ~1 GB altında VRAM tükettiğini gördüm" },
       { id: "lab-3", text: "Modern TRL SFTTrainer + LoraConfig (tüm linear katmanlar) eğitimini başarıyla tamamladım" },
-      { id: "lab-4", text: "Önce/Sonra yanıtlarını karşılaştırdım ve my-slm-sft adaptörünü Bölüm 5 için kaydettim" }
+      { id: "lab-4", text: "Önce/Sonra yanıtlarını karşılaştırdım ve my-slm-sft adapter'ını Bölüm 5 için kaydettim" }
     ]
   },
 
@@ -600,26 +605,26 @@ window.SLM_CHAPTERS["ch04"] = {
       id: "ex-1",
       type: "mcq",
       difficulty: "Temel",
-      question: "SFT sırasında 'Assistant-Only Loss Masking' uygulayarak kullanıcı sorusu ve sistem prompt'u token'larını -100 ile maskelememizin temel sebebi nedir?",
+      question: "SFT sırasında 'assistant-only loss masking' uygulayarak kullanıcı sorusu ve system prompt token'larını -100 ile maskelememizin temel sebebi nedir?",
       hint: "Modelin eğitim sırasında hangi kelimeleri doğru üretmeye odaklanmasını istiyoruz?",
       options: [
         "Kullanıcı sorularını şifreleyip gizli tutmak için.",
         "Modelin kapasitesini kullanıcı sorusunu ezberlemeye harcamasını engelleyip öğrenme sinyalinin tamamını kaliteli asistan yanıtları üretmeye odaklamak için.",
         "GPU belleğini otomatik olarak %90 azaltmak için.",
-        "ChatML şablonundaki özel token'ları silmek için."
+        "ChatML şablonundaki special token'ları silmek için."
       ],
       correctIndex: 1,
-      explanation: "Üretimde kullanıcı sorusunu zaten kullanıcı yazar; modelden beklenen şey yalnızca asistan cevabını üretmektir. Prompt token'larını -100 ile maskelemek, özellikle uzun sistem talimatları veya bağlamlar içeren kurumsal SFT verilerinde asistan kalitesini ciddi biçimde artırır."
+      explanation: "Production'da kullanıcı sorusunu zaten kullanıcı yazar; modelden beklenen şey yalnızca asistan cevabını üretmektir. Prompt token'larını -100 ile maskelemek, özellikle uzun sistem talimatları veya context'ler içeren kurumsal SFT verilerinde asistan kalitesini ciddi biçimde artırır."
     },
     {
       id: "ex-2",
       type: "mcq",
       difficulty: "Senaryo",
-      question: "Türkçe kurumsal sözleşme analizi ve belirli bir JSON şeması üretimi için QLoRA eğitimi yaptınız; ancak r=4 ve yalnızca q_proj, v_proj hedeflediğiniz için model JSON formatını sık sık bozuyor. İlk olarak hangi güncellemeyi yapmalısınız?",
-      hint: "2026 LoRA en iyi pratiklerindeki target_modules ve rank (r) / lora_alpha ilişkisini hatırlayın.",
+      question: "Türkçe kurumsal sözleşme analizi ve belirli bir JSON şeması generation görevi için QLoRA eğitimi yaptınız; ancak r=4 ve yalnızca q_proj, v_proj hedeflediğiniz için model JSON formatını sık sık bozuyor. İlk olarak hangi güncellemeyi yapmalısınız?",
+      hint: "Güncel LoRA en iyi pratiklerindeki target_modules ve rank (r) / lora_alpha ilişkisini hatırlayın.",
       options: [
-        "target_modules listesini tüm doğrusal katmanlara (q, k, v, o, gate, up, down) genişletmek ve rank değerini r=16 veya r=32 (lora_alpha = 2 * r) seviyesine çıkarmak.",
-        "Rank değerini r=1'e indirip öğrenme oranını 100 kat artırmak.",
+        "target_modules listesini tüm linear katmanlara (q, k, v, o, gate, up, down) genişletmek ve rank değerini r=16 veya r=32 (lora_alpha = 2 * r) seviyesine çıkarmak.",
+        "Rank değerini r=1'e indirip learning rate'i 100 kat artırmak.",
         "Aynı 500 örnekle 30 epoch boyunca eğitmeye devam etmek.",
         "JSON alan adlarını Türkçe yerine rastgele sayılara çevirmek."
       ],
@@ -631,37 +636,37 @@ window.SLM_CHAPTERS["ch04"] = {
       type: "mcq",
       difficulty: "Hata Ayıklama",
       question: "SFT sonrası asistanınız kullanıcı sorusuna gayet güzel cevap veriyor, ama durmuyor; cevabın hemen ardından kendi kendine 'User: Peki... Assistant: ...' şeklinde sahte sohbet turları uydurmaya devam ediyor. En olası kök neden nedir?",
-      hint: "Model cevabın bittiğini hangi özel token sayesinde anlar?",
+      hint: "Model cevabın bittiğini hangi special token sayesinde anlar?",
       options: [
-        "QLoRA 4-bit sıkıştırma kullanılmış olması.",
-        "Eğitim verisindeki asistan cevaplarının sonuna durdurma/EOS token'ının (<|im_end|>) eklenmemiş olması veya eğitim ile inference chat şablonlarının uyuşmaması.",
+        "QLoRA 4-bit quantization kullanılmış olması.",
+        "Eğitim verisindeki asistan cevaplarının sonuna EOS token'ının (<|im_end|>) eklenmemiş olması veya training ile inference chat template'lerinin uyuşmaması.",
         "learning_rate değerinin 2e-4 seçilmiş olması.",
         "GPU'nun bfloat16 yerine float16 kullanması."
       ],
       correctIndex: 1,
-      explanation: "Model cevabın bittiğini öğrenmek için her asistan yanıtının sonunda EOS / <|im_end|> token'ını görmelidir. Bu token eğitimde unutulur veya inference sırasında farklı bir şablon kullanılırsa model metin tamamlama alışkanlığıyla yeni soru-cevap turları üretmeyi sürdürür."
+      explanation: "Model cevabın bittiğini öğrenmek için her asistan yanıtının sonunda EOS / <|im_end|> token'ını görmelidir. Bu token eğitimde unutulur veya inference sırasında farklı bir chat template kullanılırsa model metin tamamlama alışkanlığıyla yeni soru-cevap turları üretmeyi sürdürür."
     },
     {
       id: "ex-4",
       type: "mcq",
       difficulty: "Temel",
-      question: "Qwen/Qwen3-1.7B modeli Full Fine-Tuning yapıldığında ücretsiz 16 GB Colab T4 GPU'da bellek taşması (OOM) verirken, QLoRA ile aynı T4'te neden rahatlıkla (~4 GB VRAM) eğitilebilir?",
-      hint: "Full Fine-Tuning'de bellek ağırlık + gradyan + optimizer durumları yüzünden neden katlanır?",
+      question: "Qwen/Qwen3-1.7B modeli full fine-tuning yapıldığında ücretsiz 16 GB Colab T4 GPU'da bellek taşması (OOM) verirken, QLoRA ile aynı T4'te neden rahatlıkla (~4 GB VRAM) eğitilebilir?",
+      hint: "Full fine-tuning'de bellek ağırlık + gradient + optimizer durumları yüzünden neden katlanır?",
       options: [
-        "QLoRA modeldeki katmanların %75'ini kalıcı olarak siler.",
-        "QLoRA dondurulmuş baz ağırlıkları 4-bit NF4 (+ Double Quantization) ile sıkıştırır ve gradyan ile optimizer durumlarını yalnızca %1–2'lik minicik LoRA adaptörleri için tutar.",
-        "QLoRA tüm hesaplamayı GPU yerine Google Drive üzerinde yapar.",
-        "QLoRA yalnızca 10 token'dan kısa cümleleri kabul eder."
+        "QLoRA modeldeki attention ve MLP katmanlarının yarısını eğitim sırasında geçici olarak kapatır.",
+        "QLoRA dondurulmuş base ağırlıkları 4-bit NF4 (+ double quantization) ile sıkıştırır ve gradient ile optimizer durumlarını yalnızca %1–2'lik küçük LoRA adapter'ları için tutar.",
+        "QLoRA optimizer durumlarını sabit disk üzerinde saklayarak GPU belleğini yalnızca inference sırasında kullanır.",
+        "QLoRA 4-bit quantization uyguladığı için backward pass ve gradient hesaplamasını tamamen devre dışı bırakır."
       ],
       correctIndex: 1,
-      explanation: "Full Fine-Tuning'de 1.7B parametrenin tamamı için 16-bit ağırlık, gradyan ve 32-bit AdamW durumları saklanır (~30 GB). QLoRA ise baz ağırlıkları 4-bit NF4'e sıkıştırıp dondurur ve sadece ~20M LoRA parametresini eğiterek VRAM'i 6×–8× düşürür."
+      explanation: "Full fine-tuning'de 1.7B parametrenin tamamı için 16-bit ağırlık, gradient ve 32-bit AdamW durumları saklanır (~30 GB). QLoRA ise base ağırlıkları 4-bit NF4'e sıkıştırıp dondurur ve sadece ~20M LoRA parametresini eğiterek VRAM'i 6×–8× düşürür."
     }
   ],
 
   keyTakeaways: [
-    "Pretraining bilgi kazandırır, SFT ise o bilgiyi kurumsal asistan davranışına dönüştürür; ChatML şablonu ve Assistant-Only Loss Masking (-100) bu dönüşümün temel kuralıdır.",
+    "Pretraining bilgi kazandırır, SFT ise o bilgiyi kurumsal asistan davranışına dönüştürür; ChatML şablonu ve assistant-only loss masking (-100) bu dönüşümün temel kuralıdır.",
     "LoRA tüm ansiklopediyi yeniden basmak yerine kritik tüm linear katmanlara (q, k, v, o, gate, up, down) ince not katmanları ekler; pratik başlangıç r=16 ve lora_alpha=32'dir.",
-    "QLoRA (4-bit NF4 + Double Quantization) ile 0.6B–8B modeller ücretsiz 16 GB Colab T4'te 0 TL'ye fine-tune edilebilir; Unsloth ise aynı TRL hattını ~2× hızlandırır.",
-    "SFT'de 1.000 temiz, tutarlı altın örnek 50.000 gürültülü örnekten iyidir; eğitim bitince my-slm-sft adaptörünü ister merge_and_unload() ile birleştirin ister Bölüm 5'te hizalayın."
+    "QLoRA (4-bit NF4 + double quantization) ile 0.6B–8B modeller ücretsiz 16 GB Colab T4'te 0 TL'ye fine-tune edilebilir; Unsloth ise aynı TRL hattını ~2× hızlandırır.",
+    "SFT'de 1.000 temiz, tutarlı altın örnek 50.000 gürültülü örnekten iyidir; eğitim bitince my-slm-sft adapter'ını ister merge_and_unload() ile birleştirin ister Bölüm 5'te preference alignment ile bir üst seviyeye taşıyın."
   ]
 };

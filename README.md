@@ -1,24 +1,25 @@
 # Enterprise SLM Academy — Standalone Self-Learning Course Site
 
-Tamamen bağımsız, statik (sıfır build gerektiren) interaktif eğitim platformu.
-Tarayıcı `localStorage` kalıcılığı, JSON yedekleme/geri yükleme, 11 etkileşimli bileşen, 9 bölüm ve 8 indirilebilir Google Colab `.ipynb` defteri içerir.
+Tamamen bağımsız, statik (sıfır build gerektiren) interaktif Enterprise SLM eğitim platformu.
+Tarayıcı `localStorage` + `here.now` Site Data cloud sync, JSON backup/restore, 12 interaktif widget, 9 ana bölüm (Bölüm 00–08) + 2 ön koşul eki (Appendix A: Essential Python, Appendix B: PyTorch Essentials) ve 10 runnable Google Colab `.ipynb` notebook içerir.
+
+- **Canlı Site (`here.now`):** https://dusty-mortar-4wc2.here.now/
+- **GitHub Repository:** https://github.com/ersiner/enterprise-slm-academy
 
 ## Yerel Önizleme
 
 ```bash
-cd /home/antigravity/enterprise-slm-academy
 python3 -m http.server 8080
 ```
 
 Tarayıcıda `http://localhost:8080` adresini açın. (Klasik `<script>` mimarisi sayesinde doğrudan `index.html` dosyasını çift tıklayarak da açabilirsiniz.)
 
-## `here.now` Üzerinde Yayınlama
+## `here.now` Üzerinde Yayınlama & Site Data Persistence
 
-Bu klasör %100 statik dosyalardan (`index.html`, `assets/*`, `data/*`, `notebooks/*`) oluştuğu için doğrudan `here.now` üzerinde yayınlanmaya hazırdır:
+Bu klasör %100 statik dosyalardan (`index.html`, `assets/*`, `data/*`, `notebooks/*`, `.herenow/data.json`) oluşur:
 
-1. Yayınlanacak klasör: `/home/antigravity/enterprise-slm-academy`
-2. İçerideki `notebooks/*.ipynb` dosyaları statik dosya olarak sunulur; öğrenciler her bölümün **Colab & Tooling Labı** sekmesinden tek tıkla indirebilir veya hücreleri panoya kopyalayabilir.
-3. Öğrenci ilerlemesi (tamamlanan bölümler, quiz yanıtları, lab kontrol listeleri, kişisel notlar ve tema) tarayıcı `localStorage` alanında otomatik saklanır; üst çubuktaki **İlerleme** penceresinden JSON yedek alınabilir veya isteğe bağlı bir uzak JSON PUT endpoint'i (ör. `here.now` Drive) bağlanabilir.
+1. `notebooks/*.ipynb` dosyaları hem statik olarak sunulur hem de her bölümün **Colab & Tooling Lab** sekmesinden tek tıkla Google Colab'de açılabilir veya indirilebilir.
+2. Öğrenci ilerlemesi (tamamlanan bölümler, quiz cevapları, lab checklist'leri, kişisel notlar ve tema) tarayıcı `localStorage` alanında otomatik saklanır; üst çubuktaki **İlerleme** penceresinden JSON backup alınabilir veya native **`here.now` Site Data** (`learner_progress` collection) ile cihazlar arası cloud sync yapılabilir.
 
 ## Otomatik Doğrulama
 

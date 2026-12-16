@@ -1,20 +1,40 @@
 /* Client-Side State & Dual Persistence Engine
  * Layer 1: Instant browser localStorage (works offline, file://, and on here.now).
  * Layer 2: Native here.now Site Data cloud persistence (./.herenow/data/learner_progress)
- *          for cross-device progress sync using a personal Sync Record ID (rec_...).
+ *          for cross-device progress sync using a personal Sync Code (rec_...).
  */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "enterprise_slm_academy_state_v1";
   const HERENOW_COLLECTION_URL = "./.herenow/data/learner_progress";
-  const MAX_CLOUD_JSON_CHARS = 13800;
+  const MAX_CLOUD_JSON_BYTES = 14000;
+
+  function getAllModuleIds() {
+    const meta = window.SLM_COURSE_META || {};
+    const chs = Array.isArray(meta.chapterOrder)
+      ? meta.chapterOrder
+      : ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08"];
+    const apps = Array.isArray(meta.appendixOrder) ? meta.appendixOrder : ["appA", "appB"];
+    return chs.concat(apps);
+  }
+
+  function utf8ByteLength(str) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(str).length;
+    }
+    try {
+      return unescape(encodeURIComponent(str)).length;
+    } catch (_e) {
+      return str.length * 2;
+    }
+  }
 
   function defaultState() {
     return {
       schemaVersion: 1,
       theme: "light", // "light" | "dark"
-      activeRoute: "home", // "home" | "ch00".."ch08" | "datasets" | "glossary"
+      activeRoute: "home", // "home" | "ch00".."ch08" | "appA" | "appB" | "datasets" | "glossary"
       activeChapterTabs: {}, // { ch01: "learn" | "lab" | "practice" }
       completedChapters: {}, // { ch00: true }
       quizAnswers: {}, // { "ch01:ex-1": { selectedIndex: 2, isCorrect: true, attempts: 1 } }
@@ -42,15 +62,13 @@
 
     base.theme = raw.theme === "dark" ? "dark" : "light";
 
-    const validRoutes = new Set(
-      ["home", "datasets", "glossary"].concat(
-        (window.SLM_COURSE_META && window.SLM_COURSE_META.chapterOrder) ||
-          ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08"]
-      )
-    );
+    const allMods = getAllModuleIds();
+    const validRoutes = new Set(["home", "datasets", "glossary"].concat(allMods));
+    const validModSet = new Set(allMods);
+
     base.activeRoute = validRoutes.has(raw.activeRoute) ? raw.activeRoute : "home";
     base.lastVisitedChapter =
-      typeof raw.lastVisitedChapter === "string" && raw.lastVisitedChapter.startsWith("ch") && validRoutes.has(raw.lastVisitedChapter)
+      typeof raw.lastVisitedChapter === "string" && validModSet.has(raw.lastVisitedChapter)
         ? raw.lastVisitedChapter
         : "ch00";
 
@@ -84,11 +102,11 @@
     if (isPlainObject(raw.quizAnswers)) {
       Object.keys(raw.quizAnswers).forEach(function (k) {
         const entry = raw.quizAnswers[k];
-        if (isPlainObject(entry) && typeof entry.selectedIndex === "number") {
+        if (isPlainObject(entry) && Number.isInteger(entry.selectedIndex) && entry.selectedIndex >= 0) {
           base.quizAnswers[k] = {
             selectedIndex: entry.selectedIndex,
             isCorrect: Boolean(entry.isCorrect),
-            attempts: typeof entry.attempts === "number" ? entry.attempts : 1,
+            attempts: Number.isInteger(entry.attempts) && entry.attempts > 0 ? entry.attempts : 1,
             answeredAt: typeof entry.answeredAt === "string" ? entry.answeredAt : new Date().toISOString()
           };
         }
@@ -171,11 +189,19 @@
   const listeners = new Set();
   let autoSyncTimer = null;
 
+  function cancelPendingAutoSync() {
+    if (autoSyncTimer) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = null;
+    }
+  }
+
   function scheduleAutoSync() {
     if (!state.cloudSync || !state.cloudSync.autoSync || !state.cloudSync.recordId) return;
     if (window.location.protocol === "file:") return;
-    clearTimeout(autoSyncTimer);
+    cancelPendingAutoSync();
     autoSyncTimer = setTimeout(function () {
+      autoSyncTimer = null;
       window.SLMState.syncToHereNow().catch(function () {
         // silent background retry; user sees lastSyncedAt in modal
       });
@@ -194,33 +220,45 @@
     if (!skipAutoSync) scheduleAutoSync();
   }
 
+  /* Guarantee valid UTF-8 JSON within here.now 16 KB record cap — NEVER slice raw JSON */
   function buildPortablePayload() {
-    const clone = Object.assign({}, state);
+    const clone = Object.assign({}, state, { notes: Object.assign({}, state.notes || {}) });
     delete clone.cloudSync;
-    const raw = JSON.stringify(clone);
-    if (raw.length <= MAX_CLOUD_JSON_CHARS) return raw;
-    // Trim very long notes gracefully if near here.now 16 KB record cap
-    const trimmedNotes = {};
-    Object.keys(clone.notes || {}).forEach(function (k) {
-      trimmedNotes[k] = String(clone.notes[k]).slice(0, 900);
-    });
-    clone.notes = trimmedNotes;
-    return JSON.stringify(clone).slice(0, MAX_CLOUD_JSON_CHARS);
+
+    let serialized = JSON.stringify(clone);
+    if (utf8ByteLength(serialized) <= MAX_CLOUD_JSON_BYTES) return serialized;
+
+    const caps = [800, 450, 220, 100, 0];
+    for (let i = 0; i < caps.length; i++) {
+      const limit = caps[i];
+      const nextNotes = {};
+      Object.keys(clone.notes).forEach(function (k) {
+        if (limit > 0) {
+          const v = String(clone.notes[k] || "");
+          nextNotes[k] = v.length > limit ? v.slice(0, limit) + "…" : v;
+        }
+      });
+      clone.notes = nextNotes;
+      serialized = JSON.stringify(clone);
+      if (utf8ByteLength(serialized) <= MAX_CLOUD_JSON_BYTES) return serialized;
+    }
+
+    throw new Error("İlerleme kaydı Cloud Sync boyut sınırını (14 KB) aşıyor. Lütfen JSON Backup indirin.");
   }
 
   function formatSiteDataError(status, body) {
     const code = (body && body.code) || "unknown_error";
     if (status === 403 && code === "account_required") {
-      return "Site henüz anonim modda (403 account_required). Siteyi ücretsiz here.now hesabınıza eklediğinizde (Claim URL ile 1 tık) Site Data bulut kaydı otomatik aktif olur.";
+      return "Site henüz anonim modda (403 account_required). Siteyi ücretsiz here.now hesabınıza bağladığınızda Site Data Cloud Sync otomatik aktif olur.";
     }
     if (status === 404 && code === "collection_disabled") {
-      return "Site Data koleksiyonu bu sunucuda aktif değil (404 collection_disabled). Bu özellik here.now üzerinde barındırılan sahiplenilmiş sitede çalışır.";
+      return "Site Data collection bu sunucuda aktif değil (404 collection_disabled). Bu özellik yalnızca here.now hesabınıza bağlı (claimed) yayında çalışır.";
     }
     if (status === 404 && code === "record_not_found") {
-      return "Bu Senkronizasyon Kodu ile kayıt bulunamadı (404 record_not_found). Kodu kontrol edin.";
+      return "Bu Sync Code ile kayıt bulunamadı (404 record_not_found). Kodu kontrol edin.";
     }
     if (status === 429) {
-      return "Saatlik yazma sınırına ulaşıldı (429 rate_limit_exceeded). Bir süre sonra tekrar deneyin.";
+      return "Saatlik write rate limit'ine ulaşıldı (429 rate_limit_exceeded). Bir süre sonra tekrar deneyin.";
     }
     if (status === 503) {
       const wait = (body && body.retry_after) || 5;
@@ -230,6 +268,17 @@
       return "here.now Site Data yerel statik önizlemede devre dışıdır (HTTP " + status + "); canlı here.now adresinde çalışır. Yerel localStorage kaydınız güvende.";
     }
     return "here.now Site Data hatası (HTTP " + status + " / " + code + "): " + ((body && body.message) || "İstek başarısız.");
+  }
+
+  async function safeFetch(url, opts) {
+    if (window.location.protocol === "file:") {
+      throw new Error("here.now Cloud Sync yerel dosya görünümünde (file://) çalışmaz; canlı here.now adresini kullanın veya JSON Backup alın.");
+    }
+    try {
+      return await fetch(url, opts);
+    } catch (_err) {
+      throw new Error("Sunucuya bağlanılamadı (çevrimdışı veya ağ hatası). Yerel localStorage kaydınız güvende.");
+    }
   }
 
   window.SLMState = {
@@ -252,7 +301,8 @@
 
     setRoute: function (route) {
       state.activeRoute = route;
-      if (route && route.startsWith("ch")) {
+      const validModSet = new Set(getAllModuleIds());
+      if (route && validModSet.has(route)) {
         state.lastVisitedChapter = route;
       }
       notify(true);
@@ -341,35 +391,48 @@
     },
 
     getProgressStats: function () {
-      const order = (window.SLM_COURSE_META && window.SLM_COURSE_META.chapterOrder) || [];
+      const meta = window.SLM_COURSE_META || {};
+      const coreOrder = meta.chapterOrder || [];
+      const appOrder = meta.appendixOrder || [];
+      const allOrder = coreOrder.concat(appOrder);
       const chapters = window.SLM_CHAPTERS || {};
-      let completedCount = 0;
+
+      let completedCore = 0;
+      let completedAppendices = 0;
       let totalExercises = 0;
       let correctExercises = 0;
       let totalLabItems = 0;
       let checkedLabItems = 0;
 
-      order.forEach(function (chId) {
-        if (state.completedChapters[chId]) completedCount++;
-        const ch = chapters[chId];
+      coreOrder.forEach(function (chId) {
+        if (state.completedChapters[chId]) completedCore++;
+      });
+      appOrder.forEach(function (appId) {
+        if (state.completedChapters[appId]) completedAppendices++;
+      });
+
+      allOrder.forEach(function (modId) {
+        const ch = chapters[modId];
         if (!ch) return;
         (ch.exercises || []).forEach(function (ex) {
           totalExercises++;
-          const ans = state.quizAnswers[chId + ":" + ex.id];
+          const ans = state.quizAnswers[modId + ":" + ex.id];
           if (ans && ans.isCorrect) correctExercises++;
         });
         if (ch.colabLab && Array.isArray(ch.colabLab.checklist)) {
           ch.colabLab.checklist.forEach(function (item) {
             totalLabItems++;
-            if (state.labChecklists[chId + ":" + item.id]) checkedLabItems++;
+            if (state.labChecklists[modId + ":" + item.id]) checkedLabItems++;
           });
         }
       });
 
-      const pct = order.length ? Math.round((completedCount / order.length) * 100) : 0;
+      const pct = coreOrder.length ? Math.round((completedCore / coreOrder.length) * 100) : 0;
       return {
-        totalChapters: order.length,
-        completedChapters: completedCount,
+        totalChapters: coreOrder.length,
+        completedChapters: completedCore,
+        totalAppendices: appOrder.length,
+        completedAppendices: completedAppendices,
         percent: pct,
         totalExercises: totalExercises,
         correctExercises: correctExercises,
@@ -400,9 +463,10 @@
     },
 
     importJSON: function (jsonString) {
+      cancelPendingAutoSync();
       const parsed = JSON.parse(jsonString);
       if (!isPlainObject(parsed) || typeof parsed.schemaVersion !== "number") {
-        throw new Error("Geçersiz yedek dosyası formatı.");
+        throw new Error("Geçersiz JSON Backup dosyası formatı.");
       }
       state = sanitizeState(parsed);
       document.documentElement.setAttribute("data-theme", state.theme);
@@ -411,6 +475,7 @@
     },
 
     resetAll: function () {
+      cancelPendingAutoSync();
       adapter.clear();
       state = defaultState();
       document.documentElement.setAttribute("data-theme", state.theme);
@@ -441,14 +506,13 @@
       let body = null;
 
       if (existingId) {
-        res = await fetch(HERENOW_COLLECTION_URL + "/" + encodeURIComponent(existingId), {
+        res = await safeFetch(HERENOW_COLLECTION_URL + "/" + encodeURIComponent(existingId), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(recordBody)
         });
         body = await res.json().catch(function () { return null; });
         if (res.status === 404 && body && body.code === "record_not_found") {
-          // Record was deleted remotely; create fresh record
           state.cloudSync.recordId = "";
         } else if (!res.ok) {
           throw new Error(formatSiteDataError(res.status, body));
@@ -459,7 +523,7 @@
         }
       }
 
-      res = await fetch(HERENOW_COLLECTION_URL, {
+      res = await safeFetch(HERENOW_COLLECTION_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -472,7 +536,7 @@
         throw new Error(formatSiteDataError(res.status, body));
       }
       const newId = body && body.record && body.record.id;
-      if (!newId) throw new Error("Sunucudan geçerli kayıt ID alınamadı.");
+      if (!newId) throw new Error("Sunucudan geçerli Sync Code alınamadı.");
       state.cloudSync.recordId = newId;
       state.cloudSync.lastSyncedAt = new Date().toISOString();
       notify(true);
@@ -480,11 +544,12 @@
     },
 
     loadFromHereNow: async function (recordId) {
+      cancelPendingAutoSync();
       const cleanId = String(recordId || "").trim();
       if (!/^[a-zA-Z0-9_-]{4,80}$/.test(cleanId)) {
-        throw new Error("Geçerli bir Senkronizasyon Kodu girin (örn. rec_...).");
+        throw new Error("Geçerli bir Sync Code girin (ör. rec_...).");
       }
-      const res = await fetch(HERENOW_COLLECTION_URL + "/" + encodeURIComponent(cleanId), {
+      const res = await safeFetch(HERENOW_COLLECTION_URL + "/" + encodeURIComponent(cleanId), {
         method: "GET",
         headers: { Accept: "application/json" }
       });
@@ -495,7 +560,12 @@
       const rec = body && body.record;
       const payloadStr = rec && rec.data && rec.data.state_json;
       if (!payloadStr) throw new Error("Kayıtta ilerleme verisi bulunamadı.");
-      const parsed = JSON.parse(payloadStr);
+      let parsed;
+      try {
+        parsed = JSON.parse(payloadStr);
+      } catch (_e) {
+        throw new Error("Sunucudaki ilerleme verisi bozuk veya okunamadı.");
+      }
       const next = sanitizeState(parsed);
       next.cloudSync = {
         recordId: cleanId,

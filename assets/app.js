@@ -6,6 +6,7 @@
   const $$ = function (sel, root) { return Array.from((root || document).querySelectorAll(sel)); };
 
   let lastFocusBeforeModal = null;
+  let pendingGlossaryQuery = "";
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -24,12 +25,40 @@
     return out;
   }
 
+  /* Strip ONLY safe inline HTML tags so special tokens like <|im_start|> or <think> remain searchable */
   function stripTags(str) {
-    return String(str || "").replace(/<[^>]+>/g, " ");
+    return String(str || "").replace(/<\/?(strong|em|code|br\s*\/?)>/gi, " ");
   }
 
   function trLower(str) {
     return String(str || "").toLocaleLowerCase("tr-TR");
+  }
+
+  function getAllModuleIds() {
+    const meta = window.SLM_COURSE_META || {};
+    return (meta.chapterOrder || []).concat(meta.appendixOrder || []);
+  }
+
+  function isAppendixModule(ch) {
+    return Boolean(ch && (ch.kind === "appendix" || String(ch.id || "").startsWith("app")));
+  }
+
+  function moduleShortBadge(ch) {
+    if (!ch) return "";
+    if (isAppendixModule(ch)) return ch.badgeLabel || ("EK " + (ch.code || ""));
+    return String(ch.number).padStart(2, "0");
+  }
+
+  function moduleKickerLabel(ch) {
+    if (!ch) return "";
+    if (isAppendixModule(ch)) return "APPENDIX " + (ch.code || "");
+    return "BÖLÜM " + String(ch.number).padStart(2, "0");
+  }
+
+  function moduleShortRef(ch) {
+    if (!ch) return "";
+    if (isAppendixModule(ch)) return "Appendix " + (ch.code || "");
+    return "Bölüm " + String(ch.number).padStart(2, "0");
   }
 
   let toastTimer = null;
@@ -45,13 +74,20 @@
   }
 
   window.SLMCopyText = function (text, buttonEl, customToast) {
-    const done = function () {
+    const done = function (ok) {
+      if (!ok) {
+        showToast("Kopyalama desteklenmedi — metni elle seçip kopyalayabilirsiniz.");
+        return;
+      }
       if (buttonEl) {
-        const orig = buttonEl.getAttribute("data-orig-label") || buttonEl.textContent;
-        buttonEl.setAttribute("data-orig-label", orig);
+        if (!buttonEl.hasAttribute("data-orig-label")) {
+          buttonEl.setAttribute("data-orig-label", buttonEl.textContent);
+        }
+        const orig = buttonEl.getAttribute("data-orig-label");
+        clearTimeout(buttonEl._copyTimer);
         buttonEl.textContent = "Kopyalandı ✓";
         buttonEl.classList.add("copied");
-        setTimeout(function () {
+        buttonEl._copyTimer = setTimeout(function () {
           buttonEl.textContent = orig;
           buttonEl.classList.remove("copied");
         }, 1600);
@@ -60,13 +96,11 @@
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () {
-        fallbackCopy(text);
-        done();
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () {
+        done(fallbackCopy(text));
       });
     } else {
-      fallbackCopy(text);
-      done();
+      done(fallbackCopy(text));
     }
   };
 
@@ -77,8 +111,10 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); } catch (_e) {}
+    let ok = false;
+    try { ok = Boolean(document.execCommand("copy")); } catch (_e) { ok = false; }
     document.body.removeChild(ta);
+    return ok;
   }
 
   function setMobileSidebarOpen(isOpen) {
@@ -94,22 +130,49 @@
     setMobileSidebarOpen(false);
   }
 
-  function closeModals() {
+  function getOpenModal() {
+    const s = $("#search-modal");
+    if (s && s.classList.contains("open")) return s;
+    const y = $("#sync-modal");
+    if (y && y.classList.contains("open")) return y;
+    return null;
+  }
+
+  function closeModals(opts) {
+    const restoreFocus = !(opts && opts.skipFocusRestore);
     const s = $("#search-modal");
     const y = $("#sync-modal");
     const wasOpen = (s && s.classList.contains("open")) || (y && y.classList.contains("open"));
     if (s) s.classList.remove("open");
     if (y) y.classList.remove("open");
-    if (wasOpen && lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
+    if (wasOpen && restoreFocus && lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
       lastFocusBeforeModal.focus();
       lastFocusBeforeModal = null;
     }
   }
 
+  function flushActiveNoteIfAny() {
+    const notesEl = $("#chapter-notes-input");
+    if (!notesEl) return;
+    const route = window.SLMState.get().activeRoute;
+    if (route && (window.SLM_CHAPTERS || {})[route]) {
+      if (notesEl._saveTimer) {
+        clearTimeout(notesEl._saveTimer);
+        notesEl._saveTimer = null;
+      }
+      if (notesEl.value !== window.SLMState.getNote(route)) {
+        window.SLMState.setNote(route, notesEl.value);
+      }
+    }
+  }
+
   function navigateTo(route, opts) {
     const options = opts || {};
-    const validRoutes = new Set(["home", "datasets", "glossary"].concat(window.SLM_COURSE_META.chapterOrder));
+    flushActiveNoteIfAny();
+    const validRoutes = new Set(["home", "datasets", "glossary"].concat(getAllModuleIds()));
     const target = validRoutes.has(route) ? route : "home";
+    pendingGlossaryQuery = target === "glossary" && options.glossaryQuery ? String(options.glossaryQuery) : "";
+
     window.SLMState.setRoute(target);
     if (!options.fromHash && window.location.hash !== "#" + target) {
       try {
@@ -126,7 +189,7 @@
         if (targetSec) targetSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 40);
     } else if (!options.preserveScroll) {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     }
   }
 
@@ -138,9 +201,11 @@
     const pctEl = $("#topbar-progress-pct");
     const countEl = $("#topbar-progress-count");
     const fillEl = $("#topbar-progress-fill");
+    const trackEl = $("#topbar-progress-track");
     if (pctEl) pctEl.textContent = "%" + stats.percent;
     if (countEl) countEl.textContent = stats.completedChapters + " / " + stats.totalChapters + " bölüm";
     if (fillEl) fillEl.style.width = stats.percent + "%";
+    if (trackEl) trackEl.setAttribute("aria-valuenow", String(stats.percent));
 
     const themeBtn = $("#btn-theme");
     if (themeBtn) {
@@ -150,7 +215,9 @@
     const nav = $("#sidebar-nav");
     if (!nav) return;
 
-    const order = window.SLM_COURSE_META.chapterOrder;
+    const meta = window.SLM_COURSE_META;
+    const order = meta.chapterOrder || [];
+    const appOrder = meta.appendixOrder || [];
     const chapters = window.SLM_CHAPTERS || {};
 
     let html = `
@@ -165,31 +232,31 @@
       <button type="button" class="nav-item ${state.activeRoute === "datasets" ? "active" : ""}" data-nav="datasets">
         <span class="nav-badge">DB</span>
         <span class="nav-body">
-          <span class="nav-title">Veri Setleri &amp; Açık Modeller</span>
-          <span class="nav-meta">${window.SLM_COURSE_META.datasetsCatalog.length} veri seti · ${window.SLM_COURSE_META.openModelsCatalog.length} SLM</span>
+          <span class="nav-title">Datasets &amp; Open Models</span>
+          <span class="nav-meta">${meta.datasetsCatalog.length} dataset · ${meta.openModelsCatalog.length} SLM</span>
         </span>
       </button>
       <button type="button" class="nav-item ${state.activeRoute === "glossary" ? "active" : ""}" data-nav="glossary">
         <span class="nav-badge">Aa</span>
         <span class="nav-body">
-          <span class="nav-title">Terimler Sözlüğü</span>
-          <span class="nav-meta">${window.SLM_COURSE_META.glossary.length} temel kavram</span>
+          <span class="nav-title">SLM Glossary</span>
+          <span class="nav-meta">${meta.glossary.length} teknik terim</span>
         </span>
       </button>
-      <div class="sidebar-section-label" style="margin-top:0.5rem">Müfredat (9 Bölüm)</div>
+      <div class="sidebar-section-label" style="margin-top:0.5rem">Müfredat (${order.length} Bölüm)</div>
     `;
 
-    order.forEach(function (chId) {
-      const ch = chapters[chId];
-      if (!ch) return;
-      const done = window.SLMState.isChapterComplete(chId);
-      const chStats = window.SLMState.getChapterStats(chId);
-      const isAct = state.activeRoute === chId;
-      const badge = done ? "✓" : String(ch.number).padStart(2, "0");
-      const bm = state.bookmarks[chId] ? " ★" : "";
-      html += `
-        <button type="button" class="nav-item ${isAct ? "active" : ""} ${done ? "completed" : ""}" data-nav="${esc(chId)}">
-          <span class="nav-badge">${badge}</span>
+    function renderNavModule(modId) {
+      const ch = chapters[modId];
+      if (!ch) return "";
+      const done = window.SLMState.isChapterComplete(modId);
+      const chStats = window.SLMState.getChapterStats(modId);
+      const isAct = state.activeRoute === modId;
+      const badge = done ? "✓" : moduleShortBadge(ch);
+      const bm = state.bookmarks[modId] ? " ★" : "";
+      return `
+        <button type="button" class="nav-item ${isAct ? "active" : ""} ${done ? "completed" : ""}" data-nav="${esc(modId)}">
+          <span class="nav-badge">${esc(badge)}</span>
           <span class="nav-body">
             <span class="nav-title">${esc(ch.title)}${bm}</span>
             <span class="nav-meta">
@@ -200,7 +267,14 @@
           </span>
         </button>
       `;
-    });
+    }
+
+    order.forEach(function (chId) { html += renderNavModule(chId); });
+
+    if (appOrder.length) {
+      html += `<div class="sidebar-section-label" style="margin-top:0.65rem">Appendices · Ön Koşullar (${appOrder.length})</div>`;
+      appOrder.forEach(function (appId) { html += renderNavModule(appId); });
+    }
 
     nav.innerHTML = html;
     $$("[data-nav]", nav).forEach(function (btn) {
@@ -216,8 +290,10 @@
     const stats = window.SLMState.getProgressStats();
     const state = window.SLMState.get();
     const chapters = window.SLM_CHAPTERS || {};
+    const order = meta.chapterOrder || [];
+    const appOrder = meta.appendixOrder || [];
 
-    const nextChapterId = meta.chapterOrder.find(function (id) {
+    const nextChapterId = order.find(function (id) {
       return !window.SLMState.isChapterComplete(id);
     }) || state.lastVisitedChapter || "ch00";
     const resumeCh = chapters[nextChapterId] || chapters["ch00"];
@@ -227,23 +303,22 @@
     if (allDone) {
       ctaLabel = "Tüm Bölümler Tamamlandı — Bölüm 08'i İncele";
     } else if (stats.completedChapters > 0 && resumeCh) {
-      ctaLabel = "Devam Et: Bölüm " + String(resumeCh.number).padStart(2, "0") + " →";
+      ctaLabel = "Devam Et: " + moduleShortRef(resumeCh) + " →";
     }
 
     const r = 38;
     const circ = 2 * Math.PI * r;
     const offset = circ * (1 - stats.percent / 100);
 
-    let cardsHtml = "";
-    meta.chapterOrder.forEach(function (chId) {
-      const ch = chapters[chId];
-      if (!ch) return;
-      const done = window.SLMState.isChapterComplete(chId);
-      const st = window.SLMState.getChapterStats(chId);
-      cardsHtml += `
-        <button type="button" class="chapter-card" data-open-ch="${esc(chId)}">
+    function buildModuleCard(modId) {
+      const ch = chapters[modId];
+      if (!ch) return "";
+      const done = window.SLMState.isChapterComplete(modId);
+      const st = window.SLMState.getChapterStats(modId);
+      return `
+        <button type="button" class="chapter-card" data-open-ch="${esc(modId)}">
           <div class="chapter-card-head">
-            <span class="chapter-num-tag">BÖLÜM ${String(ch.number).padStart(2, "0")}</span>
+            <span class="chapter-num-tag">${esc(moduleKickerLabel(ch))}</span>
             <span class="status-pill ${done ? "done" : ""}">${done ? "Tamamlandı ✓" : esc(ch.difficulty)}</span>
           </div>
           <div class="chapter-card-title">${esc(ch.title)}</div>
@@ -254,7 +329,10 @@
           </div>
         </button>
       `;
-    });
+    }
+
+    const cardsHtml = order.map(buildModuleCard).join("");
+    const appendixCardsHtml = appOrder.map(buildModuleCard).join("");
 
     const guideHtml = meta.colabQuickGuide.map(function (g) {
       return `
@@ -268,18 +346,18 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kendi Hızında Uygulamalı Eğitim · 9 Bölüm · Google Colab</div>
+          <div class="hero-eyebrow">Self-Paced Pratik Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.subtitle)}</h1>
               <p class="lead">${esc(meta.tagline)}</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-hero-resume">${esc(ctaLabel)}</button>
-                <button type="button" class="btn" id="btn-hero-datasets">Veri Setleri &amp; Colab Rehberi</button>
+                <button type="button" class="btn" id="btn-hero-datasets">Datasets &amp; Open Models</button>
               </div>
             </div>
             <div class="progress-ring-box" aria-label="Kurs ilerleme yüzdesi">
-              <svg class="ring-svg" viewBox="0 0 92 92">
+              <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
                 <circle class="ring-bg" cx="46" cy="46" r="${r}"></circle>
                 <circle class="ring-fg" cx="46" cy="46" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
               </svg>
@@ -292,11 +370,11 @@
         <section class="stats-strip" aria-label="İlerleme istatistikleri">
           <div class="stat-card">
             <div class="stat-value">${stats.completedChapters} / ${stats.totalChapters}</div>
-            <div class="stat-label">Tamamlanan Bölüm</div>
+            <div class="stat-label">Tamamlanan Ana Bölüm${stats.totalAppendices ? " (+" + stats.completedAppendices + "/" + stats.totalAppendices + " Ek)" : ""}</div>
           </div>
           <div class="stat-card">
             <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises}</div>
-            <div class="stat-label">Doğru Yanıtlanan Alıştırma</div>
+            <div class="stat-label">Doğru Yanıtlanan Quiz</div>
           </div>
           <div class="stat-card">
             <div class="stat-value">${stats.checkedLabItems} / ${stats.totalLabItems}</div>
@@ -304,9 +382,17 @@
           </div>
         </section>
 
+        ${appendixCardsHtml ? `
+          <section style="margin-bottom:2.25rem">
+            <h2>Ön Koşul Ekleri (Appendices — Opsiyonel Başlangıç)</h2>
+            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana müfredattaki %100 ilerleme puanınızı engellemez.</p>
+            <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
+          </section>
+        ` : ""}
+
         <section style="margin-bottom:2.25rem">
-          <h2>Eğitim Müfredatı</h2>
-          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Her bölümde sezgisel anlatım, etkileşimli araç, kopyala-yapıştır Colab labı (8 pratik bölümde indirilebilir <code>.ipynb</code> defteri) ve tarayıcınızda saklanan alıştırmalar bulunur.</p>
+          <h2>Eğitim Müfredatı (${order.length} Bölüm)</h2>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Her bölümde sade ve pratik anlatım, interaktif widget, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
           <div class="roadmap-grid">${cardsHtml}</div>
         </section>
 
@@ -330,7 +416,7 @@
     });
   }
 
-  /* ==================== CHAPTER VIEW ==================== */
+  /* ==================== CHAPTER / APPENDIX VIEW ==================== */
   function renderChapter(root, chapterId) {
     const ch = (window.SLM_CHAPTERS || {})[chapterId];
     if (!ch) {
@@ -357,59 +443,61 @@
       bodyHtml = buildPracticeTabHtml(ch);
     }
 
+    const activeTabId = "tab-btn-" + activeTab;
+
     root.innerHTML = `
       <article class="page-container">
         <header class="chapter-header">
           <div class="chapter-kicker">
-            <span class="chapter-num-tag">BÖLÜM ${String(ch.number).padStart(2, "0")}</span>
+            <span class="chapter-num-tag">${esc(moduleKickerLabel(ch))}</span>
             <span>${esc(ch.duration)}</span>
             <span>·</span>
             <span>${esc(ch.difficulty)}</span>
             ${tagsHtml}
-            <button type="button" class="btn btn-sm" id="btn-bookmark" style="margin-left:auto">
-              ${bookmarked ? "★ Kayıtlı" : "☆ Yer İmi"}
+            <button type="button" class="btn btn-sm" id="btn-bookmark" aria-pressed="${bookmarked}" style="margin-left:auto">
+              ${bookmarked ? "★ Yer İminde" : "☆ Yer İmi"}
             </button>
           </div>
           <h1>${esc(ch.title)}</h1>
           <p class="lead">${esc(ch.subtitle)}</p>
           ${ch.bridgeFromPrev && prevCh ? `
             <div class="bridge-banner">
-              <strong>Önceki Bölümden Bağlantı (<a href="#${esc(prevCh.id)}" data-jump-ch="${esc(prevCh.id)}">Bölüm ${String(prevCh.number).padStart(2, "0")}</a>):</strong>
+              <strong>Önceki Bölümden Bağlantı (<a href="#${esc(prevCh.id)}" data-jump-ch="${esc(prevCh.id)}">${esc(moduleShortRef(prevCh))}</a>):</strong>
               ${safeInlineHtml(ch.bridgeFromPrev)}
             </div>
           ` : ""}
         </header>
 
         <div class="chapter-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="${activeTab === "learn"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "learn" ? "active" : ""}" data-ch-tab="learn">
+          <button type="button" role="tab" id="tab-btn-learn" aria-selected="${activeTab === "learn"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "learn" ? "active" : ""}" data-ch-tab="learn">
             1. Ders &amp; Kavramlar <span class="tab-count">${(ch.sections || []).length}</span>
           </button>
-          <button type="button" role="tab" aria-selected="${activeTab === "lab"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "lab" ? "active" : ""}" data-ch-tab="lab">
-            2. Colab &amp; Tooling Labı <span class="tab-count" id="tab-count-lab">${chStats.doneLab}/${chStats.totalLab}</span>
+          <button type="button" role="tab" id="tab-btn-lab" aria-selected="${activeTab === "lab"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "lab" ? "active" : ""}" data-ch-tab="lab">
+            2. Colab &amp; Tooling Lab <span class="tab-count" id="tab-count-lab">${chStats.doneLab}/${chStats.totalLab}</span>
           </button>
-          <button type="button" role="tab" aria-selected="${activeTab === "practice"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "practice" ? "active" : ""}" data-ch-tab="practice">
-            3. Alıştırmalar &amp; Notlar <span class="tab-count" id="tab-count-practice">${chStats.correctEx}/${chStats.totalEx}</span>
+          <button type="button" role="tab" id="tab-btn-practice" aria-selected="${activeTab === "practice"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "practice" ? "active" : ""}" data-ch-tab="practice">
+            3. Quiz &amp; Notlar <span class="tab-count" id="tab-count-practice">${chStats.correctEx}/${chStats.totalEx}</span>
           </button>
         </div>
 
-        <div id="chapter-tab-content" role="tabpanel">${bodyHtml}</div>
+        <div id="chapter-tab-content" role="tabpanel" aria-labelledby="${esc(activeTabId)}">${bodyHtml}</div>
 
         ${ch.bridgeToNext && nextCh ? `
           <div class="bridge-banner" style="margin-top:2rem">
-            <strong>Sonraki Bölüme Köprü (<a href="#${esc(nextCh.id)}" data-jump-ch="${esc(nextCh.id)}">Bölüm ${String(nextCh.number).padStart(2, "0")}: ${esc(nextCh.title)}</a>):</strong>
+            <strong>Sonraki Bölüme Geçiş (<a href="#${esc(nextCh.id)}" data-jump-ch="${esc(nextCh.id)}">${esc(moduleShortRef(nextCh))}: ${esc(nextCh.title)}</a>):</strong>
             ${safeInlineHtml(ch.bridgeToNext)}
           </div>
         ` : ""}
 
         <footer class="chapter-footer-nav">
           <div>
-            ${prevCh ? `<button type="button" class="btn" data-jump-ch="${esc(prevCh.id)}">← Bölüm ${String(prevCh.number).padStart(2, "0")}</button>` : `<button type="button" class="btn" data-jump-ch="home">← Ana Sayfa</button>`}
+            ${prevCh ? `<button type="button" class="btn" data-jump-ch="${esc(prevCh.id)}">← ${esc(moduleShortRef(prevCh))}</button>` : `<button type="button" class="btn" data-jump-ch="home">← Ana Sayfa</button>`}
           </div>
-          <button type="button" class="btn ${done ? "btn-success" : "btn-primary"}" id="btn-toggle-complete">
-            ${done ? "Bölüm Tamamlandı ✓" : "Bu Bölümü Tamamladım Olarak İşaretle"}
+          <button type="button" class="btn ${done ? "btn-success" : "btn-primary"}" id="btn-toggle-complete" aria-pressed="${done}">
+            ${done ? "Bölüm Tamamlandı ✓" : "Bölümü Tamamlandı Olarak İşaretle"}
           </button>
           <div>
-            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Sonraki: Bölüm ${String(nextCh.number).padStart(2, "0")} →</button>` : `<button type="button" class="btn" data-jump-ch="home">Kurs Özeti →</button>`}
+            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Sonraki: ${esc(moduleShortRef(nextCh))} →</button>` : `<button type="button" class="btn" data-jump-ch="home">Kurs Özeti →</button>`}
           </div>
         </footer>
       </article>
@@ -485,7 +573,18 @@
       return "<li>" + safeInlineHtml(k) + "</li>";
     }).join("");
 
+    const prereqBanner =
+      ch.id === "ch00" || ch.id === "ch01"
+        ? `
+          <div class="callout tip" style="margin-bottom:1.25rem">
+            <div class="callout-title">Python veya PyTorch Ön Koşuluna mı İhtiyacınız Var?</div>
+            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials</strong></a> ekine geçip geri dönebilirsiniz.</p>
+          </div>
+        `
+        : "";
+
     return `
+      ${prereqBanner}
       <div class="objectives-box">
         <h3>Bu Bölümde Neler Kazanacaksınız?</h3>
         <ul class="objectives-list">${objItems}</ul>
@@ -501,8 +600,8 @@
         <h3>Bölüm Özeti — Aklınızda Kalması Gerekenler</h3>
         <ul class="objectives-list">${takeaways}</ul>
         <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem">
-          <button type="button" class="btn btn-primary" data-ch-tab="lab">Sıradaki Adım: Colab &amp; Tooling Labı →</button>
-          <button type="button" class="btn" data-ch-tab="practice">Alıştırmalara Geç</button>
+          <button type="button" class="btn btn-primary" data-ch-tab="lab">Sıradaki Adım: Colab &amp; Tooling Lab →</button>
+          <button type="button" class="btn" data-ch-tab="practice">Quiz'e Geç</button>
         </div>
       </div>
     `;
@@ -511,13 +610,13 @@
   function buildLabTabHtml(ch) {
     const lab = ch.colabLab;
     if (!lab) {
-      return `<div class="colab-hero"><h2>Bu bölüm teorik giriş odaklıdır</h2></div>`;
+      return `<div class="colab-hero"><h2>Bu bölüm kavramsal giriş odaklıdır</h2></div>`;
     }
 
     const dsHtml = (lab.datasetsUsed || []).map(function (ds) {
       return `
         <div class="colab-meta-item">
-          <span>Veri Seti / Kaynak</span>
+          <span>Dataset / Kaynak</span>
           <a href="${esc(ds.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(ds.name)}</strong> ↗</a>
           <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:0.2rem">${esc(ds.role)}</div>
         </div>
@@ -535,8 +634,8 @@
           <p>${safeInlineHtml(cell.explanation)}</p>
           <div class="code-block" style="margin:0">
             <div class="code-header">
-              <span class="code-title">Colab Hücre ${idx + 1} · Python</span>
-              <button type="button" class="copy-btn" data-copy-cell="${idx}">Hücreyi Kopyala</button>
+              <span class="code-title">Colab Cell ${idx + 1} · Python</span>
+              <button type="button" class="copy-btn" data-copy-cell="${idx}">Cell'i Kopyala</button>
             </div>
             <pre><code>${esc(cell.code)}</code></pre>
           </div>
@@ -581,7 +680,7 @@
           <a href="${esc(colabOpenUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${lab.notebookFile ? "▶ Tek Tıkla Google Colab'de Aç ↗" : "Google Colab'i Aç ↗"}</a>
           ${lab.notebookFile ? `<a href="${esc(lab.notebookFile)}" download class="btn">⬇ Hazır .ipynb Dosyasını İndir</a>` : ""}
           ${githubNbUrl ? `<a href="${esc(githubNbUrl)}" target="_blank" rel="noopener noreferrer" class="btn">GitHub'da Gör ↗</a>` : ""}
-          <button type="button" class="btn" id="btn-copy-all-cells">Tüm Hücreleri Tek Script Olarak Kopyala</button>
+          <button type="button" class="btn" id="btn-copy-all-cells">Tüm Cell'leri Tek Script Olarak Kopyala</button>
         </div>
         <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border)">
           <h3 style="font-size:0.88rem">Colab Çalıştırma Adımları</h3>
@@ -592,10 +691,10 @@
       ${cellsHtml}
 
       <div class="checklist-box">
-        <h3>Lab Uygulama Kontrol Listesi (Tarayıcınızda Kaydedilir)</h3>
+        <h3>Lab Checklist (Tarayıcınızda Kaydedilir)</h3>
         <div style="margin-top:0.5rem">${checkHtml}</div>
         <div style="margin-top:1rem">
-          <button type="button" class="btn btn-primary" data-ch-tab="practice">Sıradaki Adım: Alıştırmalar &amp; Quiz →</button>
+          <button type="button" class="btn btn-primary" data-ch-tab="practice">Sıradaki Adım: Quiz &amp; Notlar →</button>
         </div>
       </div>
     `;
@@ -622,9 +721,10 @@
         `;
       }).join("");
 
+      const correctLabel = letters[ex.correctIndex] || String(ex.correctIndex + 1);
       const feedbackHtml = saved ? `
         <div class="quiz-feedback ${saved.isCorrect ? "correct" : "wrong"}">
-          <strong>${saved.isCorrect ? "Doğru! ✓" : "Tam değil — doğru seçenek: " + letters[ex.correctIndex]}</strong><br/>
+          <strong>${saved.isCorrect ? "Doğru! ✓" : "Tam değil — doğru seçenek: " + correctLabel}</strong><br/>
           ${safeInlineHtml(ex.explanation)}
         </div>
       ` : "";
@@ -653,31 +753,32 @@
     return `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.15rem">
         <div>
-          <h2 style="margin-bottom:0.2rem">Bölüm Alıştırmaları</h2>
+          <h2 style="margin-bottom:0.2rem">Bölüm Quiz'i</h2>
           <p style="margin:0;font-size:0.86rem;color:var(--ink-muted)">Skorunuz: <strong>${chStats.correctEx} / ${chStats.totalEx} doğru</strong> (tarayıcınızda otomatik saklanır).</p>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-reset-quiz">Bu Bölüm Testini Sıfırla</button>
+        <button type="button" class="btn btn-sm" id="btn-reset-quiz">Bu Bölüm Quiz'ini Sıfırla</button>
       </div>
 
       ${quizzesHtml}
 
       <div class="notes-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-          <h3 style="margin:0">Kişisel Çalışma Notlarım (Bölüm ${String(ch.number).padStart(2, "0")})</h3>
+          <h3 style="margin:0">Kişisel Çalışma Notlarım (${esc(moduleShortRef(ch))})</h3>
           <span id="note-save-status" style="font-size:0.76rem;color:var(--ink-muted)">Otomatik kaydedilir</span>
         </div>
-        <textarea id="chapter-notes-input" class="notes-textarea" aria-label="Bölüm çalışma notları" placeholder="Colab deney sonuçlarınızı, loss değerlerinizi, kendi veri seti fikirlerinizi buraya not alabilirsiniz...">${esc(noteText)}</textarea>
+        <textarea id="chapter-notes-input" class="notes-textarea" aria-label="Bölüm çalışma notları" placeholder="Colab deney sonuçlarınızı, loss değerlerinizi, kendi dataset fikirlerinizi buraya not alabilirsiniz...">${esc(noteText)}</textarea>
       </div>
     `;
   }
 
   function bindChapterInteractions(root, ch, activeTab) {
-    // Bookmark — update chrome + button in place so interactive widgets aren't reset!
+    // Bookmark — update chrome + button in place so interactive widgets aren't reset
     const bmBtn = $("#btn-bookmark", root);
     if (bmBtn) {
       bmBtn.addEventListener("click", function () {
         const now = window.SLMState.toggleBookmark(ch.id);
-        bmBtn.textContent = now ? "★ Kayıtlı" : "☆ Yer İmi";
+        bmBtn.textContent = now ? "★ Yer İminde" : "☆ Yer İmi";
+        bmBtn.setAttribute("aria-pressed", String(now));
         renderChrome();
         showToast(now ? "Bölüm yer imlerine eklendi." : "Yer imi kaldırıldı.");
       });
@@ -694,6 +795,7 @@
     // Sub-tabs
     $$("[data-ch-tab]", root).forEach(function (btn) {
       btn.addEventListener("click", function () {
+        flushActiveNoteIfAny();
         const nextTab = btn.getAttribute("data-ch-tab");
         window.SLMState.setChapterTab(ch.id, nextTab);
         renderAll();
@@ -701,13 +803,14 @@
       });
     });
 
-    // Complete toggle — update chrome + button in place without resetting widgets!
+    // Complete toggle — update chrome + button in place without resetting widgets
     const compBtn = $("#btn-toggle-complete", root);
     if (compBtn) {
       compBtn.addEventListener("click", function () {
         const now = window.SLMState.toggleChapterComplete(ch.id);
         compBtn.className = "btn " + (now ? "btn-success" : "btn-primary");
-        compBtn.textContent = now ? "Bölüm Tamamlandı ✓" : "Bu Bölümü Tamamladım Olarak İşaretle";
+        compBtn.textContent = now ? "Bölüm Tamamlandı ✓" : "Bölümü Tamamlandı Olarak İşaretle";
+        compBtn.setAttribute("aria-pressed", String(now));
         renderChrome();
         showToast(now ? "Tebrikler! Bölüm tamamlandı olarak kaydedildi." : "Bölüm tamamlandı işareti kaldırıldı.");
       });
@@ -733,7 +836,7 @@
         const cell = (ch.colabLab.cells || [])[idx];
         if (cell) {
           btn.addEventListener("click", function () {
-            window.SLMCopyText(cell.code, btn, "Panoya kopyalandı — Colab hücresine yapıştırabilirsiniz.");
+            window.SLMCopyText(cell.code, btn, "Panoya kopyalandı — Colab cell'ine yapıştırabilirsiniz.");
           });
         }
       });
@@ -743,10 +846,9 @@
           const joined = (ch.colabLab.cells || []).map(function (c, i) {
             return "# ===== " + (i + 1) + ". " + c.title + " =====\n" + c.code;
           }).join("\n\n");
-          window.SLMCopyText(joined, copyAllBtn, "Tüm Colab hücreleri tek script olarak kopyalandı ✓");
+          window.SLMCopyText(joined, copyAllBtn, "Tüm Colab cell'leri tek script olarak kopyalandı ✓");
         });
       }
-      // Update lab checkbox in-place to preserve keyboard focus
       $$("[data-lab-check]", root).forEach(function (cb) {
         cb.addEventListener("change", function () {
           const itemId = cb.getAttribute("data-lab-check");
@@ -762,12 +864,15 @@
     } else if (activeTab === "practice") {
       $$("[data-quiz-ex]", root).forEach(function (btn) {
         btn.addEventListener("click", function () {
+          flushActiveNoteIfAny();
+          const scrollY = window.scrollY;
           const exId = btn.getAttribute("data-quiz-ex");
           const optIdx = Number(btn.getAttribute("data-opt-idx"));
           const ex = (ch.exercises || []).find(function (x) { return x.id === exId; });
           if (!ex) return;
           window.SLMState.recordQuizAnswer(ch.id, exId, optIdx, optIdx === ex.correctIndex);
-          renderAll({ preserveScroll: true });
+          renderAll();
+          window.scrollTo(0, scrollY);
           const ref = root.querySelector('[data-quiz-ex="' + exId + '"][data-opt-idx="' + optIdx + '"]');
           if (ref) ref.focus();
         });
@@ -787,23 +892,30 @@
       const resetBtn = $("#btn-reset-quiz", root);
       if (resetBtn) {
         resetBtn.addEventListener("click", function () {
+          flushActiveNoteIfAny();
+          const scrollY = window.scrollY;
           window.SLMState.resetChapterQuizzes(ch.id);
           showToast("Bu bölümün quiz yanıtları sıfırlandı.");
-          renderAll({ preserveScroll: true });
+          renderAll();
+          window.scrollTo(0, scrollY);
         });
       }
 
       const notesEl = $("#chapter-notes-input", root);
       const statusEl = $("#note-save-status", root);
       if (notesEl) {
-        let timer = null;
         notesEl.addEventListener("input", function () {
           if (statusEl) statusEl.textContent = "Kaydediliyor...";
-          clearTimeout(timer);
-          timer = setTimeout(function () {
+          clearTimeout(notesEl._saveTimer);
+          notesEl._saveTimer = setTimeout(function () {
+            notesEl._saveTimer = null;
             window.SLMState.setNote(ch.id, notesEl.value);
             if (statusEl) statusEl.textContent = "Kaydedildi ✓";
           }, 250);
+        });
+        notesEl.addEventListener("blur", function () {
+          flushActiveNoteIfAny();
+          if (statusEl) statusEl.textContent = "Kaydedildi ✓";
         });
       }
     }
@@ -845,34 +957,34 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">KAYNAK MERKEZİ</span><span>Tüm Linkler Doğrulanmış Hugging Face Kaynakları</span></div>
-          <h1>Açık Veri Setleri &amp; Referans SLM Modelleri</h1>
-          <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki gerçek, ücretsiz Hugging Face veri setleri ve açık kaynak 2026 SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
+          <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Tüm Linkler Doğrulanmış Hugging Face Kaynakları</span></div>
+          <h1>Datasets &amp; Open Models</h1>
+          <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki gerçek, ücretsiz Hugging Face dataset'leri ve open-source SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
         </header>
 
         <section style="margin-bottom:2.2rem">
-          <h2>Doğrulanmış Eğitim &amp; Değerlendirme Veri Setleri</h2>
+          <h2>Doğrulanmış Training &amp; Evaluation Dataset'leri</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Veri Seti</th><th>Dil</th><th>Aşama</th><th>Neden Seçtik?</th><th>Bölümler</th></tr></thead>
+              <thead><tr><th>Dataset</th><th>Dil</th><th>Stage</th><th>Neden Seçtik?</th><th>Bölümler</th></tr></thead>
               <tbody>${dsRows}</tbody>
             </table>
           </div>
         </section>
 
         <section style="margin-bottom:2rem">
-          <h2>Açık Kaynak Referans SLM Modelleri (2026)</h2>
+          <h2>Open-Source Reference SLM Modelleri</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Model</th><th>Boyut</th><th>BF16</th><th>Q4_K_M</th><th>En İyi Kullanım Alanı</th></tr></thead>
+              <thead><tr><th>Model</th><th>Params</th><th>BF16</th><th>Q4_K_M</th><th>En İyi Kullanım Alanı</th></tr></thead>
               <tbody>${modelRows}</tbody>
             </table>
           </div>
         </section>
 
         <div class="callout tip">
-          <div class="callout-title">Kendi Kurumsal Verinizi (PDF, DOCX, Transkript) Ne Zaman Takmalısınız?</div>
-          <p>Önce buradaki açık veri setleriyle Colab lab'larını 10–15 dakikada çalıştırıp tüm hattın sorunsuz aktığını görün. Ardından Bölüm 02 (Veri Kürasyonu) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu hücrelerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
+          <div class="callout-title">Kendi Kurumsal Verinizi (PDF, DOCX, Transkript) Ne Zaman Entegre Etmelisiniz?</div>
+          <p>Önce buradaki open dataset'lerle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Bölüm 02 (Data Curation) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
         </div>
       </div>
     `;
@@ -897,15 +1009,17 @@
       const listEl = $("#glossary-list", root);
       if (!listEl) return;
       if (!filtered.length) {
-        listEl.innerHTML = `<p style="color:var(--ink-muted)">Aramanızla eşleşen kavram bulunamadı.</p>`;
+        listEl.innerHTML = `<p style="color:var(--ink-muted)">Aramanızla eşleşen terim bulunamadı.</p>`;
         return;
       }
       listEl.innerHTML = filtered.map(function (g) {
+        const ch = (window.SLM_CHAPTERS || {})[g.chapter];
+        const btnLabel = ch ? moduleShortRef(ch) : g.chapter.toUpperCase();
         return `
           <div class="stat-card" style="margin-bottom:0.75rem">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem">
               <strong style="font-size:0.98rem">${esc(g.term)}</strong>
-              <button type="button" class="btn btn-sm" data-gloss-ch="${esc(g.chapter)}">${esc(g.chapter.toUpperCase())} →</button>
+              <button type="button" class="btn btn-sm" data-gloss-ch="${esc(g.chapter)}">${esc(btnLabel)} →</button>
             </div>
             <p style="margin:0;font-size:0.89rem;color:var(--ink-secondary)">${esc(g.definition)}</p>
           </div>
@@ -919,24 +1033,33 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">SÖZLÜK</span><span>Matematiksel Jargonsuz Türkçe Referans</span></div>
-          <h1>SLM Terimler Sözlüğü</h1>
-          <p class="lead">Kurs boyunca geçen her modern SLM kavramının 1–2 cümlelik sade ve pratik açıklaması.</p>
+          <div class="chapter-kicker"><span class="chapter-num-tag">GLOSSARY</span><span>İngilizce Teknik Terimler · Sade Türkçe Açıklamalar</span></div>
+          <h1>SLM Glossary</h1>
+          <p class="lead">Kurs boyunca geçen her modern SLM, Python/PyTorch ve LLM engineering teriminin 1–2 cümlelik sade, pratik Türkçe açıklaması.</p>
         </header>
-        <input type="search" id="glossary-filter" class="search-input" aria-label="Sözlükte kavram ara" placeholder="Kavram ara (ör. LoRA, RAFT, GQA, KV Cache, GGUF)..." />
+        <input type="search" id="glossary-filter" class="search-input" aria-label="Glossary içinde terim ara" placeholder="Terim ara (ör. PyTorch, LoRA, RAFT, GQA, KV Cache, GGUF)..." />
         <div id="glossary-list"></div>
       </div>
     `;
 
-    drawList("");
-    $("#glossary-filter", root).addEventListener("input", function (e) {
+    const filterInput = $("#glossary-filter", root);
+    if (pendingGlossaryQuery) {
+      filterInput.value = pendingGlossaryQuery;
+      drawList(pendingGlossaryQuery);
+      pendingGlossaryQuery = "";
+    } else {
+      drawList("");
+    }
+    filterInput.addEventListener("input", function (e) {
       drawList(e.target.value);
     });
   }
 
   /* ==================== SEARCH MODAL (Cmd/Ctrl + K) ==================== */
   function openSearchModal() {
-    lastFocusBeforeModal = document.activeElement;
+    const alreadyOpen = getOpenModal();
+    if (!alreadyOpen) lastFocusBeforeModal = document.activeElement;
+    closeModals({ skipFocusRestore: true });
     const modal = $("#search-modal");
     const inp = $("#global-search-input");
     modal.classList.add("open");
@@ -945,25 +1068,36 @@
     setTimeout(function () { inp.focus(); }, 30);
   }
 
+  function truncateClean(str, maxLen) {
+    const s = String(str || "").trim();
+    if (s.length <= maxLen) return s;
+    const cut = s.slice(0, maxLen);
+    const sp = cut.lastIndexOf(" ");
+    return (sp > maxLen * 0.6 ? cut.slice(0, sp) : cut) + "…";
+  }
+
   function renderSearchResults(query) {
     const box = $("#global-search-results");
     const q = trLower((query || "").trim());
     const results = [];
-    const order = window.SLM_COURSE_META.chapterOrder;
+    const allIds = getAllModuleIds();
     const chapters = window.SLM_CHAPTERS || {};
 
-    order.forEach(function (chId) {
-      const ch = chapters[chId];
+    allIds.forEach(function (modId) {
+      const ch = chapters[modId];
       if (!ch) return;
+      const prefix = moduleShortRef(ch);
       const hay = trLower(ch.title + " " + ch.subtitle + " " + (ch.tags || []).join(" "));
       if (!q || hay.includes(q)) {
-        results.push({ type: "Bölüm " + String(ch.number).padStart(2, "0"), title: ch.title, sub: ch.subtitle, route: chId, secId: "" });
+        results.push({ type: prefix, title: ch.title, sub: ch.subtitle, route: modId, secId: "", glossQuery: "" });
       }
       if (q) {
         (ch.sections || []).forEach(function (sec) {
-          const sHay = trLower(sec.title + " " + stripTags((sec.paragraphs || []).join(" ")));
+          const bulletText = (sec.bullets || []).map(function (b) { return (b.label || "") + " " + (b.text || ""); }).join(" ");
+          const calloutText = sec.callout ? (sec.callout.title || "") + " " + (sec.callout.text || "") : "";
+          const sHay = trLower(sec.title + " " + stripTags((sec.paragraphs || []).join(" ") + " " + bulletText + " " + calloutText));
           if (sHay.includes(q)) {
-            results.push({ type: "Bölüm " + String(ch.number).padStart(2, "0") + " · Alt Başlık", title: sec.title, sub: ch.title, route: chId, secId: sec.id || "" });
+            results.push({ type: prefix + " · Alt Başlık", title: sec.title, sub: ch.title, route: modId, secId: sec.id || "", glossQuery: "" });
           }
         });
       }
@@ -972,7 +1106,17 @@
     if (q) {
       (window.SLM_COURSE_META.glossary || []).forEach(function (g) {
         if (trLower(g.term + " " + g.definition).includes(q)) {
-          results.push({ type: "Sözlük", title: g.term, sub: g.definition.slice(0, 110), route: "glossary", secId: "" });
+          results.push({ type: "Glossary", title: g.term, sub: truncateClean(g.definition, 110), route: "glossary", secId: "", glossQuery: g.term });
+        }
+      });
+      (window.SLM_COURSE_META.datasetsCatalog || []).forEach(function (d) {
+        if (trLower(d.name + " " + d.stage + " " + d.whyUse).includes(q)) {
+          results.push({ type: "Dataset", title: d.name, sub: truncateClean(d.whyUse, 110), route: "datasets", secId: "", glossQuery: "" });
+        }
+      });
+      (window.SLM_COURSE_META.openModelsCatalog || []).forEach(function (m) {
+        if (trLower(m.name + " " + m.bestFor).includes(q)) {
+          results.push({ type: "Open Model", title: m.name, sub: truncateClean(m.bestFor, 110), route: "datasets", secId: "", glossQuery: "" });
         }
       });
     }
@@ -984,7 +1128,7 @@
 
     box.innerHTML = results.slice(0, 18).map(function (r) {
       return `
-        <button type="button" class="search-result-item" data-sr-route="${esc(r.route)}" data-sr-sec="${esc(r.secId)}">
+        <button type="button" class="search-result-item" data-sr-route="${esc(r.route)}" data-sr-sec="${esc(r.secId)}" data-sr-gloss="${esc(r.glossQuery)}">
           <div style="font-size:0.71rem;font-family:var(--font-mono);color:var(--accent);font-weight:700">${esc(r.type)}</div>
           <div style="font-weight:700;font-size:0.9rem">${esc(r.title)}</div>
           <div style="font-size:0.8rem;color:var(--ink-muted)">${esc(r.sub)}</div>
@@ -996,10 +1140,13 @@
       b.addEventListener("click", function () {
         const route = b.getAttribute("data-sr-route");
         const secId = b.getAttribute("data-sr-sec");
-        closeModals();
-        if (secId && route.startsWith("ch")) {
+        const glossQuery = b.getAttribute("data-sr-gloss");
+        closeModals({ skipFocusRestore: true });
+        if (secId && (window.SLM_CHAPTERS || {})[route]) {
           window.SLMState.setChapterTab(route, "learn");
           navigateTo(route, { scrollToSection: secId });
+        } else if (route === "glossary" && glossQuery) {
+          navigateTo("glossary", { glossaryQuery: glossQuery });
         } else {
           navigateTo(route);
         }
@@ -1009,7 +1156,9 @@
 
   /* ==================== PERSISTENCE & SYNC MODAL ==================== */
   function openSyncModal() {
-    lastFocusBeforeModal = document.activeElement;
+    const alreadyOpen = getOpenModal();
+    if (!alreadyOpen) lastFocusBeforeModal = document.activeElement;
+    closeModals({ skipFocusRestore: true });
     const modal = $("#sync-modal");
     const st = window.SLMState.get();
     const bytes = window.SLMState.storageBytes();
@@ -1029,10 +1178,25 @@
     $("#cloud-record-input").value = cs.recordId || "";
     $("#cloud-autosync-cb").checked = Boolean(cs.autoSync);
     $("#cloud-sync-status").textContent = cs.lastSyncedAt
-      ? "Son bulut eşitleme: " + new Date(cs.lastSyncedAt).toLocaleString("tr-TR")
-      : (cs.recordId ? "Bağlı kod: " + cs.recordId : "Henüz bulut kaydı oluşturulmadı.");
+      ? "Son Cloud Sync: " + new Date(cs.lastSyncedAt).toLocaleString("tr-TR")
+      : (cs.recordId ? "Bağlı Sync Code: " + cs.recordId : "Henüz Cloud Sync kaydı oluşturulmadı.");
     modal.classList.add("open");
     setTimeout(function () { $("#btn-export-json").focus(); }, 30);
+  }
+
+  function trapFocusInModal(e, modal) {
+    const focusables = $$('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', modal)
+      .filter(function (el) { return el.offsetParent !== null; });
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   /* ==================== MAIN RENDER LOOP ==================== */
@@ -1051,10 +1215,23 @@
     }
   }
 
+  function syncFromLocationHash() {
+    const next = (window.location.hash || "").replace(/^#/, "") || "home";
+    if (next !== window.SLMState.get().activeRoute) {
+      navigateTo(next, { fromHash: true });
+    }
+  }
+
   function init() {
+    const kbdEl = $("#search-shortcut-kbd");
+    if (kbdEl) {
+      const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+      kbdEl.textContent = isMac ? "⌘K" : "Ctrl+K";
+    }
+
     const hashRoute = (window.location.hash || "").replace(/^#/, "");
     if (hashRoute) {
-      const valid = new Set(["home", "datasets", "glossary"].concat(window.SLM_COURSE_META.chapterOrder));
+      const valid = new Set(["home", "datasets", "glossary"].concat(getAllModuleIds()));
       if (valid.has(hashRoute)) {
         window.SLMState.setRoute(hashRoute);
       }
@@ -1075,7 +1252,7 @@
     });
 
     $("#btn-search").addEventListener("click", openSearchModal);
-    $("#close-search-modal").addEventListener("click", closeModals);
+    $("#close-search-modal").addEventListener("click", function () { closeModals(); });
     $("#search-modal").addEventListener("click", function (e) {
       if (e.target === e.currentTarget) closeModals();
     });
@@ -1084,12 +1261,13 @@
     });
 
     $("#btn-sync").addEventListener("click", openSyncModal);
-    $("#close-sync-modal").addEventListener("click", closeModals);
+    $("#close-sync-modal").addEventListener("click", function () { closeModals(); });
     $("#sync-modal").addEventListener("click", function (e) {
       if (e.target === e.currentTarget) closeModals();
     });
 
     $("#btn-export-json").addEventListener("click", function () {
+      flushActiveNoteIfAny();
       const blob = new Blob([window.SLMState.exportJSON()], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1099,7 +1277,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast("İlerleme yedeği indirildi.");
+      showToast("JSON Backup indirildi.");
     });
 
     $("#btn-import-trigger").addEventListener("click", function () {
@@ -1113,7 +1291,7 @@
       reader.onload = function () {
         try {
           window.SLMState.importJSON(String(reader.result));
-          showToast("Yedek başarıyla geri yüklendi ✓");
+          showToast("JSON Backup başarıyla geri yüklendi ✓");
           closeModals();
           renderAll();
         } catch (err) {
@@ -1125,6 +1303,7 @@
     });
 
     $("#btn-cloud-push").addEventListener("click", async function () {
+      flushActiveNoteIfAny();
       const btn = $("#btn-cloud-push");
       const statusEl = $("#cloud-sync-status");
       const pname = $("#cloud-profile-input").value;
@@ -1137,25 +1316,25 @@
         const res = await window.SLMState.syncToHereNow(pname);
         $("#cloud-record-input").value = res.recordId;
         statusEl.textContent =
-          (res.action === "created" ? "Yeni bulut kaydı oluşturuldu ✓ Kodunuz: " : "Bulut kaydı güncellendi ✓ Kod: ") +
+          (res.action === "created" ? "Yeni Cloud Sync kaydı oluşturuldu ✓ Sync Code: " : "Cloud Sync güncellendi ✓ Sync Code: ") +
           res.recordId;
         showToast("here.now Site Data'ya kaydedildi ✓");
       } catch (err) {
         statusEl.textContent = err.message;
-        showToast("Bulut eşitleme başarısız — detay pencere içinde.");
+        showToast("Cloud Sync başarısız — ayrıntıları pencerede görebilirsiniz.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "☁ Buluta Kaydet";
+        btn.textContent = "☁ Cloud'a Kaydet";
       }
     });
 
     $("#btn-cloud-copy").addEventListener("click", function (e) {
       const code = $("#cloud-record-input").value.trim();
       if (!code) {
-        showToast("Önce 'Buluta Kaydet' ile bir Senkronizasyon Kodu oluşturun.");
+        showToast("Önce 'Cloud'a Kaydet' ile bir Sync Code oluşturun.");
         return;
       }
-      window.SLMCopyText(code, e.currentTarget, "Senkronizasyon Kodu panoya kopyalandı ✓");
+      window.SLMCopyText(code, e.currentTarget, "Sync Code panoya kopyalandı ✓");
     });
 
     $("#btn-cloud-pull").addEventListener("click", async function () {
@@ -1166,12 +1345,12 @@
       btn.textContent = "Yükleniyor...";
       try {
         await window.SLMState.loadFromHereNow(code);
-        showToast("İlerlemeniz here.now buluttan geri yüklendi ✓");
+        showToast("İlerlemeniz here.now Site Data'dan geri yüklendi ✓");
         closeModals();
         renderAll();
       } catch (err) {
         statusEl.textContent = err.message;
-        showToast("Yükleme başarısız — detay pencere içinde.");
+        showToast("Yükleme başarısız — ayrıntıları pencerede görebilirsiniz.");
       } finally {
         btn.disabled = false;
         btn.textContent = "⬇ Yükle";
@@ -1180,7 +1359,7 @@
 
     $("#cloud-autosync-cb").addEventListener("change", function (e) {
       window.SLMState.setCloudSettings($("#cloud-profile-input").value, e.target.checked);
-      showToast(e.target.checked ? "Otomatik bulut eşitleme açıldı." : "Otomatik bulut eşitleme kapatıldı.");
+      showToast(e.target.checked ? "Otomatik Cloud Sync açıldı." : "Otomatik Cloud Sync kapatıldı.");
     });
 
     $("#btn-reset-all").addEventListener("click", function () {
@@ -1193,21 +1372,20 @@
     });
 
     document.addEventListener("keydown", function (e) {
+      const openModal = getOpenModal();
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openSearchModal();
       } else if (e.key === "Escape") {
         closeModals();
         closeMobileSidebar();
+      } else if (e.key === "Tab" && openModal) {
+        trapFocusInModal(e, openModal);
       }
     });
 
-    window.addEventListener("hashchange", function () {
-      const next = (window.location.hash || "").replace(/^#/, "") || "home";
-      if (next !== window.SLMState.get().activeRoute) {
-        navigateTo(next, { fromHash: true });
-      }
-    });
+    window.addEventListener("hashchange", syncFromLocationHash);
+    window.addEventListener("popstate", syncFromLocationHash);
 
     renderAll();
   }
