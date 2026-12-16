@@ -4,7 +4,7 @@ window.SLM_CHAPTERS["ch03"] = {
   id: "ch03",
   number: 3,
   slug: "pretraining",
-  title: "From-Scratch Pretraining (125M) ve Continued Pretraining (CPT)",
+  title: "From-Scratch Pretraining (125M) & Continued Pretraining (CPT)",
   subtitle: "Rastgele ağırlıkları dil anlayan bir base modele dönüştürme ve kurumsal veriyi open-weight SLM'lere mevcut bilgisini kaybettirmeden aktarma rehberi.",
   duration: "40 dk okuma + 30 dk Colab Lab",
   difficulty: "Orta",
@@ -24,14 +24,14 @@ window.SLM_CHAPTERS["ch03"] = {
   ],
 
   whyItMatters: {
-    title: "Pratikte Ne İşe Yarar?",
+    title: "Why This Matters in Practice",
     body: "Şirket içi teknik kılavuzlar, Türkçe hukuk/finans mevzuatı veya özel ürün terminolojisi gibi alanlarda yalnızca prompt yazmak yetersiz kalabilir. Pretraining ve özellikle Continued Pretraining (CPT) mekanizmasını bilmek, milyonlarca dolarlık GPU faturası yakmadan modelin alan bilgisini derinleştirmenizi ve 'hangi aşamaya ne kadar bütçe ayırmalıyım?' sorusuna veriye dayalı cevap vermenizi sağlar."
   },
 
   sections: [
     {
       id: "sec-1",
-      title: "Pretraining Aslında Nedir? (Matematiksiz Next-Token Prediction)",
+      title: "1. What Is Pretraining Really? (Next-Token Prediction Without Heavy Math)",
       paragraphs: [
         "Pretraining kulağa gizemli gelse de temelde tek bir oyunun milyarlarca kez tekrarlanmasıdır: <strong>bir sonraki token'ı tahmin etme (next-token prediction)</strong>. Model, bir cümlenin ilk kısmını okur ve vocabulary'sindeki tüm token'lar arasından sıradakini tahmin etmeye çalışır.",
         "Başlangıçta modelin tüm ağırlıkları rastgele sayılardan oluşur; yani elimizde henüz alfabeyi bile bilmeyen bir bebek vardır. Model her yanlış tahmin yaptığında, hata skoru (<strong>Cross-Entropy Loss</strong>) bize o hatanın ne kadar büyük olduğunu söyler ve optimizer, modelin içindeki milyonlarca küçük ayar düğmesini doğru token yönünde milimetrik kaydırır.",
@@ -53,20 +53,20 @@ window.SLM_CHAPTERS["ch03"] = {
       ],
       callout: {
         type: "intuition",
-        title: "Çırak ve Ansiklopedi Analojisi",
+        title: "The Apprentice & Encyclopedia Analogy",
         text: "Bir çırağa her gün 10.000 sayfa teknik doküman okutup her satırın son kelimesini eliyle kapatıp tahmin ettirdiğinizi düşünün. İlk gün tamamen sallayacaktır (loss ~ 10); birkaç hafta sonra cümle kurmayı, aylar sonra ise sektördeki neden-sonuç ilişkilerini tutarlı biçimde tamamlamayı öğrenir. İşte pretraining tam olarak budur!"
       }
     },
     {
       id: "sec-2",
-      title: "Chinchilla Kuralı vs. Modern SLM 'Over-Training' Gerçeği",
+      title: "2. Chinchilla Scaling Laws vs. Modern Over-Trained SLMs",
       paragraphs: [
         "2022'de DeepMind'ın ünlü <strong>Chinchilla</strong> çalışması sade bir altın oran buldu: Eğitim bütçesini (GPU saatini) en verimli harcamak için her parametre başına yaklaşık <strong>20 token</strong> veriyle eğitim yapmalısınız. Örneğin 125M parametreli bir model için Chinchilla hedefi <code>125M × 20 = 2.5 milyar token</code> civarındadır.",
         "Ancak modern SLM dünyasında bu kural bilinçli olarak bozuluyor! Çünkü Chinchilla sadece <em>eğitim maliyetini</em> optimize eder; oysa kurumsal hayatta asıl fatura modeli production'da milyonlarca kullanıcıya servis ederken (<strong>inference</strong>) ödenir.",
         "Bu yüzden <code>HuggingFaceTB/SmolLM2-135M</code> veya <code>Qwen/Qwen3-0.6B-Base</code> gibi modern SLM'ler Chinchilla sınırının <strong>10× ila 100× ötesine</strong> geçerek parametre başına 200–1000+ tokenla (hatta trilyonlarca tokenla) 'over-train' edilir. Eğitimde tek seferlik biraz daha fazla GPU harcanır, ama karşılığında laptopta ve mobilde son derece hızlı çalışan çok daha zeki bir küçük model elde edilir."
       ],
       comparisonTable: {
-        headers: ["Özellik", "Chinchilla Optimum (2022)", "Modern Over-Trained SLM"],
+        headers: ["Feature", "Chinchilla Optimal (2022)", "Modern Over-Trained SLM"],
         rows: [
           ["Temel Hedef", "Minimum tek seferlik eğitim maliyeti", "Minimum inference maliyeti ve latency"],
           ["Token / Parametre Oranı", "~20 token / parametre", "200 – 2.000+ token / parametre"],
@@ -79,7 +79,7 @@ window.SLM_CHAPTERS["ch03"] = {
     },
     {
       id: "sec-3",
-      title: "Pratik Eğitim Mühendisliği: Data Packing, Mixed Precision ve Gradient Accumulation",
+      title: "3. Practical Training Engineering: Data Packing, Mixed Precision & Gradient Accumulation",
       paragraphs: [
         "Gerçek dünyada pretraining başarısını karmaşık denklemler değil, GPU belleğini ve işlem gücünü boşa harcamayan üç temel mühendislik tekniği belirler: <strong>Data Packing</strong>, <strong>Mixed Precision (BF16 / FP16)</strong> ve <strong>Gradient Accumulation</strong>.",
         "Standart bir veri yükleyicide kısa cümlelerin sonuna <code><pad></code> (dolgu) token'ı eklenir. Ortalama 150 token'lık belgeleri 512 uzunluğa pad'lerseniz GPU hesaplamasının <strong>%70'ini boş sıfırları işleyerek</strong> yakarsınız! <strong>Data Packing</strong> ise tüm belgeleri aralarına <code><eos></code> (belge sonu) koyarak tek bir uzun şerit halinde birleştirir ve tam 512/1024'lük %100 dolu bloklara böler.",
@@ -100,7 +100,7 @@ window.SLM_CHAPTERS["ch03"] = {
         }
       ],
       codeSnippet: {
-        title: "GPU'ya Göre Otomatik Mixed Precision (BF16/FP16) + Gradient Accumulation Kalıbı",
+        title: "GPU-Aware Automatic Mixed Precision (BF16/FP16) + Gradient Accumulation Pattern",
         language: "python",
         code: [
           "import torch",
@@ -126,7 +126,7 @@ window.SLM_CHAPTERS["ch03"] = {
     },
     {
       id: "sec-4",
-      title: "WSD LR Schedule, Optimizer Seçimi (AdamW vs. Muon) ve Loss Curve Okuma",
+      title: "4. WSD LR Schedule, Optimizer Choice (AdamW vs. Muon) & Reading Loss Curves",
       paragraphs: [
         "Klasik pretraining rehberlerinde hemen her yerde <strong>Cosine Decay</strong> learning rate (LR) schedule'ı görürsünüz. Cosine'ın can sıkıcı bir sorunu vardır: Eğitimin toplam kaç adım süreceğini baştan kesin olarak bilmeniz gerekir; 10.000. adımda 'biraz daha veri buldum, devam edeyim' derseniz learning rate çoktan sıfıra yaklaşmıştır.",
         "Modern SLM standardı olan <strong>WSD (Warmup–Stable–Decay)</strong> bu sorunu zarifçe çözer: Kısa bir ısınma (Warmup) ile başlanır, sabit ve yüksek bir learning rate ile istediğiniz kadar uzun süre koşulur (Stable — bu aşamada aldığınız her checkpoint'ten devam edebilirsiniz!) ve sadece son %10–15'lik kısımda learning rate hızla düşürülür (Decay / Annealing). Genellikle bu son soğuma (annealing) aşamasında <code>HuggingFaceTB/cosmopedia-100k</code> gibi yüksek kaliteli ders kitabı tarzı sentetik veri karışımları verilerek küçük modelin reasoning kalitesi parlatılır.",
@@ -148,20 +148,20 @@ window.SLM_CHAPTERS["ch03"] = {
       ],
       callout: {
         type: "warning",
-        title: "Debugging ve Checkpointing Altın Kuralı",
+        title: "Golden Rule of Debugging & Checkpointing",
         text: "Ücretsiz Colab oturumları birkaç saatte kesilebilir; bulut Spot GPU'lar aniden yeniden başlayabilir. Uzun her koşuda belirli adımlarda (ör. her 500 veya 1.000 adımda) hem model ağırlıklarını hem optimizer durumunu kaydedin. Bir loss spike yakalarsanız paniğe kapılmayın: bir önceki temiz checkpoint'e dönün, sorunlu batch'i atlayın ve learning rate'i %20 düşürerek devam edin."
       }
     },
     {
       id: "sec-5",
-      title: "Kritik Kurumsal Karar: From-Scratch 125M Pretraining mi, Continued Pretraining (CPT) mi?",
+      title: "5. Critical Decision: From-Scratch 125M Pretraining vs. Continued Pretraining (CPT)",
       paragraphs: [
         "Kurumsal ekiplerin en sık yaptığı stratejik hata, elindeki 100 milyon token'lık şirket dokümanıyla sıfırdan kendi dil modelini eğitmeye kalkmaktır. 100 milyon token bir insana devasa gelse de sıfırdan bir model için yalnızca birkaç saatlik okumadır; sonuçta ortaya Türkçe cümle bile kurmakta zorlanan zayıf bir model çıkar.",
         "Kurumsal senaryoların <strong>%95'inde doğru hamle Continued Pretraining (CPT / Mid-training)</strong> yaklaşımıdır. Zaten trilyonlarca token okuyup güçlü dil ve mantık temeli kazanmış open-weight bir base modelle (ör. <code>Qwen/Qwen3-0.6B-Base</code> veya <code>HuggingFaceTB/SmolLM2-135M</code>) başlar, üzerine kendi sektörünüzün temiz belgelerini beslersiniz.",
         "CPT yaparken tek bir büyük tehlike vardır: <strong>Catastrophic Forgetting</strong>. Modeli yalnızca banka mevzuatı veya fabrika hata kodlarıyla beslerseniz, bir süre sonra genel Türkçeyi ve temel reasoning becerisini unutabilir. Bunu önlemenin güncel reçetesi son derece sadedir: eğitim karışımına <strong>%15–%30 genel kaliteli veri</strong> (<code>HuggingFaceFW/fineweb-2</code> <code>tur_Latn</code>, <code>crudfab/fineweb-edu-tr</code> veya <code>HuggingFaceFW/fineweb-edu</code>) ekleyerek bir <strong>replay buffer</strong> oluşturun ve learning rate'i (LR) sıfırdan eğitimin onda birinde (<code>1e-5</code> – <code>5e-5</code>) tutun."
       ],
       comparisonTable: {
-        headers: ["Kriter", "From-Scratch 125M Pretraining", "Continued Pretraining (CPT)"],
+        headers: ["Criterion", "From-Scratch 125M Pretraining", "Continued Pretraining (CPT)"],
         rows: [
           ["Başlangıç Ağırlıkları", "Rastgele (sıfırdan öğrenir)", "Open-weight base SLM (Qwen3-0.6B-Base / SmolLM2-135M)"],
           ["Gerekli Temiz Veri", "En az 5B – 50B+ token", "50M – 2B alan token'ı + %20 replay buffer"],
@@ -172,14 +172,14 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       callout: {
         type: "tooling",
-        title: "Colab'de Kanıtla, Modal ile 125M'e Ölçekle",
+        title: "Prove It on Colab, Scale to 125M on Modal",
         text: "İyi bir SLM mühendisi önce ücretsiz Colab T4'te ~11M–15M parametreli (4K vs 16K vocab size'a bağlı olarak) bir mini-SLM ile tüm training pipeline'ını (data packing, WSD, checkpoint, loss curve) 5 dakikada doğrular. Her şey kusursuz çalıştığında aynı kodu kopyalayıp tek bir komutla (<code>modal run modal_pretrain_125m.py</code>) buluttaki A100 GPU'ya gönderir. Aşağıdaki lab'da ikisini de hazır bulacaksınız!"
       }
     }
   ],
 
   colabLab: {
-    title: "Colab Lab: From-Scratch Mini-SLM Pretraining (TinyStories) + Modal 125M & CPT Reçetesi",
+    title: "Colab Lab 03: From-Scratch Mini-SLM Pretraining (TinyStories) + Modal 125M & CPT Recipe",
     summary: "Ücretsiz Colab T4 GPU'sunda 5–8 dakikada çalışan gerçek bir ModernSLM (RMSNorm + RoPE + GQA + SwiGLU) pretraining döngüsü kuracak, Data Packing + WSD LR schedule ile loss düşüşünü ve eğitim öncesi/sonrası text generation çıktısını canlı görecek, çıkışta my-slm-base checkpoint'ini ve bulutta 125M/CPT ölçekleme için hazır modal_pretrain_125m.py scriptini oluşturacaksınız.",
     notebookFile: "notebooks/03_pretraining_125m_and_cpt.ipynb",
     gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~5–8 dk",
@@ -214,7 +214,7 @@ window.SLM_CHAPTERS["ch03"] = {
     cells: [
       {
         id: "cell-1",
-        title: "Adım 1: Kütüphaneleri Kur ve Mixed Precision (BF16/FP16) Ayarını Otomatik Seç",
+        title: "Step 1: Install Libraries & Auto-Select Mixed Precision (BF16/FP16)",
         explanation: "Gerekli modern ML araçlarını (Colab'de önceden kurulu PyTorch'a dokunmadan) kurar ve GPU mimarisine göre A100/L4'te bfloat16, ücretsiz Colab T4'te ise otomatik float16 + GradScaler seçer.",
         code: [
           "!pip install -q \"transformers>=4.51.0\" datasets tokenizers matplotlib",
@@ -236,7 +236,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-2",
-        title: "Adım 2: TinyStories Corpus'unu Yükle ve Kompakt BPE Tokenizer Hazırla",
+        title: "Step 2: Load TinyStories Corpus & Build Compact BPE Tokenizer",
         explanation: "Hızlı yakınsama için roneneldan/TinyStories'ten 25.000 hikaye alır. Varsayılan 4.096 vocab size'lı İngilizce tinystories_bpe.json ile başlangıç loss'u ~8.3 olur; Bölüm 2'deki 16K Türkçe odaklı slm_bpe_tokenizer.json dosyasını yüklerseniz başlangıç loss'u ~9.7 civarında başlar (bu tokenizer asıl olarak Türkçe pretraining/CPT içindir).",
         code: [
           "from datasets import load_dataset",
@@ -281,7 +281,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-3",
-        title: "Adım 3: Data Packing — Padding İsrafını %0'a İndir",
+        title: "Step 3: Data Packing — Cut Padding Waste to 0%",
         explanation: "Hikayeleri tek tek pad'lemek yerine aralarına <eos> koyarak birleştirir ve 256 token'lık %100 dolu eğitim blokları oluşturur.",
         code: [
           "import numpy as np",
@@ -314,7 +314,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-4",
-        title: "Adım 4: ModernSLM Modelini Oluştur (RMSNorm + RoPE + GQA + SwiGLU) ve Eğitim Öncesi Test Et",
+        title: "Step 4: Initialize ModernSLM (RMSNorm + RoPE + GQA + SwiGLU) & Run Pre-Training Smoke Test",
         explanation: "Bölüm 1'deki modern SLM yapı taşlarını barındıran Hugging Face uyumlu LlamaConfig mimarisini ~11M–15M (4K vs 16K vocab size'a bağlı) hızlı Colab boyutunda başlatır (yorum satırında tam 125M config'i yer alır) ve 0. adımdaki rastgele çıktıyı gösterir.",
         code: [
           "from transformers import LlamaConfig, LlamaForCausalLM",
@@ -363,7 +363,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-5",
-        title: "Adım 5: WSD LR Schedule, Gradient Accumulation ve Mixed Precision ile Pretraining",
+        title: "Step 5: Pretraining Loop with WSD LR Schedule, Gradient Accumulation & Mixed Precision",
         explanation: "Warmup-Stable-Decay (WSD) learning rate schedule, Gradient Clipping (clip_grad_norm_=1.0) ve validation takibiyle gerçek Pretraining döngüsünü çalıştırır.",
         code: [
           "# GPU varsa 450 adım (~4-6 dk T4); CPU'daysa hızlı smoke test için 40 adım",
@@ -448,7 +448,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-6",
-        title: "Adım 6: Loss Curve Çiz, Text Generation Test Et ve my-slm-base Çıktısını Doğrula",
+        title: "Step 6: Plot Loss Curves, Test Text Generation & Verify my-slm-base Checkpoint",
         explanation: "Train/val loss curve'ünü ve WSD learning rate grafiğini çizer, diske kaydedilen en iyi my-slm-base checkpoint'ini geri yükleyip hikaye üretir ve Bölüm 4'e devredilecek dosyaları doğrular.",
         code: [
           "fig, axes = plt.subplots(1, 2, figsize=(12, 4))",
@@ -480,7 +480,7 @@ window.SLM_CHAPTERS["ch03"] = {
       },
       {
         id: "cell-7",
-        title: "Adım 7: Kurumsal Ölçekleme — CPT Replay Buffer + Modal 125M Bulut GPU Scripti",
+        title: "Step 7: Scaling Up — CPT Replay Buffer + Modal 125M Cloud GPU Script",
         explanation: "Türkçe CPT için %75 alan verisi + %25 genel Türkçe replay buffer karıştırma örneğini gösterir ve tek komutla Modal A100 GPU'sunda 125M pretraining veya CPT başlatabileceğiniz modal_pretrain_125m.py dosyasını diske yazar.",
         code: [
           "# 1) Kurumsal CPT için Replay Buffer Veri Karıştırma Kalıbı (Streaming - 0 disk israfı!)",

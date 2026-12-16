@@ -1,4 +1,4 @@
-/* Sıfırdan Canlıya SLM — 12 Interactive Widgets (Natural Turkish prose, English technical terms)
+/* SLM from Scratch — 12 Interactive Widgets (English headings, natural Turkish explanations)
  * All stateful controls (sliders, inputs, checkboxes) stay mounted in the DOM so dragging
  * and IME typing remain smooth without losing pointer capture or focus.
  */
@@ -41,7 +41,7 @@
         mathPct: 15,
         toolingPct: 85,
         needed: "Pratik okuma becerisi: Loss curve düşüyor mu? VRAM bütçem (parametre × byte) GPU'ya sığıyor mu? LoRA rank artarsa ne değişir?",
-        tipTitle: "Dert Etmenize Gerek Olmayanlar",
+        tipTitle: "What You Can Safely Skip",
         notNeeded: "Matris türevleri, elle backpropagation ispatları, measure theory veya olasılık ispatları.",
         verdict: "Modern kütüphaneler (PyTorch, TRL, Unsloth, vLLM) matematiği sizin yerinize hatasız çalıştırır. Sizin işiniz doğru data, doğru tooling ve doğru debugging!"
       },
@@ -50,7 +50,7 @@
         mathPct: 10,
         toolingPct: 90,
         needed: "Unit economics: Token maliyeti, KV Cache bellek hesabı, RAG vs Fine-Tuning kararı, Eval metrikleri (Recall & Faithfulness).",
-        tipTitle: "Dert Etmenize Gerek Olmayanlar",
+        tipTitle: "What You Can Safely Skip",
         notNeeded: "Optimizer iç matematiği, CUDA kernel yazımı veya RoPE complex-number cebiri.",
         verdict: "Doğru mimari kararları (1.7B SLM + RAFT vs closed API) vermek için temel oran-orantı ve mühendislik mantığı fazlasıyla yeterlidir."
       },
@@ -59,7 +59,7 @@
         mathPct: 75,
         toolingPct: 25,
         needed: "Linear algebra, optimization theory, numerical stability, custom Triton/CUDA kernel tasarımı.",
-        tipTitle: "Bu Seviye Ne Zaman Gerekir?",
+        tipTitle: "When Is This Depth Needed?",
         notNeeded: "Sıfırdan yeni bir attention mekanizması veya yeni optimizer algoritması icat ederken gerekir.",
         verdict: "Enterprise SLM train edip production'a almak için bu araştırma katmanına inmek zorunda değilsiniz."
       }
@@ -68,7 +68,7 @@
 
     container.innerHTML = `
       <div class="widget-header">
-        <div class="widget-title">Role Explorer: SLM İçin Ne Kadar Matematik Gerekir?</div>
+        <div class="widget-title">Role Explorer: How Much Math Do You Really Need?</div>
         <span class="widget-tag">Math vs Tooling</span>
       </div>
       <div class="seg-group" data-tabs></div>
@@ -94,7 +94,7 @@
           </div>
         </div>
         <div class="callout intuition">
-          <div class="callout-title">Bilmeniz Gerekenler</div>
+          <div class="callout-title">What You Need to Know</div>
           <p>${esc(r.needed)}</p>
         </div>
         <div class="callout tip">
@@ -117,7 +117,7 @@
    * --------------------------------------------------------------- */
   function renderGpuPlanner(container) {
     const tasks = [
-      { label: "Kurs Lab'ları & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Ücretsiz Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Ek A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
+      { label: "Kurs Lab'ları & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Ücretsiz Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Appendix A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
       { label: "From-Scratch 125M Pretraining (2.5B tok)", vram: "24–40 GB", rec: "Modal / RunPod L40S veya A100", cost: "~$12 – $28 (tek seferlik)", note: "Önce Colab T4'te TinyStories ile 10 dk test edin, ardından tam ölçekli run'ı cloud GPU'da başlatın." },
       { label: "3B–8B Enterprise QLoRA + DPO", vram: "16–24 GB", rec: "Colab Pro L4 (24 GB) veya Modal A10G", cost: "~$2 – $8 / deney", note: "Unsloth + 4-bit QLoRA ile 1–2 saatte yüksek kaliteli production model elde edebilirsiniz." },
       { label: "Offline Inference (Edge)", vram: "1–2 GB RAM", rec: "Kendi Laptop'unuz / Telefonunuz", cost: "$0 / ay", note: "Q4_K_M GGUF formatındaki 1.7B model yalnızca ~1.1 GB RAM ile internetsiz çalışır." }
@@ -171,8 +171,8 @@
 
     container.innerHTML = `
       <div class="widget-header">
-        <div class="widget-title">Bir Token'ın Modern SLM İçindeki Yolculuğu</div>
-        <span class="widget-tag">Adım Adım Akış</span>
+        <div class="widget-title">Token Journey Through a Modern SLM</div>
+        <span class="widget-tag">Step-by-Step Flow</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -188,7 +188,7 @@
           <div class="kpi-tile"><div class="kpi-tile-label">Günlük Hayat Analojisi</div><div class="kpi-tile-val" style="font-size:0.92rem">${esc(b.analogy)}</div></div>
         </div>
         <p style="margin:0 0 0.65rem;font-size:0.9rem;color:var(--ink-secondary)"><strong>Ne yapar?</strong> ${esc(b.what)}</p>
-        <div class="callout intuition"><div class="callout-title">Modern Mimari Farkı</div><p>${esc(b.sota)}</p></div>
+        <div class="callout intuition"><div class="callout-title">Modern Architecture Upgrade</div><p>${esc(b.sota)}</p></div>
       `;
     }
 
@@ -210,7 +210,7 @@
 
     container.innerHTML = `
       <div class="widget-header">
-        <div class="widget-title">GQA KV Cache Bellek Simülatörü (0.5B–0.6B Sınıfı)</div>
+        <div class="widget-title">GQA KV Cache Memory Simulator (0.5B–0.6B Class)</div>
         <span class="widget-tag" data-mode-tag></span>
       </div>
       <div class="seg-group" data-kv-btns></div>
@@ -386,7 +386,7 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Interactive BPE &amp; Fertility Playground</div>
-        <span class="widget-tag">Eğitim Simülasyonu</span>
+        <span class="widget-tag">Educational Simulator</span>
       </div>
       <div style="margin-bottom:0.85rem">
         <label style="display:block;font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.35rem">Kendi Türkçe veya İngilizce cümlenizi yazın (İngilizce örnekte farkın nasıl kapandığını da test edin):</label>
@@ -947,7 +947,7 @@
         <p style="margin:0 0 0.75rem;font-size:0.84rem;color:var(--ink-muted)"><strong>Önerilen Stack:</strong> ${esc(t.stack)}</p>
         <div class="code-block" style="margin:0">
           <div class="code-header">
-            <span class="code-title">Başlangıç Komutu</span>
+            <span class="code-title">Starter Command</span>
             <button type="button" class="copy-btn" data-copy-cmd>Kopyala</button>
           </div>
           <pre><code>${esc(t.cmd)}</code></pre>
@@ -1053,7 +1053,7 @@
           <div class="kpi-tile"><div class="kpi-tile-label">Naive Attention [B, H, T, T]</div><div class="kpi-tile-val" style="font-size:0.9rem;color:${isQuadraticHeavy ? "var(--danger)" : "var(--ink)"}">[${B}, ${H}, ${T}, ${T}] · ${fmtMB(attnBytes)}</div></div>
         </div>
         <div class="code-block" style="margin:0 0 0.55rem">
-          <div class="code-header"><span class="code-title">Canlı PyTorch Shape Dönüşümü</span></div>
+          <div class="code-header"><span class="code-title">Live PyTorch Shape Transformation</span></div>
           <pre><code>${esc(pySnippet)}</code></pre>
         </div>
         <p style="margin:0;font-size:0.83rem;color:var(--ink-muted)">Sequence Length (<strong>T</strong>) 2× arttığında hidden state belleği 2× büyürken, naive attention matrisi <code>[B, H, T, T]</code> <strong>4× (T²)</strong> büyür. Bölüm 01 ve 07'deki <strong>FlashAttention / SDPA</strong> tam da bu <code>[B, H, T, T]</code> matrisini VRAM'de oluşturmadan hesaplar.</p>

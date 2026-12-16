@@ -1,16 +1,16 @@
-/* Sıfırdan Canlıya SLM — Course Metadata, Datasets Hub, Open Models & Glossary */
+/* SLM from Scratch — Course Metadata, Datasets Hub, Open Models & Glossary */
 window.SLM_CHAPTERS = window.SLM_CHAPTERS || {};
 
 window.SLM_COURSE_META = {
-  title: "Sıfırdan Canlıya SLM",
-  subtitle: "Small Language Model'ler için Mimari, Pre-train, Fine-tune ve Devreye Alma",
-  tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, gerçek open dataset'ler, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi SLM'inizi geliştirip devreye alın.",
+  title: "SLM from Scratch",
+  subtitle: "Build, Pre-train, Fine-tune & Deploy Small Language Models",
+  tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, açık veri setleri, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi SLM'inizi geliştirip devreye alın.",
   version: "2026.1",
   language: "tr",
   githubRepo: "ersiner/enterprise-slm-academy",
   githubBranch: "main",
   githubUrl: "https://github.com/ersiner/enterprise-slm-academy",
-  totalEstimatedHours: "12–14 saat (kendi hızınızda, ekler dahil)",
+  totalEstimatedHours: "12–14 saat (kendi temponuzda, ekler dahil)",
   chapterOrder: [
     "ch00",
     "ch01",
@@ -29,20 +29,20 @@ window.SLM_COURSE_META = {
 
   colabQuickGuide: [
     {
-      step: "1. Google Colab'i Açın",
+      step: "1. Open Google Colab",
       detail: "Tarayıcınızda colab.research.google.com adresine gidin ve Google hesabınızla giriş yapın. Ücretsiz planda dinamik kota dahilinde T4 GPU (16 GB VRAM) sunar."
     },
     {
-      step: "2. Tek Tıkla Colab'de Açın (veya İndirin)",
-      detail: "Bölüm 01–08 ve Ek A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Tek Tıkla Google Colab'de Aç' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
+      step: "2. Launch or Download Notebook",
+      detail: "Bölüm 01–08 ve Appendix A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Tek Tıkla Google Colab'de Aç' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
     },
     {
-      step: "3. GPU Runtime Seçin",
-      detail: "Colab menüsünden Runtime → Change runtime type → T4 GPU (veya Colab Pro'da L4/A100) seçip kaydedin. Ek A tamamen CPU üzerinde de çalışır."
+      step: "3. Select GPU Runtime",
+      detail: "Colab menüsünden Runtime → Change runtime type → T4 GPU (veya Colab Pro'da L4/A100) seçip kaydedin. Appendix A tamamen CPU üzerinde de çalışır."
     },
     {
-      step: "4. Kendi Verinizi Bağlayın (Opsiyonel)",
-      detail: "Tüm lab'lar tek satırla Hugging Face open dataset'lerini indirir. Hazır olduğunuzda kendi şirket PDF/TXT klasörünüzü Google Drive'a yükleyip aynı pipeline'a bağlayabilirsiniz."
+      step: "4. Plug In Your Own Data (Optional)",
+      detail: "Tüm lab'lar tek satırla Hugging Face açık veri setlerini indirir. Hazır olduğunuzda kendi şirket PDF/TXT klasörünüzü Google Drive'a yükleyip aynı pipeline'a bağlayabilirsiniz."
     }
   ],
 

@@ -1,4 +1,4 @@
-/* Sıfırdan Canlıya SLM — Main SPA Controller & Learning Engine */
+/* SLM from Scratch — Main SPA Controller & Learning Engine */
 (function () {
   "use strict";
 
@@ -45,19 +45,19 @@
 
   function moduleShortBadge(ch) {
     if (!ch) return "";
-    if (isAppendixModule(ch)) return ch.badgeLabel || ("EK " + (ch.code || ""));
+    if (isAppendixModule(ch)) return ch.badgeLabel || ("APP " + (ch.code || ""));
     return String(ch.number).padStart(2, "0");
   }
 
   function moduleKickerLabel(ch) {
     if (!ch) return "";
-    if (isAppendixModule(ch)) return "EK " + (ch.code || "");
+    if (isAppendixModule(ch)) return "APPENDIX " + (ch.code || "");
     return "BÖLÜM " + String(ch.number).padStart(2, "0");
   }
 
   function moduleShortRef(ch) {
     if (!ch) return "";
-    if (isAppendixModule(ch)) return "Ek " + (ch.code || "");
+    if (isAppendixModule(ch)) return "Appendix " + (ch.code || "");
     return "Bölüm " + String(ch.number).padStart(2, "0");
   }
 
@@ -221,11 +221,11 @@
     const chapters = window.SLM_CHAPTERS || {};
 
     let html = `
-      <div class="sidebar-section-label">Genel Bakış</div>
+      <div class="sidebar-section-label">Overview</div>
       <button type="button" class="nav-item ${state.activeRoute === "home" ? "active" : ""}" data-nav="home">
         <span class="nav-badge">⌂</span>
         <span class="nav-body">
-          <span class="nav-title">Kurs Ana Sayfası</span>
+          <span class="nav-title">Course Home</span>
           <span class="nav-meta">İlerleme: %${stats.percent} · Yol Haritası</span>
         </span>
       </button>
@@ -246,7 +246,7 @@
       <button type="button" class="nav-item ${state.activeRoute === "summary" ? "active" : ""}" data-nav="summary">
         <span class="nav-badge">Σ</span>
         <span class="nav-body">
-          <span class="nav-title">Kurs Özeti &amp; Durum</span>
+          <span class="nav-title">Course Summary &amp; Progress</span>
           <span class="nav-meta">Quiz ${stats.correctExercises}/${stats.totalExercises} · Pipeline özeti</span>
         </span>
       </button>
@@ -276,11 +276,11 @@
     }
 
     if (appOrder.length) {
-      html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Ön Koşullar (Ek A–B)</div>`;
+      html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Appendices (Prerequisites)</div>`;
       appOrder.forEach(function (appId) { html += renderNavModule(appId); });
     }
 
-    html += `<div class="sidebar-section-label" style="margin-top:0.55rem">İçerik (${order.length} Bölüm)</div>`;
+    html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Contents (${order.length} Chapters)</div>`;
     order.forEach(function (chId) { html += renderNavModule(chId); });
 
     nav.innerHTML = html;
@@ -353,7 +353,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kendi Hızınızda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Ek Bölüm" : ""} · Google Colab</div>
+          <div class="hero-eyebrow">Kendi Temponuzda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.title)}</h1>
@@ -392,20 +392,20 @@
 
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
-            <h2>Ön Koşul Ekleri (Ek A &amp; Ek B — Opsiyonel Başlangıç)</h2>
+            <h2>Appendices (Optional Prerequisites)</h2>
             <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
         ` : ""}
 
         <section style="margin-bottom:2.25rem">
-          <h2>Eğitim İçeriği (${order.length} Bölüm)</h2>
+          <h2>Course Contents (${order.length} Chapters)</h2>
           <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Her bölümde sade ve pratik anlatım, interaktif widget, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
           <div class="roadmap-grid">${cardsHtml}</div>
         </section>
 
         <section>
-          <h2>Google Colab ile 4 Adımda Başlangıç</h2>
+          <h2>Quick Start with Google Colab (4 Steps)</h2>
           <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${guideHtml}</div>
         </section>
       </div>
@@ -478,13 +478,13 @@
 
         <div class="chapter-tabs" role="tablist">
           <button type="button" role="tab" id="tab-btn-learn" aria-selected="${activeTab === "learn"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "learn" ? "active" : ""}" data-ch-tab="learn">
-            1. Ders &amp; Kavramlar <span class="tab-count">${(ch.sections || []).length}</span>
+            1. Lesson &amp; Concepts <span class="tab-count">${(ch.sections || []).length}</span>
           </button>
           <button type="button" role="tab" id="tab-btn-lab" aria-selected="${activeTab === "lab"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "lab" ? "active" : ""}" data-ch-tab="lab">
             2. Colab &amp; Tooling Lab <span class="tab-count" id="tab-count-lab">${chStats.doneLab}/${chStats.totalLab}</span>
           </button>
           <button type="button" role="tab" id="tab-btn-practice" aria-selected="${activeTab === "practice"}" aria-controls="chapter-tab-content" class="chapter-tab-btn ${activeTab === "practice" ? "active" : ""}" data-ch-tab="practice">
-            3. Quiz &amp; Notlar <span class="tab-count" id="tab-count-practice">${chStats.correctEx}/${chStats.totalEx}</span>
+            3. Quiz &amp; Notes <span class="tab-count" id="tab-count-practice">${chStats.correctEx}/${chStats.totalEx}</span>
           </button>
         </div>
 
@@ -585,8 +585,8 @@
       ch.id === "ch00" || ch.id === "ch01"
         ? `
           <div class="callout tip" style="margin-bottom:1.25rem">
-            <div class="callout-title">Python veya PyTorch Ön Koşuluna mı İhtiyacınız Var?</div>
-            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Ek A: Temel Python</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Ek B: Temel PyTorch</strong></a> ekine geçip geri dönebilirsiniz.</p>
+            <div class="callout-title">Need a Python or PyTorch Refresher?</div>
+            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python for ML &amp; SLM</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials for LLMs &amp; SLMs</strong></a> ekine geçip geri dönebilirsiniz.</p>
           </div>
         `
         : "";
@@ -594,7 +594,7 @@
     return `
       ${prereqBanner}
       <div class="objectives-box">
-        <h3>Bu Bölümde Neler Kazanacaksınız?</h3>
+        <h3>Learning Objectives</h3>
         <ul class="objectives-list">${objItems}</ul>
       </div>
       ${ch.whyItMatters ? `
@@ -605,7 +605,7 @@
       ` : ""}
       ${sectionsHtml}
       <div class="objectives-box" style="margin-top:1.5rem">
-        <h3>Bölüm Özeti — Aklınızda Kalması Gerekenler</h3>
+        <h3>Key Takeaways</h3>
         <ul class="objectives-list">${takeaways}</ul>
         <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem">
           <button type="button" class="btn btn-primary" data-ch-tab="lab">Sıradaki Adım: Colab &amp; Tooling Lab →</button>
@@ -691,7 +691,7 @@
           <button type="button" class="btn" id="btn-copy-all-cells">Tüm Cell'leri Tek Script Olarak Kopyala</button>
         </div>
         <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border)">
-          <h3 style="font-size:0.88rem">Colab Çalıştırma Adımları</h3>
+          <h3 style="font-size:0.88rem">Colab Setup Steps</h3>
           <ol style="margin:0.4rem 0 0;padding-left:1.25rem;font-size:0.86rem;color:var(--ink-secondary)">${stepsHtml}</ol>
         </div>
       </div>
@@ -699,7 +699,7 @@
       ${cellsHtml}
 
       <div class="checklist-box">
-        <h3>Lab Checklist (Tarayıcınızda Kaydedilir)</h3>
+        <h3>Lab Checklist</h3>
         <div style="margin-top:0.5rem">${checkHtml}</div>
         <div style="margin-top:1rem">
           <button type="button" class="btn btn-primary" data-ch-tab="practice">Sıradaki Adım: Quiz &amp; Notlar →</button>
@@ -761,7 +761,7 @@
     return `
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.15rem">
         <div>
-          <h2 style="margin-bottom:0.2rem">Bölüm Quiz'i</h2>
+          <h2 style="margin-bottom:0.2rem">Chapter Quiz</h2>
           <p style="margin:0;font-size:0.86rem;color:var(--ink-muted)">Skorunuz: <strong>${chStats.correctEx} / ${chStats.totalEx} doğru</strong> (tarayıcınızda otomatik saklanır).</p>
         </div>
         <button type="button" class="btn btn-sm" id="btn-reset-quiz">Bu Bölüm Quiz'ini Sıfırla</button>
@@ -771,7 +771,7 @@
 
       <div class="notes-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-          <h3 style="margin:0">Kişisel Çalışma Notlarım (${esc(moduleShortRef(ch))})</h3>
+          <h3 style="margin:0">Personal Study Notes (${esc(moduleShortRef(ch))})</h3>
           <span id="note-save-status" style="font-size:0.76rem;color:var(--ink-muted)">Otomatik kaydedilir</span>
         </div>
         <textarea id="chapter-notes-input" class="notes-textarea" aria-label="Bölüm çalışma notları" placeholder="Colab deney sonuçlarınızı, loss değerlerinizi, kendi dataset fikirlerinizi buraya not alabilirsiniz...">${esc(noteText)}</textarea>
@@ -965,33 +965,33 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">KAYNAK MERKEZİ</span><span>Tüm Linkler Doğrulanmış Hugging Face Kaynakları</span></div>
+          <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Doğrulanmış Hugging Face Kaynakları</span></div>
           <h1>Datasets &amp; Open Models</h1>
           <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki gerçek, ücretsiz Hugging Face dataset'leri ve open-source SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
         </header>
 
         <section style="margin-bottom:2.2rem">
-          <h2>Doğrulanmış Training &amp; Evaluation Dataset'leri</h2>
+          <h2>Verified Training &amp; Evaluation Datasets</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Dataset</th><th>Dil</th><th>Stage</th><th>Neden Seçtik?</th><th>Bölümler</th></tr></thead>
+              <thead><tr><th>Dataset</th><th>Language</th><th>Stage</th><th>Why We Picked It</th><th>Chapters</th></tr></thead>
               <tbody>${dsRows}</tbody>
             </table>
           </div>
         </section>
 
         <section style="margin-bottom:2rem">
-          <h2>Open-Source Reference SLM Modelleri</h2>
+          <h2>Open-Source Reference SLM Models</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Model</th><th>Params</th><th>BF16</th><th>Q4_K_M</th><th>En İyi Kullanım Alanı</th></tr></thead>
+              <thead><tr><th>Model</th><th>Params</th><th>BF16</th><th>Q4_K_M</th><th>Best For</th></tr></thead>
               <tbody>${modelRows}</tbody>
             </table>
           </div>
         </section>
 
         <div class="callout tip">
-          <div class="callout-title">Kendi Kurumsal Verinizi (PDF, DOCX, Transkript) Ne Zaman Entegre Etmelisiniz?</div>
+          <div class="callout-title">When Should You Plug In Private Company Data (PDF, DOCX, Transcripts)?</div>
           <p>Önce buradaki open dataset'lerle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Bölüm 02 (Data Curation) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
         </div>
       </div>
@@ -1043,7 +1043,7 @@
         <header class="chapter-header">
           <div class="chapter-kicker"><span class="chapter-num-tag">GLOSSARY</span><span>İngilizce Teknik Terimler · Sade Türkçe Açıklamalar</span></div>
           <h1>SLM Glossary</h1>
-          <p class="lead">Kurs boyunca geçen her modern SLM, Python/PyTorch ve LLM engineering teriminin 1–2 cümlelik sade, pratik Türkçe açıklaması.</p>
+          <p class="lead">Kurs boyunca geçen SLM, Python, PyTorch ve LLM terimlerinin 1–2 cümlelik kısa, pratik Türkçe açıklamaları.</p>
         </header>
         <input type="search" id="glossary-filter" class="search-input" aria-label="Glossary içinde terim ara" placeholder="Terim ara (ör. PyTorch, LoRA, RAFT, GQA, KV Cache, GGUF)..." />
         <div id="glossary-list"></div>
@@ -1146,7 +1146,7 @@
           <div class="hero-eyebrow">Kurs Özeti &amp; İlerleme Raporu · ${esc(meta.title)}</div>
           <div class="hero-grid">
             <div>
-              <h1>${allCoreDone ? "Tebrikler — Tüm Ana Bölümleri Tamamladınız!" : "Kurs Özeti ve İlerleme Durumunuz"}</h1>
+              <h1>${allCoreDone ? "Course Complete — All Core Chapters Finished!" : "Course Summary &amp; Progress"}</h1>
               <p class="lead">${allCoreDone
                 ? "Bölüm 00'dan Bölüm 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
                 : "Tüm ana bölümler ve ön koşul eklerindeki ilerlemenizi, quiz skorlarınızı, Colab lab adımlarınızı ve uçtan uca ürettiğiniz SLM pipeline özetini tek ekranda görebilirsiniz."}</p>
@@ -1183,27 +1183,27 @@
         </section>
 
         <section style="margin-bottom:2.2rem">
-          <h2>Bölüm ve Ek Bazlı Durumunuz</h2>
+          <h2>Module-by-Module Progress</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Modül</th><th>Başlık</th><th>Durum</th><th>Quiz</th><th>Colab Lab</th><th>İşlem</th></tr></thead>
+              <thead><tr><th>Module</th><th>Title</th><th>Status</th><th>Quiz</th><th>Colab Lab</th><th>Action</th></tr></thead>
               <tbody>${statusRows}</tbody>
             </table>
           </div>
         </section>
 
         <section style="margin-bottom:2.2rem">
-          <h2>Uçtan Uca SLM Pipeline Haritası (Bölüm 01 → 08)</h2>
+          <h2>End-to-End SLM Pipeline Map (Ch01 → Ch08)</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Bölüm</th><th>Aşama</th><th>Üretilen Çıktı / Artifact</th></tr></thead>
+              <thead><tr><th>Chapter</th><th>Stage</th><th>Artifact / Output</th></tr></thead>
               <tbody>${pipelineRows}</tbody>
             </table>
           </div>
         </section>
 
         <section style="margin-bottom:1.5rem">
-          <h2>Kişisel Çalışma Notlarınız (${savedNotes.length})</h2>
+          <h2>Personal Study Notes (${savedNotes.length})</h2>
           ${notesHtml}
         </section>
       </div>
@@ -1490,14 +1490,14 @@
         showToast("Cloud Sync başarısız — ayrıntıları pencerede görebilirsiniz.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "☁ Cloud'a Kaydet";
+        btn.textContent = "☁ Buluta Kaydet";
       }
     });
 
     $("#btn-cloud-copy").addEventListener("click", function (e) {
       const code = $("#cloud-record-input").value.trim();
       if (!code) {
-        showToast("Önce 'Cloud'a Kaydet' ile bir Sync Code oluşturun.");
+        showToast("Önce 'Buluta Kaydet' ile bir Sync Code oluşturun.");
         return;
       }
       window.SLMCopyText(code, e.currentTarget, "Sync Code panoya kopyalandı ✓");

@@ -4,7 +4,7 @@ window.SLM_CHAPTERS["ch02"] = {
   id: "ch02",
   number: 2,
   slug: "data-tokenizer",
-  title: "Data Curation, Open Datasets ve Türkçe Dostu BPE Tokenizer",
+  title: "Data Curation, Open Datasets & Turkish-Friendly BPE Tokenizers",
   subtitle: "Kalitesiz veriyle kaliteli model çıkmaz: Ham PDF ve web metinlerini temizleme, KVKK için PII masking/redaction, MinHash deduplication ve Türkçe token maliyetini yarıya indiren özel BPE tokenizer eğitimi.",
   duration: "35 dk okuma + 30 dk Colab Lab",
   difficulty: "Orta",
@@ -20,27 +20,27 @@ window.SLM_CHAPTERS["ch02"] = {
     "Byte-Level BPE algoritmasının çalışma mantığını, Türkçe 'fertility' (kelime başına token sayısı) tuzağını ve özel slm_bpe_tokenizer.json eğitimini Colab'de uygulayacaksınız."
   ],
   whyItMatters: {
-    title: "Pratikte Ne İşe Yarar?",
+    title: "Why This Matters in Practice",
     body: "Bir SLM projesinin başarısının yaklaşık %70'i veri kalitesi ve doğru tokenization'dan gelir. Duplicate dolu veya PII sızdıran ham şirket verisiyle eğitilen model hem yasal risk doğurur hem de overfitting'e gider; İngilizce ağırlıklı kötü bir tokenizer ise Türkçe belgelerde context window'unuzu 2–3 kat küçültüp inference maliyetinizi gereksiz yere şişirir."
   },
   sections: [
     {
       id: "sec-1",
-      title: "1. 'Garbage In, Garbage Out': SLM'de Veri Neden Architecture'dan Bile Kritik?",
+      title: "1. Garbage In, Garbage Out: Why Data Matters Even More Than Architecture",
       paragraphs: [
         "Bir aşçının bıçak seti (SLM architecture) dünyanın en iyisi olabilir; ama tezgaha bozuk, yıkanmamış ve yarısı çürük malzemeler koyarsanız iyi bir yemek çıkmaz. <strong>SmolLM2</strong>, <strong>Phi</strong> ve <strong>Qwen3</strong> serilerinin yakın dönemdeki en önemli dersi şudur: Küçük modellerin kapasitesi sınırlıdır; dolayısıyla ham internet çöplüğünü değil, <strong>filtrelenmiş, deduplicate edilmiş ve bilgi yoğunluğu yüksek</strong> metinleri görmeleri gerekir.",
         "Devasa 100B+ LLM'ler gürültülü verinin içindeki örüntüleri ham güçle öğütüp ayıklayabilir. Oysa 135M–1.7B parametreli bir enterprise SLM'de her parametre kıymetlidir. Eğitim setinizde bozuk HTML menüleri, yinelenen e-posta imzaları veya birbirinin neredeyse aynı 500 şablon bilet varsa, modelin değerli kapasitesi şirket bilgisini değil bu gürültüyü ezberlemeye harcanır."
       ],
       callout: {
         type: "intuition",
-        title: "SLM Veri İlkesi: Veri Kalitesi > Ham Hacim",
+        title: "Core SLM Data Principle: Data Quality > Raw Volume",
         text: "100 milyon token'lık tertemiz, deduplicate edilmiş ve iyi yapılandırılmış Türkçe teknik/kurumsal metin; 1 milyar token'lık ham, duplicate dolu log dosyasından neredeyse her zaman daha zeki bir SLM çıkarır."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-2",
-      title: "2. Beş Adımlı Data Curation Pipeline'ı (Extraction → PII Redaction → MinHash LSH)",
+      title: "2. Five-Stage Data Curation Pipeline (Extraction → PII Redaction → MinHash LSH)",
       paragraphs: [
         "Gerçek bir enterprise SLM veri hattı ham dosyaları doğrudan eğitime sokmaz; veriyi beş temizlik istasyonundan geçirir. Bu adımların hiçbiri karmaşık matematik gerektirmez — tamamen sağlam mühendislik kuralları ve hazır Python kütüphanelerinden oluşur."
       ],
@@ -67,26 +67,26 @@ window.SLM_CHAPTERS["ch02"] = {
         }
       ],
       codeSnippet: {
-        title: "Türkçe KVKK PII Masking / Redaction Örneği (Regex Sırası Önemlidir!)",
+        title: "Turkish PII Masking / Redaction (KVKK) — Regex Order Matters!",
         language: "python",
         code: "import re\n\nPII_RULES = [\n    (\"IBAN\",  re.compile(r\"\\bTR\\d{2}(?:\\s?\\d{4}){5}\\s?\\d{2}\\b\", re.IGNORECASE)),\n    (\"EMAIL\", re.compile(r\"\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b\")),\n    (\"TEL\",   re.compile(r\"(?:\\+90|0)\\s?\\(?5\\d{2}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{2}[\\s.-]?\\d{2}\\b\")),\n    (\"TCKN\",  re.compile(r\"\\b[1-9]\\d{10}\\b\")),  # IBAN ve TEL'den SONRA çalışmalı!\n]\n\ndef mask_turkish_pii(text: str) -> str:\n    for label, pattern in PII_RULES:\n        text = pattern.sub(f\"<{label}>\", text)\n    return text"
       },
       callout: {
         type: "warning",
-        title: "Pratik Mühendis Tuzağı: Regex Sırası!",
+        title: "Practical Engineering Pitfall: Regex Order Matters!",
         text: "<code>TCKN</code> (11 haneli sayı) kuralını <code>IBAN</code> ve <code>TEL</code> kurallarından ÖNCE çalıştırırsanız, boşluksuz bir telefon numarasının veya IBAN'ın ortasındaki 11 rakam yanlışlıkla <code><TCKN></code> diye redact edilir. Önce en uzun ve en özgül kalıpları (IBAN → E-posta → Telefon → TCKN) çalıştırın."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-3",
-      title: "3. Doğrulanmış Open Datasets ve Kendi Şirket Belgelerinizi Ekleme",
+      title: "3. Verified Open Datasets & Plugging In Your Own Documents",
       paragraphs: [
         "Kurumsal bir SLM eğitirken çoğu zaman yalnızca şirket belgelerini kullanmak yetmez; modelin akıcı Türkçe dilbilgisini ve genel reasoning becerisini koruması için açık ve kaliteli bir temel corpus ile şirket belgelerini harmanlamak gerekir. Aşağıdaki tabloda Hugging Face üzerinde doğrulanmış, ücretsiz ve <code>streaming=True</code> ile diskinizi doldurmadan anında akıtılabilen temel open dataset'leri görüyorsunuz.",
         "Kendi şirket PDF, DOCX veya destek kayıtlarınızı eklemek ise şaşırtıcı derecede kolaydır: Belgelerinizi <code>pymupdf4llm</code> ile düz metne çevirin, yukarıdaki PII redaction + MinHash deduplication hattından geçirin ve her satırında <code>{\"text\": \"...\"}</code> olan bir <code>.jsonl</code> dosyasına kaydedin. Ardından Hugging Face <code>interleave_datasets</code> ile açık Türkçe corpus ile istediğiniz oranda (ör. %70 şirket verisi + %30 genel Türkçe) karıştırabilirsiniz."
       ],
       comparisonTable: {
-        headers: ["Hugging Face Dataset", "Dil / Subset", "İçerik Profili", "Bu Kurstaki Rolü"],
+        headers: ["Hugging Face Dataset", "Language / Subset", "Content Profile", "Role in This Course"],
         rows: [
           ["wikimedia/wikipedia", "Türkçe (20231101.tr)", "Temiz ansiklopedik Türkçe makaleler", "Hızlı Colab akışı & Türkçe BPE tokenizer (Bölüm 2)"],
           ["HuggingFaceFW/fineweb-2", "Türkçe (tur_Latn)", "Filtrelenmiş dev modern Türkçe web", "Türkçe tokenizer & CPT ölçekleme (Bölüm 2–3)"],
@@ -97,14 +97,14 @@ window.SLM_CHAPTERS["ch02"] = {
       },
       callout: {
         type: "tooling",
-        title: "Streaming Avantajı: 50 GB Veriyi Disk Doldurmadan Okumak",
+        title: "The Streaming Advantage: Reading 50 GB Without Filling Disk",
         text: "<code>load_dataset(..., streaming=True)</code> parametresi, dev dataset'leri Google Colab diskinize indirmeden tıpkı video akışı (YouTube/Netflix) gibi satır satır okur. Sadece ihtiyacınız olan 3.000 veya 50.000 belgeyi saniyeler içinde çekip durabilirsiniz."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-4",
-      title: "4. Byte-Level BPE Tokenizer Nasıl Çalışır? (Formülsüz, Adım Adım Çalışma Mantığı)",
+      title: "4. How Byte-Level BPE Tokenizers Work (Step-by-Step, Zero Formulas)",
       paragraphs: [
         "Dil modelleri harfleri veya kelimeleri doğrudan okuyamaz; yalnızca tamsayı listelerini (ör. <code>[412, 8821, 19]</code>) işler. Metni bu sayılara çeviren tercümana <strong>Tokenizer</strong> denir. Günümüzde hemen tüm modern SLM'ler (<code>Qwen3</code>, <code>SmolLM2</code>, <code>Llama 3</code>, <code>GPT-4</code>) <strong>Byte-Level BPE (Byte-Pair Encoding)</strong> ailesini kullanır.",
         "BPE'nin çalışma mantığı şaşırtıcı derecede sadedir: <strong>'Corpus içinde en sık yan yana gelen iki parçayı bul, tek bir yeni kutu (token) yap ve hedef vocab size değerine ulaşana kadar tekrarla!'</strong> Örneğin Türkçe metinlerde <code>geliyor</code>, <code>gidiyor</code>, <code>biliyor</code> kelimeleri sık geçiyorsa algoritma önce <code>y</code>+<code>o</code> → <code>yo</code>, sonra <code>yo</code>+<code>r</code> → <code>yor</code>, ardından <code>i</code>+<code>yor</code> → <code>iyor</code> ekini tek bir token olarak öğrenir!",
@@ -124,7 +124,7 @@ window.SLM_CHAPTERS["ch02"] = {
     },
     {
       id: "sec-5",
-      title: "5. Türkçe Fertility Tuzağı ve Gerçek Maliyet Etkisi",
+      title: "5. The Turkish Fertility Trap & Real Cost Impact",
       paragraphs: [
         "Bir tokenizer'ın belirli bir dilde ne kadar verimli olduğunu tek bir pratik metrikle ölçeriz: <strong>Fertility = Toplam Token Sayısı ÷ Toplam Kelime Sayısı</strong>. İngilizce ağırlıklı bir tokenizer İngilizce metinlerde ~<code>1.2 – 1.3</code> fertility verir; yani neredeyse her kelime tek bir token olarak işlenir.",
         "Ancak Türkçe sondan eklemeli (agglutinative) bir dildir: <code>\"faturalandırılmamış\"</code> veya <code>\"kişiselleştirilebiliyor\"</code> gibi tek bir kelime, İngilizce verilerle eğitilmiş eski bir tokenizer'da (ör. klasik GPT-2) <strong>6 ila 10 parçaya</strong> bölünebilir! Fertility bir anda <code>3.2 – 4.5</code> bandına fırlar.",
@@ -132,14 +132,14 @@ window.SLM_CHAPTERS["ch02"] = {
       ],
       callout: {
         type: "tip",
-        title: "Pratik Tokenizer Seçim Kuralı",
+        title: "Practical Tokenizer Selection Rule",
         text: "Sıfırdan kendi kurumsal Türkçe SLM'nizi eğitiyorsanız (Bölüm 3) mutlaka kendi Türkçe/çift dilli BPE tokenizer'ınızı (<code>slm_bpe_tokenizer.json</code>) eğitin. Mevcut bir open-weight modelden devam ediyorsanız, Türkçe fertility'si klasik İngilizce modellere kıyasla çok daha iyi olan <code>Qwen3</code> ailesi gibi güçlü çok dilli tokenizer'a sahip modelleri seçin."
       },
       interactiveWidgetId: "widget-bpe-playground"
     }
   ],
   colabLab: {
-    title: "Colab Lab 02: Türkçe Data Curation, PII Redaction, MinHash Deduplication & BPE Tokenizer",
+    title: "Colab Lab 02: Turkish Data Curation, PII Redaction, MinHash Deduplication & BPE Tokenizer",
     summary: "Hugging Face'ten gerçek Türkçe Vikipedi akışı çekin, örnek şirket belgelerini ekleyin; KVKK PII Masking / Redaction ve MinHash LSH Deduplication uygulayın; kendi Türkçe dostu Byte-Level BPE tokenizer'ınızı (slm_bpe_tokenizer.json) eğitip GPT-2 ve Qwen3-0.6B ile fertility yarışına sokun!",
     notebookFile: "notebooks/02_data_curation_bpe_tokenizer.ipynb",
     gpuRecommendation: "CPU veya Ücretsiz Google Colab T4 — ~3 dk (GPU bile şart değil!)",
@@ -174,31 +174,31 @@ window.SLM_CHAPTERS["ch02"] = {
     cells: [
       {
         id: "cell-1",
-        title: "Adım 1: Data Curation ve Tokenizer Kütüphanelerini Kur",
+        title: "Step 1: Install Data Curation & Tokenizer Libraries",
         explanation: "Hugging Face datasets, tokenizers, transformers ve fuzzy deduplication için datasketch paketlerini kurar.",
         code: "!pip install -q datasets tokenizers \"transformers>=4.51.0\" datasketch\n\nimport hashlib\nimport json\nimport re\nfrom itertools import islice\n\nimport datasets\nimport tokenizers\nprint(f\"datasets: {datasets.__version__} | tokenizers: {tokenizers.__version__}\")"
       },
       {
         id: "cell-2",
-        title: "Adım 2: Gerçek Türkçe Veri Akışı (Streaming) + Şirket Belgesi Ekleme",
+        title: "Step 2: Stream Real Turkish Data (streaming=True) + Plug In Company Docs",
         explanation: "Diski doldurmadan wikimedia/wikipedia (20231101.tr) üzerinden 2.000 Türkçe makale akıtır (tek satırla HuggingFaceFW/fineweb-2 tur_Latn veya TinyStories seçilebilir) ve PII/deduplication testini canlı görmek için örnek kurumsal belgeleri havuza ekler.",
         code: "from datasets import load_dataset\n\n# 1) Doğrulanmış açık Türkçe dataset'i streaming ile çek (disk maliyeti = 0)\n# Alternatif 1: load_dataset(\"HuggingFaceFW/fineweb-2\", \"tur_Latn\", split=\"train\", streaming=True)\n# Alternatif 2: load_dataset(\"roneneldan/TinyStories\", split=\"train\", streaming=True)\nwiki_stream = load_dataset(\"wikimedia/wikipedia\", \"20231101.tr\", split=\"train\", streaming=True)\n\nNUM_STREAM_DOCS = 2000\nraw_docs = []\nfor row in islice(wiki_stream, NUM_STREAM_DOCS):\n    text = row.get(\"text\", \"\").strip()\n    if len(text) >= 120:\n        raw_docs.append(text)\n\n# 2) Kendi şirket belgelerimiz (PDF/CSV'den çıkarılmış gibi düşünün!)\n# İçinde bilerek sahte PII, 1 exact duplicate ve 1 near-duplicate (sadece tarih/ad değişik şablon yanıt) koyduk:\nboilerplate = \" İşleminiz kurumsal muhasebe birimimiz tarafından onaylanmış olup en geç üç iş günü içerisinde hesabınıza yansıtılacaktır. İade sürecinizle ilgili tüm güncellemeler kayıtlı kanallarınız üzerinden düzenli olarak paylaşılacak ve herhangi bir sorunuz olursa müşteri destek merkezimizle iletişime geçebilirsiniz.\"\ncompany_docs = [\n    \"Müşteri Talep #1041: Sayın Ahmet Yılmaz (TC: 12345678901), faturalandırılmamış dönem bakiyeniz için iade talebiniz TR33 0006 1005 1978 6457 8413 26 numaralı IBAN hesabına aktarılacaktır. İletişim: ahmet.yilmaz@ornekfirma.com.tr veya 0532 555 12 34.\" + boilerplate,\n    \"Müşteri Talep #1041: Sayın Ahmet Yılmaz (TC: 12345678901), faturalandırılmamış dönem bakiyeniz için iade talebiniz TR33 0006 1005 1978 6457 8413 26 numaralı IBAN hesabına aktarılacaktır. İletişim: ahmet.yilmaz@ornekfirma.com.tr veya 0532 555 12 34.\" + boilerplate,  # Exact duplicate!\n    \"Müşteri Talep #1042: Sayın Mehmet Demir (TC: 98765432109), faturalandırılmamış dönem bakiyeniz için iade talebiniz TR11 0006 1005 1978 6457 8413 99 numaralı IBAN hesabına aktarılacaktır. İletişim: mehmet.demir@ornekfirma.com.tr veya +90 533 444 98 76.\" + boilerplate,  # Near-duplicate!\n    \"Kurumsal KVKK Politikası: Şirket içi Small Language Model'ler (SLM) eğitilmeden önce tüm destek kayıtlarındaki kişisel veriler otomatik olarak redact edilmeli ve denetim kaydına işlenmelidir.\",\n    \"Çok kısa çöp satır\",\n]\n\nraw_docs = company_docs + raw_docs\nprint(f\"Toplam ham belge sayısı: {len(raw_docs)} (Şirket örneği: {len(company_docs)}, Açık Türkçe: {len(raw_docs) - len(company_docs)})\")"
       },
       {
         id: "cell-3",
-        title: "Adım 3: Temizleme, KVKK PII Redaction ve MinHash LSH Deduplication",
+        title: "Step 3: Cleaning, Turkish PII Redaction (KVKK) & MinHash LSH Deduplication",
         explanation: "Metinleri normalize eder, kısa gürültülü satırları eler, Türkçe PII redaction (IBAN, e-posta, telefon, TCKN) uygular, ardından exact SHA-256 ve MinHash LSH ile exact/near-duplicate metinleri temizleyip clean_turkish_corpus.jsonl dosyasını oluşturur.",
         code: "from datasketch import MinHash, MinHashLSH\n\nPII_RULES = [\n    (\"IBAN\",  re.compile(r\"\\bTR\\d{2}(?:\\s?\\d{4}){5}\\s?\\d{2}\\b\", re.IGNORECASE)),\n    (\"EMAIL\", re.compile(r\"\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b\")),\n    (\"TEL\",   re.compile(r\"(?:\\+90|0)\\s?\\(?5\\d{2}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{2}[\\s.-]?\\d{2}\\b\")),\n    (\"TCKN\",  re.compile(r\"\\b[1-9]\\d{10}\\b\")),\n]\n\ndef clean_and_mask_pii(text: str) -> str:\n    text = re.sub(r\"\\s+\", \" \", text).strip()\n    for label, pattern in PII_RULES:\n        text = pattern.sub(f\"<{label}>\", text)\n    return text\n\ndef compute_minhash(text: str, num_perm: int = 64) -> MinHash:\n    mh = MinHash(num_perm=num_perm)\n    words = text.lower().split()\n    shingles = [\" \".join(words[i:i+3]) for i in range(max(1, len(words) - 2))]\n    for s in shingles:\n        mh.update(s.encode(\"utf-8\"))\n    return mh\n\n# Önce/Sonra PII Redaction örneğini canlı görelim\nprint(\"--- PII Redaction Öncesi ---\")\nprint(company_docs[0])\nprint(\"--- PII Redaction Sonrası ---\")\nprint(clean_and_mask_pii(company_docs[0]))\n\n# Tam Data Curation pipeline'ı\nseen_hashes = set()\nlsh = MinHashLSH(threshold=0.55, num_perm=64)\nclean_docs = []\nstats = {\"short_dropped\": 0, \"exact_dups\": 0, \"fuzzy_dups\": 0}\n\nfor idx, raw in enumerate(raw_docs):\n    cleaned = clean_and_mask_pii(raw)\n    if len(cleaned) < 80:\n        stats[\"short_dropped\"] += 1\n        continue\n\n    h = hashlib.sha256(cleaned.encode(\"utf-8\")).hexdigest()\n    if h in seen_hashes:\n        stats[\"exact_dups\"] += 1\n        continue\n    seen_hashes.add(h)\n\n    mh = compute_minhash(cleaned)\n    if lsh.query(mh):\n        stats[\"fuzzy_dups\"] += 1\n        continue\n    lsh.insert(f\"doc_{idx}\", mh)\n    clean_docs.append(cleaned)\n\nCORPUS_PATH = \"clean_turkish_corpus.jsonl\"\nwith open(CORPUS_PATH, \"w\", encoding=\"utf-8\") as f:\n    for doc in clean_docs:\n        f.write(json.dumps({\"text\": doc}, ensure_ascii=False) + \"\\n\")\n\nprint(\"\\n--- Data Curation Raporu ---\")\nprint(f\"Ham: {len(raw_docs)} -> Temiz: {len(clean_docs)} | Kısa Elenen: {stats['short_dropped']} | Exact Dup: {stats['exact_dups']} | MinHash Near-Dup: {stats['fuzzy_dups']}\")\nprint(f\"Temiz corpus kaydedildi: {CORPUS_PATH}\")"
       },
       {
         id: "cell-4",
-        title: "Adım 4: Özel Türkçe Dostu Byte-Level BPE Tokenizer Eğit (slm_bpe_tokenizer.json)",
+        title: "Step 4: Train a Custom Turkish-Friendly Byte-Level BPE Tokenizer (slm_bpe_tokenizer.json)",
         explanation: "Hugging Face tokenizers kütüphanesiyle 16.000 vocab size'lı, tüm 256 UTF-8 byte'ını garanti eden ve chat special token'larını içeren Byte-Level BPE tokenizer eğitir, kaydeder ve Türkçe lossless round-trip testi yapar.",
         code: "from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers, processors\nfrom transformers import PreTrainedTokenizerFast\n\nVOCAB_SIZE = 16000\nSPECIAL_TOKENS = [\"<|pad|>\", \"<|bos|>\", \"<|eos|>\", \"<|im_start|>\", \"<|im_end|>\"]\n\nbpe_tok = Tokenizer(models.BPE())\nbpe_tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)\nbpe_tok.decoder = decoders.ByteLevel()\nbpe_tok.post_processor = processors.ByteLevel(trim_offsets=False)\n\ntrainer = trainers.BpeTrainer(\n    vocab_size=VOCAB_SIZE,\n    min_frequency=2,\n    special_tokens=SPECIAL_TOKENS,\n    initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),  # Sıfır <UNK> garantisi!\n)\n\ndef corpus_iterator(path: str):\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            yield json.loads(line)[\"text\"]\n\nbpe_tok.train_from_iterator(corpus_iterator(CORPUS_PATH), trainer=trainer)\nTOKENIZER_JSON = \"slm_bpe_tokenizer.json\"\nbpe_tok.save(TOKENIZER_JSON)\n\n# Bölüm 3'te Hugging Face Trainer ile doğrudan kullanabilmek için HF wrapper'ı (PreTrainedTokenizerFast) ile de kaydedelim:\nhf_custom_tok = PreTrainedTokenizerFast(\n    tokenizer_file=TOKENIZER_JSON,\n    bos_token=\"<|bos|>\",\n    eos_token=\"<|eos|>\",\n    pad_token=\"<|pad|>\",\n)\nhf_custom_tok.model_input_names = [\"input_ids\", \"attention_mask\"]\nhf_custom_tok.save_pretrained(\"slm_bpe_hf_tokenizer\")\n\n# Lossless Türkçe round-trip doğrulaması\ntest_tr = \"Çağdaş şirket sözleşmelerimizdeki faturalandırılmamış ağırlıklı ücretler: 1.250,50 ₺ (İSTANBUL).\"\nids = hf_custom_tok.encode(test_tr, add_special_tokens=False)\nreconstructed = hf_custom_tok.decode(ids)\nprint(f\"Eğitilen vocab size: {len(hf_custom_tok)} | Kaydedilen dosya: {TOKENIZER_JSON}\")\nprint(f\"Orijinal  : {test_tr}\")\nprint(f\"Geri Çözüm: {reconstructed}\")\nassert reconstructed == test_tr, \"HATA: Round-trip lossless değil!\"\nprint(\"BAŞARILI: Tüm Türkçe karakterler ve semboller %100 lossless kodlandı!\")"
       },
       {
         id: "cell-5",
-        title: "Adım 5: Türkçe Fertility Kıyaslaması — GPT-2 vs Qwen3-0.6B vs Özel BPE'miz",
+        title: "Step 5: Turkish Fertility Benchmark — GPT-2 vs. Qwen3-0.6B vs. Our Custom BPE",
         explanation: "Klasik İngilizce ağırlıklı GPT-2, modern çok dilli Qwen3-0.6B ve az önce eğittiğimiz 16K Türkçe BPE tokenizer'ı kurumsal Türkçe cümlelerde yarıştırır; kelime başına token (fertility) ve 4096-token context window kapasitesindeki farkı ölçer.",
         code: "from transformers import AutoTokenizer\n\ntok_gpt2 = AutoTokenizer.from_pretrained(\"gpt2\")\ntok_qwen3 = AutoTokenizer.from_pretrained(\"Qwen/Qwen3-0.6B\")\ntok_custom = PreTrainedTokenizerFast.from_pretrained(\"slm_bpe_hf_tokenizer\")\n\ntr_enterprise_samples = [\n    \"Kurumsal kaynak planlama sistemimizdeki faturalandırılmamış siparişlerin aylık mutabakatı tamamlandı.\",\n    \"Müşteri temsilcilerimizin yanıt sürelerini kısaltmak için şirket içi SLM geliştiriyoruz.\",\n    \"Sözleşmelerimizdeki gizlilik hükümleri gereği kişisel verilerin yurt dışına aktarılması yasaktır.\",\n    \"Otomatikleştirilmiş eval araçlarıyla hallucination oranlarını ölçülebilir biçimde düşürdük.\",\n    \"Kullanıcılarımızın kişiselleştirilebiliyor dedikleri arayüz ayarları bulut yerine yerel cihazda saklanır.\",\n]\nen_control = \"Enterprise small language models reduce inference latency while keeping sensitive customer documents completely private.\"\n\n# Not: Qwen3'te tok.vocab_size temel sözlüğü (151.643) gösterir; model config.vocab_size GPU hizalaması için 151.936'ya pad edilir.\ndef benchmark_tokenizer(name, tok, texts):\n    total_words = sum(len(t.split()) for t in texts)\n    total_tokens = sum(len(tok.encode(t, add_special_tokens=False)) for t in texts)\n    fertility = total_tokens / total_words\n    ctx_words_4k = int(4096 / fertility)\n    return name, tok.vocab_size, total_words, total_tokens, fertility, ctx_words_4k\n\nprint(\"=== TÜRKÇE KURUMSAL METİN FERTILITY YARIŞI ===\")\nprint(f\"{'Tokenizer':26s} | {'Vocab':>7s} | {'Kelime':>6s} | {'Token':>6s} | {'Fertility':>9s} | {'4096 Tok. Kapasite':>18s}\")\nprint(\"-\" * 88)\nfor label, tok in [(\"GPT-2 (İngilizce Odaklı)\", tok_gpt2), (\"Qwen3-0.6B (Çok Dilli)\", tok_qwen3), (\"Özel BPE'miz (Türkçe 16K)\", tok_custom)]:\n    n, vs, w, tk, fert, cap = benchmark_tokenizer(label, tok, tr_enterprise_samples)\n    print(f\"{n:26s} | {vs:7d} | {w:6d} | {tk:6d} | {fert:9.2f} | ~{cap:4d} Türkçe kelime\")\n\nprint(\"\\n=== ZORLU EKLEMELİ KELİME PARÇALAMA ÖRNEĞİ ===\")\nword = \"faturalandırılmamış\"\nfor label, tok in [(\"GPT-2\", tok_gpt2), (\"Qwen3-0.6B\", tok_qwen3), (\"Özel BPE'miz\", tok_custom)]:\n    ids = tok.encode(word, add_special_tokens=False)\n    pieces = [tok.decode([i]) for i in ids]\n    print(f\"  {label:14s} ({len(ids)} token): {pieces}\")\n\nprint(\"\\n=== İNGİLİZCE KONTROL CÜMLESİ (Fertility) ===\")\nfor label, tok in [(\"GPT-2\", tok_gpt2), (\"Qwen3-0.6B\", tok_qwen3), (\"Özel BPE'miz\", tok_custom)]:\n    _, _, _, _, fert, _ = benchmark_tokenizer(label, tok, [en_control])\n    print(f\"  {label:14s}: {fert:.2f} token/kelime\")"
       }

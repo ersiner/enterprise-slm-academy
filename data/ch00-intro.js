@@ -4,7 +4,7 @@ window.SLM_CHAPTERS["ch00"] = {
   id: "ch00",
   number: 0,
   slug: "intro",
-  title: "Giriş: SLM Dünyası, Matematik Gerçeği ve Tooling Stack",
+  title: "Introduction: The SLM Landscape, Math Reality & Tooling Stack",
   subtitle: "Neden dev bulut LLM'leri yerine kendi Small Language Model'inizi (SLM) eğitmelisiniz, bunun için gerçekten derin matematik gerekir mi ve Google Colab ile ilk adımı nasıl atarsınız?",
   duration: "20 dk okuma + 5 dk Colab Smoke Test",
   difficulty: "Başlangıç",
@@ -12,7 +12,7 @@ window.SLM_CHAPTERS["ch00"] = {
   prevChapterId: null,
   nextChapterId: "ch01",
   bridgeFromPrev: null,
-  bridgeToNext: "Büyük resmi netleştirdik ve Colab GPU ortamımızı doğruladık. Python veya PyTorch tarafında kısa bir tazeleme yapmak isterseniz önce Ek A (Temel Python) ve Ek B (Temel PyTorch) ek bölümlerine göz atabilirsiniz. Hazır hissettiğinizde bir sonraki bölümde bir SLM'nin iç yapısına ineceğiz: Tek bir token'ın modelin içine girip modern Transformer bloklarından nasıl geçtiğini korkutucu formüller olmadan, adım adım görsel bir akışla keşfedeceğiz.",
+  bridgeToNext: "Büyük resmi netleştirdik ve Colab GPU ortamımızı doğruladık. Python veya PyTorch tarafında kısa bir tazeleme yapmak isterseniz önce Appendix A (Essential Python) ve Appendix B (PyTorch Essentials) ek bölümlerine göz atabilirsiniz. Hazır hissettiğinizde bir sonraki bölümde bir SLM'nin iç yapısına ineceğiz: Tek bir token'ın modelin içine girip modern Transformer bloklarından nasıl geçtiğini korkutucu formüller olmadan, adım adım görsel bir akışla keşfedeceğiz.",
   objectives: [
     "Kurumsal senaryolarda 0.5B–3B arası Small Language Model'lerin (SLM) neden dev bulut LLM API'lerine göre stratejik avantaj sağladığını kavrayacaksınız.",
     "SLM eğitmek için \"Foundation Model araştırmacısı\" ile \"pratik SLM mühendisi\" arasındaki farkı netleştirip gerçekten ne kadar matematik gerektiğini göreceksiniz.",
@@ -20,13 +20,13 @@ window.SLM_CHAPTERS["ch00"] = {
     "Ücretsiz Google Colab T4, Colab Pro, Modal ve yerel bilgisayar arasındaki farkları kıyaslayıp ilk gerçek SLM'nizi 5 dakikada çalıştıracaksınız."
   ],
   whyItMatters: {
-    title: "Pratikte Ne İşe Yarar?",
+    title: "Why This Matters in Practice",
     body: "Günümüzde şirketlerin çoğu artık her iş için pahalı ve veriyi dışarı gönderen dev bulut LLM API'lerine bağımlı kalmak istemiyor. Kendi verisiyle özelleştirilmiş, tek bir orta seviye GPU'da hatta offline bir laptop'ta çalışan bir SLM kurabilmek; dışa veri aktarımı riskini ortadan kaldırarak KVKK/GDPR uyum süreçlerini ciddi ölçüde kolaylaştırır ve operasyonel AI maliyetlerini %80'e varan oranlarda düşürür."
   },
   sections: [
     {
       id: "sec-1",
-      title: "1. Neden Enterprise SLM (Small Language Model)?",
+      title: "1. Why Small Language Models (SLMs)?",
       paragraphs: [
         "Şehir içinde 200 metre öteye tek bir dosya götürmek için 40 tonluk bir TIR kiralamazsınız; o rotayı avucunun içi gibi bilen çevik bir elektrikli kurye aracı kullanırsınız. Yapay zeka dünyasında 100 milyar+ parametreli dev bulut LLM'leri o 40 tonluk TIR gibidir: Her konuda genel kültürü vardır ama ağırdır, maliyetlidir ve verinizi şirket dışına çıkarır.",
         "<strong>Small Language Model'ler (SLM)</strong> ise genellikle <strong>135M ile 3B parametre</strong> arasında yer alan, belirli iş akışlarına (belge özetleme, müşteri talebi yönlendirme, kurumsal RAG, kod/SQL generation, sözleşme kontrolü) odaklanan çevik uzmanlardır. Güncel architecture ve data curation atılımları sayesinde <code>Qwen3-1.7B</code> gibi küçük bir model, birkaç yıl öncesinin 10 kat büyük modellerini pek çok görevde geride bırakabiliyor."
@@ -50,7 +50,7 @@ window.SLM_CHAPTERS["ch00"] = {
         }
       ],
       comparisonTable: {
-        headers: ["Kriter", "Dev Bulut LLM API", "Enterprise SLM (0.5B – 3B)"],
+        headers: ["Criterion", "Frontier Cloud LLM API", "Small Language Model (0.5B – 3B)"],
         rows: [
           ["Veri Gizliliği", "Veri üçüncü parti sunuculara gider", "%100 şirket içi (On-Prem / VPC / Offline)"],
           ["10M İstek Maliyeti", "Değişken, yüksek token faturası", "Sabit, genellikle 5× – 15× daha düşük"],
@@ -61,18 +61,18 @@ window.SLM_CHAPTERS["ch00"] = {
       },
       callout: {
         type: "intuition",
-        title: "Altın Kural: Genel Kültür vs. Kurumsal Uzmanlık",
+        title: "Golden Rule: General World Knowledge vs. Domain Specialization",
         text: "Bir SLM'nin Antik Roma tarihini ezbere bilmesine gerek yoktur. Şirketinizin ürün kataloğunu, iade politikalarını ve Türkçe kurumsal üslubunu hatasız bilmesi ve emin olmadığında uydurmaması yeterlidir."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-2",
-      title: "2. Dürüst Cevap: SLM Eğitmek İçin İleri Matematik Gerçekten Gerekli mi?",
+      title: "2. Honest Answer: Do You Really Need Advanced Math to Train SLMs?",
       paragraphs: [
         "Birçok yazılım mühendisi, veri analisti ve ürün geliştirici yapay zeka dünyasına girmekten sırf üniversite yıllarındaki karmaşık matris türevleri ve çok değişkenli kalkülüs korkusu yüzünden çekinir. Size en başından tamamen dürüst bir cevap verelim: <strong>Pratikte enterprise SLM eğitmek, fine-tuning yapmak ve production'a almak için ileri matematik bilmeniz GEREKMİYOR!</strong>",
         "Burada iki farklı rolü birbirinden net biçimde ayırmak gerekir. Yeni bir attention mekanizması veya optimizasyon teorisi icat eden <em>Foundation Model araştırmacısı</em> ileri matematik kullanır. Ancak günümüzün olgun açık kaynak araçlarıyla (<code>PyTorch</code>, <code>Hugging Face TRL</code>, <code>Unsloth</code>, <code>vLLM</code>, <code>llama.cpp</code>) çalışan <em>Pratik SLM Mühendisi</em> için türev hesaplamak yerine <strong>sağlam mühendislik kavrayışı, doğru deney tasarımı ve dört işlem seviyesinde bellek/maliyet hesabı</strong> çok daha değerlidir.",
-        "Aynı şey Python ve PyTorch pratiği için de geçerlidir: Kod bloklarını okurken veya kendi deneyinizi kurarken temel Python kalıplarını ya da tensor/<code>nn.Module</code> yapısını hızlıca tazelemek isterseniz, istediğiniz an yan menüden <strong>Ek A (Temel Python)</strong> ve <strong>Ek B (Temel PyTorch)</strong> ek bölümlerine göz atabilirsiniz."
+        "Aynı şey Python ve PyTorch pratiği için de geçerlidir: Kod bloklarını okurken veya kendi deneyinizi kurarken temel Python kalıplarını ya da tensor/<code>nn.Module</code> yapısını hızlıca tazelemek isterseniz, istediğiniz an yan menüden <strong>Appendix A (Essential Python)</strong> ve <strong>Appendix B (PyTorch Essentials)</strong> ek bölümlerine göz atabilirsiniz."
       ],
       bullets: [
         {
@@ -94,14 +94,14 @@ window.SLM_CHAPTERS["ch00"] = {
       ],
       callout: {
         type: "tip",
-        title: "Bu Akademinin Pedagoji Sözü",
+        title: "Our Pedagogy Promise",
         text: "Kurs boyunca tek bir korkutucu formül duvarıyla bile karşılaşmayacaksınız. Her kavramı günlük hayat analojileri, küçük somut sayılar, interaktif simülatörler ve doğrudan Google Colab'de çalışan gerçek Python kodlarıyla öğreneceksiniz."
       },
       interactiveWidgetId: "widget-math-myth"
     },
     {
       id: "sec-3",
-      title: "3. Uçtan Uca 8 Aşamalı Enterprise SLM Yol Haritamız",
+      title: "3. End-to-End 8-Stage SLM Engineering Roadmap",
       paragraphs: [
         "Çoğu eğitim ya yalnızca teoride kalır ya da tek bir fine-tuning script'i gösterip sizi ortada bırakır. Bu akademide ise tüm bölümler birbirine <strong>tek bir kesintisiz pipeline</strong> ile bağlıdır: Bir bölümde ürettiğiniz dosya veya model checkpoint'i, doğrudan bir sonraki bölümün girdisi olur.",
         "Yolculuğun sonunda ham metinden başlayıp önce kendi küçük base modelini, ardından talimat dinleyen, kurumsal ilkelere align edilmiş, belgelerden kaynak gösteren ve hem bulutta hem offline cihazda çalışan uçtan uca bir sistemin her dişlisine hakim olacaksınız."
@@ -138,40 +138,40 @@ window.SLM_CHAPTERS["ch00"] = {
       ],
       callout: {
         type: "tooling",
-        title: "Modern Production Tooling Stack'i",
+        title: "Modern Production Tooling Stack",
         text: "Kurs boyunca endüstride aktif kullanılan modern kütüphanelerle çalışacağız: PyTorch (SDPA), Hugging Face (datasets, tokenizers, transformers, TRL, PEFT), Unsloth, datasketch, vLLM, llama.cpp, Ollama ve Modal."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-4",
-      title: "4. Open Datasets mi, Kendi Şirket Belgeleriniz mi?",
+      title: "4. Open Datasets vs. Your Own Company Documents",
       paragraphs: [
         "Kurumsal yapay zeka öğrenirken en sık yaşanan tıkanıklık şudur: 'Örnek kodu çalıştırmak istiyorum ama elimde hemen kullanabileceğim temiz bir dataset yok.' Bu engeli tamamen kaldırmak için her laboratuvarda Hugging Face üzerinde <strong>gerçek, doğrulanmış ve ücretsiz open dataset'ler</strong> kullanıyoruz.",
         "Örneğin Türkçe akış için <code>wikimedia/wikipedia</code> (<code>20231101.tr</code>) ve <code>HuggingFaceFW/fineweb-2</code> (<code>tur_Latn</code>), hızlı from-scratch pretraining testleri için <code>roneneldan/TinyStories</code>, Türkçe SFT eğitimi için <code>merve/turkish_instructions</code> ve <code>HuggingFaceTB/smol-smoltalk</code>, preference alignment için <code>trl-lib/ultrafeedback_binarized</code> ve RAG için <code>rag-datasets/rag-mini-wikipedia</code> hazır gelecek.",
         "Bununla birlikte, open dataset'lerle akışı öğrendiğiniz an <strong>sadece 3 satır değiştirerek kendi şirket PDF'lerinizi, Word/Markdown belgelerinizi veya müşteri destek kayıtlarınızı</strong> sisteme takabileceksiniz. Her ilgili bölümde bunun için hazır 'Şirket Verisi Plug-in' tarifini veriyoruz."
       ],
       codeSnippet: {
-        title: "Open Dataset'ten Kendi Şirket Dosyanıza Geçiş (Önizleme)",
+        title: "Switching from an Open Dataset to Your Own Files (Preview)",
         language: "python",
         code: "from datasets import load_dataset\n\n# 1) Lab'da tek satırla doğrulanmış açık Türkçe dataset (streaming = 0 disk maliyeti):\nds_open = load_dataset(\"wikimedia/wikipedia\", \"20231101.tr\", split=\"train\", streaming=True)\n\n# 2) Kendi şirket belgeleriniz hazır olduğunda sadece kaynağı değiştirmeniz yeterli:\n# ds_company = load_dataset(\"json\", data_files=\"sirket_belgeleri_temiz.jsonl\", split=\"train\")"
       },
       callout: {
         type: "tip",
-        title: "Referans Open-Weight SLM Modellerimiz",
+        title: "Our Reference Open-Weight SLM Models",
         text: "Laboratuvarlarda açık lisanslı ve kolay erişilebilen güncel referans modelleri kullanacağız: <code>HuggingFaceTB/SmolLM2-135M</code>, <code>Qwen/Qwen2.5-0.5B-Instruct</code>, <code>Qwen/Qwen3-0.6B</code> ve <code>Qwen/Qwen3-1.7B</code>. Hiçbiri için ücretli API key gerekmez."
       },
       interactiveWidgetId: null
     },
     {
       id: "sec-5",
-      title: "5. Donanım ve GPU Rehberi: Ücretsiz Colab'den Bulut ve Yerel Cihaza",
+      title: "5. Hardware & GPU Guide: From Free Colab to Cloud & Local Devices",
       paragraphs: [
         "SLM eğitmek için pahalı sunucu çiftliklerine veya kendi bilgisayarınızda dev bir ekran kartına ihtiyacınız yok. Bu kurstaki <strong>tüm laboratuvarlar ücretsiz Google Colab T4 GPU (16 GB VRAM)</strong> üzerinde rahatça çalışacak şekilde tasarlandı.",
         "Projeniz büyüdüğünde veya milyonlarca token üzerinde daha hızlı eğitim yapmak istediğinizde ise bütçenize en uygun basamağa kolayca geçebilirsiniz. Aşağıdaki karşılaştırma tablosu ve interaktif GPU planlayıcı, her aşama için en akıllı donanım tercihini saniyeler içinde seçmenize yardımcı olur."
       ],
       comparisonTable: {
-        headers: ["Ortam", "GPU & VRAM", "Maliyet", "BF16 Desteği", "En Uygun Kullanım"],
+        headers: ["Environment", "GPU & VRAM", "Cost", "BF16 Support", "Best Use Case"],
         rows: [
           ["Google Colab Free", "NVIDIA T4 (16 GB)", "Ücretsiz", "Hayır (FP16 kullanır)", "Tüm kurs lab'ları, 0.6B–1.7B QLoRA, RAG, GGUF"],
           ["Google Colab Pro", "L4 (24 GB) / A100 (40 GB)", "~$10/ay", "Evet (Hızlı + FlashAttn)", "Uzun SFT/DPO koşuları, 3B–7B QLoRA, CPT"],
@@ -181,14 +181,14 @@ window.SLM_CHAPTERS["ch00"] = {
       },
       callout: {
         type: "warning",
-        title: "T4 GPU İçin Kritik Pratik İpucu",
+        title: "Critical Practical Tip for T4 GPUs",
         text: "Ücretsiz Colab'deki NVIDIA T4 kartı güvenilirdir ancak yeni nesil <code>bfloat16</code> (BF16) formatını donanımsal olarak hızlandırmaz. Bu yüzden tüm lab kodlarımız çalışma ortamını otomatik kontrol edip L4/A100'de <code>bfloat16</code>, T4'te ise <code>float16</code> seçecek şekilde güvenli yazılmıştır."
       },
       interactiveWidgetId: "widget-gpu-planner"
     }
   ],
   colabLab: {
-    title: "Colab 5 Dakikalık Smoke Test",
+    title: "Colab 5-Minute Smoke Test",
     summary: "Tarayıcınızdan ücretsiz bir NVIDIA T4 GPU açın, PyTorch ve Hugging Face kurulumunu doğrulayın ve ilk gerçek SLM'nizi (Qwen3-0.6B veya SmolLM2-135M-Instruct) birkaç saniyede indirip Türkçe bir kurumsal soruya yanıt alın.",
     notebookFile: null,
     gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~3 dk",
@@ -213,13 +213,13 @@ window.SLM_CHAPTERS["ch00"] = {
     cells: [
       {
         id: "cell-1",
-        title: "Adım 1: Güncel Kütüphaneleri Kur ve GPU Yeteneklerini Doğrula",
+        title: "Step 1: Install Up-to-Date Libraries & Verify GPU Capabilities",
         explanation: "Qwen3 gibi yeni nesil SLM'ler için transformers>=4.51.0 sürümünü kurar, aktif GPU adını, VRAM kapasitesini ve bu GPU için en sağlıklı dtype'ı (bfloat16 vs float16) ekrana yazar.",
         code: "!pip install -q \"transformers>=4.51.0\" accelerate\n\nimport torch\nimport transformers\n\nhas_gpu = torch.cuda.is_available()\nprint(f\"PyTorch: {torch.__version__} | Transformers: {transformers.__version__}\")\n\nif has_gpu:\n    gpu_name = torch.cuda.get_device_name(0)\n    vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)\n    bf16_ok = torch.cuda.is_available() and (torch.cuda.get_device_capability()[0] >= 8)\n    best_dtype = torch.bfloat16 if bf16_ok else torch.float16\n    print(f\"Aktif GPU: {gpu_name} ({vram_gb:.1f} GB VRAM)\")\n    print(f\"Doğal BF16 Desteği (Ampere+): {bf16_ok} -> Önerilen dtype: {best_dtype}\")\nelse:\n    best_dtype = torch.float32\n    print(\"Uyarı: GPU aktif değil, CPU modundasınız (Runtime -> T4 GPU seçebilirsiniz).\")"
       },
       {
         id: "cell-2",
-        title: "Adım 2: İlk Gerçek SLM'yi Yükle ve Konuştur (Qwen3-0.6B)",
+        title: "Step 2: Load & Chat with Your First Real SLM (Qwen3-0.6B)",
         explanation: "Open-weight Qwen/Qwen3-0.6B modelini (isterseniz HuggingFaceTB/SmolLM2-135M-Instruct ile de deneyebilirsiniz) yükler, parametre sayısını ve yaklaşık bellek boyutunu hesaplar, ardından Türkçe bir kurumsal soruya kısa yanıt üretir.",
         code: "import torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nMODEL_ID = \"Qwen/Qwen3-0.6B\"  # Ultra hafif test için: \"HuggingFaceTB/SmolLM2-135M-Instruct\"\nbf16_ok = torch.cuda.is_available() and (torch.cuda.get_device_capability()[0] >= 8)\ndtype = torch.bfloat16 if bf16_ok else (\n    torch.float16 if torch.cuda.is_available() else torch.float32\n)\n\ntokenizer = AutoTokenizer.from_pretrained(MODEL_ID)\nmodel = AutoModelForCausalLM.from_pretrained(\n    MODEL_ID,\n    torch_dtype=dtype,\n    device_map=\"auto\",\n)\n\ntotal_params = sum(p.numel() for p in model.parameters())\nmem_mb = sum(p.numel() * p.element_size() for p in model.parameters()) / (1024 ** 2)\nprint(f\"Model: {MODEL_ID}\")\nprint(f\"Toplam Parametre: {total_params / 1e6:.1f}M | Yaklaşık Ağırlık Belleği: {mem_mb:.0f} MB\")\n\nmessages = [\n    {\"role\": \"system\", \"content\": \"Kısa, net ve profesyonel Türkçe yanıt veren kurumsal bir asistansın.\"},\n    {\"role\": \"user\", \"content\": \"Small Language Model'lerin (SLM) şirketler için en önemli 2 avantajı nedir?\"}\n]\nif getattr(tokenizer, \"chat_template\", None):\n    try:\n        text = tokenizer.apply_chat_template(\n            messages,\n            tokenize=False,\n            add_generation_prompt=True,\n            enable_thinking=False,\n        )\n    except TypeError:\n        text = tokenizer.apply_chat_template(\n            messages,\n            tokenize=False,\n            add_generation_prompt=True,\n        )\nelse:\n    text = f\"Sistem: {messages[0]['content']}\\nKullanıcı: {messages[1]['content']}\\nAsistan:\"\n\ninputs = tokenizer(text, return_tensors=\"pt\").to(model.device)\n\nwith torch.no_grad():\n    out_ids = model.generate(**inputs, max_new_tokens=90, do_sample=False)\n\nreply = tokenizer.decode(out_ids[0][inputs[\"input_ids\"].shape[1]:], skip_special_tokens=True)\nprint(\"\\n--- Model Yanıtı ---\")\nprint(reply.strip())"
       }
