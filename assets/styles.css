@@ -1,4 +1,4 @@
-/* Enterprise SLM Academy — Editorial Learning Studio Design System (Vanilla CSS)
+/* Sıfırdan Canlıya SLM — Editorial Learning Studio Design System (Vanilla CSS)
  * Zero framework bloat; engineered for readability, warmth, depth, and static deployment (here.now).
  */
 
@@ -43,7 +43,7 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --sidebar-width: 296px;
+  --sidebar-width: 356px;
   --topbar-height: 60px;
 }
 
@@ -335,9 +335,9 @@ pre code {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.58rem 0.65rem;
-  margin-bottom: 0.2rem;
+  gap: 0.72rem;
+  padding: 0.66rem 0.72rem;
+  margin-bottom: 0.34rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -359,12 +359,15 @@ pre code {
 }
 
 .nav-badge {
-  width: 24px;
-  height: 24px;
+  min-width: 44px;
+  height: 26px;
+  padding: 0 0.4rem;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -389,19 +392,20 @@ pre code {
 
 .nav-title {
   display: block;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
-  line-height: 1.32;
+  line-height: 1.44;
 }
 
 .nav-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  font-size: 0.71rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
-  margin-top: 0.15rem;
+  margin-top: 0.28rem;
 }
 
 /* ==================== MAIN CANVAS ==================== */
@@ -1421,6 +1425,7 @@ tr:last-child td {
     display: inline-flex;
   }
   .sidebar {
+    width: min(var(--sidebar-width), 88vw);
     transform: translateX(-100%);
     visibility: hidden;
     box-shadow: var(--shadow-lg);

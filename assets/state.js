@@ -63,7 +63,7 @@
     base.theme = raw.theme === "dark" ? "dark" : "light";
 
     const allMods = getAllModuleIds();
-    const validRoutes = new Set(["home", "datasets", "glossary"].concat(allMods));
+    const validRoutes = new Set(["home", "datasets", "glossary", "summary"].concat(allMods));
     const validModSet = new Set(allMods);
 
     base.activeRoute = validRoutes.has(raw.activeRoute) ? raw.activeRoute : "home";

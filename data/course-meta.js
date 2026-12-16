@@ -10,7 +10,7 @@ window.SLM_COURSE_META = {
   githubRepo: "ersiner/enterprise-slm-academy",
   githubBranch: "main",
   githubUrl: "https://github.com/ersiner/enterprise-slm-academy",
-  totalEstimatedHours: "12–14 saat (self-paced, ekler dahil)",
+  totalEstimatedHours: "12–14 saat (kendi hızınızda, ekler dahil)",
   chapterOrder: [
     "ch00",
     "ch01",

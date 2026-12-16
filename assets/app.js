@@ -169,7 +169,7 @@
   function navigateTo(route, opts) {
     const options = opts || {};
     flushActiveNoteIfAny();
-    const validRoutes = new Set(["home", "datasets", "glossary"].concat(getAllModuleIds()));
+    const validRoutes = new Set(["home", "datasets", "glossary", "summary"].concat(getAllModuleIds()));
     const target = validRoutes.has(route) ? route : "home";
     pendingGlossaryQuery = target === "glossary" && options.glossaryQuery ? String(options.glossaryQuery) : "";
 
@@ -243,7 +243,13 @@
           <span class="nav-meta">${meta.glossary.length} teknik terim</span>
         </span>
       </button>
-      <div class="sidebar-section-label" style="margin-top:0.5rem">Müfredat (${order.length} Bölüm)</div>
+      <button type="button" class="nav-item ${state.activeRoute === "summary" ? "active" : ""}" data-nav="summary">
+        <span class="nav-badge">Σ</span>
+        <span class="nav-body">
+          <span class="nav-title">Kurs Özeti &amp; Durum</span>
+          <span class="nav-meta">Quiz ${stats.correctExercises}/${stats.totalExercises} · Pipeline özeti</span>
+        </span>
+      </button>
     `;
 
     function renderNavModule(modId) {
@@ -269,12 +275,13 @@
       `;
     }
 
-    order.forEach(function (chId) { html += renderNavModule(chId); });
-
     if (appOrder.length) {
-      html += `<div class="sidebar-section-label" style="margin-top:0.65rem">Appendices · Ön Koşullar (${appOrder.length})</div>`;
+      html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Ön Koşullar (Appendix A–B)</div>`;
       appOrder.forEach(function (appId) { html += renderNavModule(appId); });
     }
+
+    html += `<div class="sidebar-section-label" style="margin-top:0.55rem">Müfredat (${order.length} Bölüm)</div>`;
+    order.forEach(function (chId) { html += renderNavModule(chId); });
 
     nav.innerHTML = html;
     $$("[data-nav]", nav).forEach(function (btn) {
@@ -301,7 +308,7 @@
 
     let ctaLabel = "Kursa Başla: Bölüm 00 (Giriş)";
     if (allDone) {
-      ctaLabel = "Tüm Bölümler Tamamlandı — Bölüm 08'i İncele";
+      ctaLabel = "Tüm Bölümler Tamamlandı — Kurs Özetini Gör →";
     } else if (stats.completedChapters > 0 && resumeCh) {
       ctaLabel = "Devam Et: " + moduleShortRef(resumeCh) + " →";
     }
@@ -346,7 +353,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Self-Paced Pratik Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
+          <div class="hero-eyebrow">Kendi Hızınızda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.title)}</h1>
@@ -385,7 +392,7 @@
 
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
-            <h2>Ön Koşul Ekleri (Appendices — Opsiyonel Başlangıç)</h2>
+            <h2>Ön Koşul Ekleri (Appendix A &amp; B — Opsiyonel Başlangıç)</h2>
             <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana müfredattaki %100 ilerleme puanınızı engellemez.</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
@@ -405,7 +412,7 @@
     `;
 
     $("#btn-hero-resume", root).addEventListener("click", function () {
-      navigateTo(allDone ? "ch08" : nextChapterId);
+      navigateTo(allDone ? "summary" : nextChapterId);
     });
     $("#btn-hero-datasets", root).addEventListener("click", function () {
       navigateTo("datasets");
@@ -498,7 +505,7 @@
             ${done ? "Bölüm Tamamlandı ✓" : "Bölümü Tamamlandı Olarak İşaretle"}
           </button>
           <div>
-            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Sonraki: ${esc(moduleShortRef(nextCh))} →</button>` : `<button type="button" class="btn" data-jump-ch="home">Kurs Özeti →</button>`}
+            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Sonraki: ${esc(moduleShortRef(nextCh))} →</button>` : `<button type="button" class="btn btn-primary" data-jump-ch="summary">Kurs Özeti →</button>`}
           </div>
         </footer>
       </article>
@@ -958,7 +965,7 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Tüm Linkler Doğrulanmış Hugging Face Kaynakları</span></div>
+          <div class="chapter-kicker"><span class="chapter-num-tag">KAYNAK MERKEZİ</span><span>Tüm Linkler Doğrulanmış Hugging Face Kaynakları</span></div>
           <h1>Datasets &amp; Open Models</h1>
           <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki gerçek, ücretsiz Hugging Face dataset'leri ve open-source SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
         </header>
@@ -1053,6 +1060,162 @@
     }
     filterInput.addEventListener("input", function (e) {
       drawList(e.target.value);
+    });
+  }
+
+  /* ==================== COURSE SUMMARY & GRADUATION VIEW ==================== */
+  function renderSummary(root) {
+    const meta = window.SLM_COURSE_META;
+    const stats = window.SLMState.getProgressStats();
+    const state = window.SLMState.get();
+    const chapters = window.SLM_CHAPTERS || {};
+    const allIds = (meta.chapterOrder || []).concat(meta.appendixOrder || []);
+
+    const r = 38;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - stats.percent / 100);
+    const quizPct = stats.totalExercises ? Math.round((stats.correctExercises / stats.totalExercises) * 100) : 0;
+    const labPct = stats.totalLabItems ? Math.round((stats.checkedLabItems / stats.totalLabItems) * 100) : 0;
+
+    const savedNotes = allIds
+      .map(function (id) {
+        const text = (state.notes && state.notes[id]) ? state.notes[id].trim() : "";
+        return text ? { id: id, ch: chapters[id], text: text } : null;
+      })
+      .filter(Boolean);
+
+    const statusRows = allIds.map(function (modId) {
+      const ch = chapters[modId];
+      if (!ch) return "";
+      const done = window.SLMState.isChapterComplete(modId);
+      const st = window.SLMState.getChapterStats(modId);
+      const hasNote = Boolean(state.notes && state.notes[modId] && state.notes[modId].trim());
+      return `
+        <tr>
+          <td style="white-space:nowrap;font-family:var(--font-mono);font-weight:700">${esc(moduleShortRef(ch))}</td>
+          <td>
+            <strong>${esc(ch.title)}</strong>
+            ${hasNote ? ' <span class="tag">Not var</span>' : ""}
+          </td>
+          <td><span class="status-pill ${done ? "done" : ""}">${done ? "Tamamlandı ✓" : "Devam Ediyor"}</span></td>
+          <td style="font-family:var(--font-mono);white-space:nowrap">${st.correctEx} / ${st.totalEx}</td>
+          <td style="font-family:var(--font-mono);white-space:nowrap">${st.doneLab} / ${st.totalLab}</td>
+          <td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sum-jump="${esc(modId)}">Aç →</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    const pipelineRows = [
+      ["Bölüm 01", "Modern SLM Architecture", "RMSNorm, RoPE, GQA, SwiGLU, QK-Norm blokları", "ch01"],
+      ["Bölüm 02", "Data Curation & BPE Tokenizer", "Temiz Türkçe/İngilizce corpus + <code>slm_bpe_tokenizer.json</code>", "ch02"],
+      ["Bölüm 03", "Pretraining & CPT", "From-scratch mini base model (<code>./my-slm-base</code>) + CPT Replay", "ch03"],
+      ["Bölüm 04", "SFT, LoRA & QLoRA", "Instruction-tuned assistant (<code>./my-slm-sft</code>)", "ch04"],
+      ["Bölüm 05", "Preference Alignment (DPO / GRPO)", "Guardrail & refusal hizalanmış model (<code>./my-slm-aligned</code>)", "ch05"],
+      ["Bölüm 06", "Hybrid RAG, RAFT & Eval Harness", "Oracle + Distractor eğitimli <code>./my-slm-raft-merged</code> + Eval raporu", "ch06"],
+      ["Bölüm 07", "Inference Engineering", "TTFT / TPOT benchmark, KV Cache, Speculative Decoding, Quantization", "ch07"],
+      ["Bölüm 08", "Deployment (4 Hedef)", "<code>GGUF Q4_K_M</code>, Ollama, Offline Mobile, vLLM / Modal API & Model Card", "ch08"]
+    ].map(function (row) {
+      return `
+        <tr>
+          <td style="white-space:nowrap;font-family:var(--font-mono);font-weight:700"><a href="#${row[3]}" data-sum-jump="${row[3]}">${row[0]}</a></td>
+          <td><strong>${row[1]}</strong></td>
+          <td>${row[2]}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const notesHtml = savedNotes.length
+      ? savedNotes.map(function (n) {
+          return `
+            <div class="stat-card" style="margin-bottom:0.75rem">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem">
+                <strong>${esc(moduleShortRef(n.ch))}: ${esc(n.ch.title)}</strong>
+                <button type="button" class="btn btn-sm" data-sum-jump="${esc(n.id)}">Düzenle →</button>
+              </div>
+              <p style="margin:0;font-size:0.87rem;white-space:pre-wrap;color:var(--ink-secondary)">${esc(n.text)}</p>
+            </div>
+          `;
+        }).join("")
+      : `<p style="color:var(--ink-muted);font-size:0.88rem">Henüz bölüm çalışma notu eklemediniz. Her bölümün <strong>3. Quiz &amp; Notlar</strong> sekmesinden Colab deney sonuçlarınızı not alabilirsiniz.</p>`;
+
+    const allCoreDone = stats.totalChapters > 0 && stats.completedChapters === stats.totalChapters;
+
+    root.innerHTML = `
+      <div class="page-container">
+        <section class="hero-panel">
+          <div class="hero-eyebrow">Kurs Özeti &amp; İlerleme Raporu · ${esc(meta.title)}</div>
+          <div class="hero-grid">
+            <div>
+              <h1>${allCoreDone ? "Tebrikler — Tüm Ana Bölümleri Tamamladınız!" : "Kurs Özeti ve İlerleme Durumunuz"}</h1>
+              <p class="lead">${allCoreDone
+                ? "Bölüm 00'dan Bölüm 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
+                : "Tüm ana bölümler ve ön koşul eklerindeki ilerlemenizi, quiz skorlarınızı, Colab lab adımlarınızı ve uçtan uca ürettiğiniz SLM pipeline özetini tek ekranda görebilirsiniz."}</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" id="btn-summary-sync">☁ İlerlemeyi Yedekle / Cloud Sync</button>
+                <button type="button" class="btn" data-sum-jump="home">← Ana Sayfaya Dön</button>
+                <button type="button" class="btn" data-sum-jump="datasets">Datasets &amp; Open Models</button>
+              </div>
+            </div>
+            <div class="progress-ring-box" aria-label="Genel tamamlanma yüzdesi">
+              <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+                <circle class="ring-bg" cx="46" cy="46" r="${r}"></circle>
+                <circle class="ring-fg" cx="46" cy="46" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+              </svg>
+              <div class="ring-label">%${stats.percent}</div>
+              <div class="ring-sub">${stats.completedChapters} / ${stats.totalChapters} ana bölüm</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-strip" aria-label="Özet metrikler">
+          <div class="stat-card">
+            <div class="stat-value">${stats.completedChapters} / ${stats.totalChapters}</div>
+            <div class="stat-label">Ana Bölüm (+${stats.completedAppendices}/${stats.totalAppendices} Appendix)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises} (%${quizPct})</div>
+            <div class="stat-label">Doğru Quiz Yanıtı</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${stats.checkedLabItems} / ${stats.totalLabItems} (%${labPct})</div>
+            <div class="stat-label">Tamamlanan Colab Lab Adımı</div>
+          </div>
+        </section>
+
+        <section style="margin-bottom:2.2rem">
+          <h2>Bölüm ve Appendix Bazlı Durumunuz</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Modül</th><th>Başlık</th><th>Durum</th><th>Quiz</th><th>Colab Lab</th><th>İşlem</th></tr></thead>
+              <tbody>${statusRows}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="margin-bottom:2.2rem">
+          <h2>Uçtan Uca SLM Pipeline Haritası (Bölüm 01 → 08)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bölüm</th><th>Aşama</th><th>Üretilen Çıktı / Artifact</th></tr></thead>
+              <tbody>${pipelineRows}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="margin-bottom:1.5rem">
+          <h2>Kişisel Çalışma Notlarınız (${savedNotes.length})</h2>
+          ${notesHtml}
+        </section>
+      </div>
+    `;
+
+    const syncBtn = $("#btn-summary-sync", root);
+    if (syncBtn) syncBtn.addEventListener("click", openSyncModal);
+    $$("[data-sum-jump]", root).forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        navigateTo(el.getAttribute("data-sum-jump"));
+      });
     });
   }
 
@@ -1211,6 +1374,8 @@
       renderDatasets(root);
     } else if (route === "glossary") {
       renderGlossary(root);
+    } else if (route === "summary") {
+      renderSummary(root);
     } else {
       renderChapter(root, route);
     }
@@ -1232,7 +1397,7 @@
 
     const hashRoute = (window.location.hash || "").replace(/^#/, "");
     if (hashRoute) {
-      const valid = new Set(["home", "datasets", "glossary"].concat(getAllModuleIds()));
+      const valid = new Set(["home", "datasets", "glossary", "summary"].concat(getAllModuleIds()));
       if (valid.has(hashRoute)) {
         window.SLMState.setRoute(hashRoute);
       }
