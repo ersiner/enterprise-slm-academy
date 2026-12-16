@@ -8,7 +8,7 @@ window.SLM_CHAPTERS["appA"] = {
   number: 101,
   slug: "essential-python",
   title: "Appendix A: Essential Python for ML & SLM",
-  subtitle: "Modern Python idiom'ları, generator streaming, dataclass/JSONL data pipeline, context manager ve NumPy vectorization — SLM kodlarını rahat okuyup yazmak için temel araç kutusu",
+  subtitle: "Modern Python idioms, lazy generator streaming, dataclass/JSONL data pipelines, context managers, and NumPy vectorization — the core toolkit for reading and writing SLM code.",
   duration: "45 min · CPU Colab Lab",
   difficulty: "Prerequisite · Beginner",
   tags: ["Python", "Comprehensions", "Generators", "JSONL", "NumPy", "Broadcasting"],

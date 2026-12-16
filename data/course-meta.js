@@ -4,7 +4,7 @@ window.SLM_CHAPTERS = window.SLM_CHAPTERS || {};
 window.SLM_COURSE_META = {
   title: "Building SLMs from Scratch",
   subtitle: "Pre-train, Fine-tune & Deploy Small Language Models",
-  tagline: "Ağır matematik formüllerine boğulmadan; temel mantığı kavrayarak, açık veri setleri, modern tooling ve Google Colab notebook'larıyla uçtan uca kendi SLM'inizi geliştirip devreye alın.",
+  tagline: "Master end-to-end Small Language Model engineering without heavy math walls — hands-on with open datasets, modern tooling, interactive simulations, and runnable Google Colab notebooks (lesson prose in Turkish).",
   version: "2026.1",
   language: "tr",
   githubRepo: "ersiner/enterprise-slm-academy",
@@ -30,19 +30,19 @@ window.SLM_COURSE_META = {
   colabQuickGuide: [
     {
       step: "1. Open Google Colab",
-      detail: "Tarayıcınızda colab.research.google.com adresine gidin ve Google hesabınızla giriş yapın. Ücretsiz planda dinamik kota dahilinde T4 GPU (16 GB VRAM) sunar."
+      detail: "Open colab.research.google.com in your browser and sign in with your Google account. The free tier provides a T4 GPU (16 GB VRAM) subject to dynamic quotas."
     },
     {
       step: "2. Launch or Download Notebook",
-      detail: "Chapter 01–08 ve Appendix A–B içindeki 'Colab & Tooling Lab' sekmesinden 'Open in Google Colab' butonuyla ilgili .ipynb notebook'unu doğrudan GitHub üzerinden açabilir; isterseniz .ipynb dosyasını indirebilir veya cell'leri sayfadan kopyalayabilirsiniz."
+      detail: "Inside Chapters 01–08 and Appendices A–B, open the 'Colab & Tooling Lab' tab and click 'Open in Google Colab' to launch the .ipynb notebook directly from GitHub, download it, or copy cells step by step."
     },
     {
       step: "3. Select GPU Runtime",
-      detail: "Colab menüsünden Runtime → Change runtime type → T4 GPU (veya Colab Pro'da L4/A100) seçip kaydedin. Appendix A tamamen CPU üzerinde de çalışır."
+      detail: "In Colab, select Runtime → Change runtime type → T4 GPU (or L4/A100 on Colab Pro) and click Save. Appendix A runs entirely on CPU."
     },
     {
       step: "4. Plug In Your Own Data (Optional)",
-      detail: "Tüm lab'lar tek satırla Hugging Face açık veri setlerini indirir. Hazır olduğunuzda kendi şirket PDF/TXT klasörünüzü Google Drive'a yükleyip aynı pipeline'a bağlayabilirsiniz."
+      detail: "Every lab loads verified Hugging Face open datasets in one line. When ready, upload your own company PDF/TXT folder to Google Drive and plug it into the exact same pipeline."
     }
   ],
 
@@ -54,7 +54,7 @@ window.SLM_COURSE_META = {
       language: "EN",
       stage: "Pretraining & Tokenizer",
       chapters: ["ch02", "ch03"],
-      size: "~2.1M kısa hikâye (~470M token)",
+      size: "~2.1M short stories (~470M tokens)",
       whyUse: "Ücretsiz Colab T4 GPU'da 10 dakikada from-scratch tutarlı cümle kuran mini SLM train etmek için en hızlı sandbox."
     },
     {
@@ -74,7 +74,7 @@ window.SLM_COURSE_META = {
       language: "TR + Multilingual",
       stage: "Pretraining & Turkish Tokenizer",
       chapters: ["ch02", "ch03"],
-      size: "Milyarlarca Türkçe web token'ı (streaming)",
+      size: "Billions of Turkish web tokens (streaming)",
       whyUse: "Türkçe BPE tokenizer training'i ve Türkçe Continued Pretraining (CPT) için temizlenmiş, deduplicate edilmiş büyük open corpus."
     },
     {
@@ -84,7 +84,7 @@ window.SLM_COURSE_META = {
       language: "TR",
       stage: "Turkish Pretraining / CPT",
       chapters: ["ch02", "ch03"],
-      size: "Eğitim odaklı filtrelenmiş Türkçe corpus",
+      size: "Filtered educational Turkish corpus",
       whyUse: "Ham web gürültüsü yerine kaliteli Türkçe metinlerle CPT ve tokenizer deneyleri yapmak için temiz kaynak."
     },
     {
@@ -94,7 +94,7 @@ window.SLM_COURSE_META = {
       language: "TR",
       stage: "Tokenizer & Turkish CPT",
       chapters: ["ch02", "ch03"],
-      size: "~530K Türkçe makale",
+      size: "~530K Turkish articles",
       whyUse: "Temiz Türkçe dilbilgisiyle tokenizer fertility ölçümü ve Türkçe CPT Replay Buffer örneği için ideal."
     },
     {
@@ -114,7 +114,7 @@ window.SLM_COURSE_META = {
       language: "EN",
       stage: "SFT (Assistant Training)",
       chapters: ["ch04"],
-      size: "~460K conversation (<1B SLM uyumlu)",
+      size: "~460K conversations (<1B SLM friendly)",
       whyUse: "Özellikle 1B altı SLM'lerin kapasitesine uygun, aşırı karmaşık olmayan temiz instruction/chat dataset'i."
     },
     {
@@ -124,7 +124,7 @@ window.SLM_COURSE_META = {
       language: "TR",
       stage: "Turkish SFT & Benchmark",
       chapters: ["ch04", "ch07"],
-      size: "~51.6K Türkçe instruction-response pair",
+      size: "~51.6K Turkish instruction-response pairs",
       whyUse: "Ücretsiz Colab T4 üzerinde QLoRA ile Türkçe assistant SFT ve inference benchmark için en erişilebilir başlangıç dataset'i."
     },
     {
@@ -134,7 +134,7 @@ window.SLM_COURSE_META = {
       language: "EN",
       stage: "Alignment (DPO / SimPO)",
       chapters: ["ch05"],
-      size: "~62K chosen/rejected preference pair",
+      size: "~62K chosen/rejected preference pairs",
       whyUse: "TRL DPOTrainer ile ek format dönüşümü olmadan doğrudan çalışan endüstri standardı preference dataset'i."
     },
     {
@@ -144,7 +144,7 @@ window.SLM_COURSE_META = {
       language: "EN",
       stage: "RAG, RAFT & Eval",
       chapters: ["ch06"],
-      size: "~3.2K passage + 918 Q&A",
+      size: "~3.2K passages + 918 Q&A",
       whyUse: "Hybrid RAG, Oracle + Distractor tabanlı RAFT training ve otomatik Recall/Faithfulness evaluation için saniyeler içinde yüklenen hazır test seti."
     }
   ],
