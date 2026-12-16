@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch06"] = {
   number: 6,
   slug: "rag-raft-evals",
   title: "Grounding: Hybrid RAG, RAFT & Eval Harness",
-  subtitle: "Bir SLM'i şirket belgelerinize citation göstererek dayandırın, distractor'ları eleyin ve kaliteyi Eval Harness ile otomatik ölçün",
+  subtitle: "Ground your SLM in company documents with Hybrid RAG, train distractor resilience and inline citations via RAFT, and automate quality checks with an Eval Harness.",
   duration: "40 min read + 35 min Colab",
   difficulty: "Intermediate",
   tags: ["Hybrid RAG", "BM25", "RRF", "RAFT", "Eval Harness", "Citations"],

@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch02"] = {
   number: 2,
   slug: "data-tokenizer",
   title: "Data Curation, Open Datasets & Turkish-Friendly BPE Tokenizers",
-  subtitle: "Kalitesiz veriyle kaliteli model çıkmaz: Ham PDF ve web metinlerini temizleme, KVKK için PII masking/redaction, MinHash deduplication ve Türkçe token maliyetini yarıya indiren özel BPE tokenizer eğitimi.",
+  subtitle: "Garbage in, garbage out: clean raw PDF/web text, apply KVKK-safe PII masking/redaction, run MinHash deduplication, and train a custom BPE tokenizer that cuts Turkish token cost in half.",
   duration: "35 min read + 30 min Colab",
   difficulty: "Intermediate",
   tags: ["Data Curation", "PII Redaction", "MinHash LSH", "BPE Tokenizer", "Turkish Fertility", "Hugging Face"],

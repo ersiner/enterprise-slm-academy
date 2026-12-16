@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch01"] = {
   number: 1,
   slug: "architecture",
   title: "Transformer Internals & Modern SLM Architecture",
-  subtitle: "Tek bir token'ın modern bir SLM içinde çıktığı yolculuk: RMSNorm, Self-Attention, Causal Masking, RoPE, GQA, QK-Norm ve SwiGLU — sıfır korkutucu formül, derinlemesine ama sade bir mühendislik anlatımı.",
+  subtitle: "Trace a single token through a modern Decoder-Only SLM: RMSNorm, Self-Attention, Causal Masking, RoPE, GQA, QK-Norm, and SwiGLU — clear engineering architecture without formula walls.",
   duration: "35 min read + 25 min Colab",
   difficulty: "Beginner",
   tags: ["Transformer", "RMSNorm", "RoPE", "GQA", "QK-Norm", "SwiGLU", "PyTorch"],

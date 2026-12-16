@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch08"] = {
   number: 8,
   slug: "deployment",
   title: "Deployment (Cloud, Laptop, Offline Mobile) & Capstone Project",
-  subtitle: "Tek Model, Dört Ortam: Optimize ettiğiniz SLM'i scale-to-zero bulut API'sine, %100 offline laptopa, internet gerektirmeyen telefona ve Hugging Face Hub'a deploy edin.",
+  subtitle: "One Model, Four Targets: deploy your optimized SLM to a scale-to-zero cloud API (vLLM/Modal), 100% offline laptop (Ollama/llama.cpp), offline mobile edge, and Hugging Face Hub.",
   duration: "45 min read + 35 min Colab",
   difficulty: "Advanced",
   tags: ["vLLM", "Modal", "GGUF", "Ollama", "llama.cpp", "MLX", "ExecuTorch", "Capstone"],

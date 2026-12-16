@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch04"] = {
   number: 4,
   slug: "sft-lora",
   title: "SFT, LoRA, QLoRA & Unsloth Assistant Training",
-  subtitle: "Base modeli tek bir ücretsiz Colab T4 GPU'da kurumsal talimatları izleyen akıllı bir asistana dönüştürme rehberi.",
+  subtitle: "Transform a base model into an instruction-following enterprise assistant on a single free Google Colab T4 GPU using SFT, ChatML loss masking, LoRA/QLoRA, and Unsloth.",
   duration: "45 min read + 30 min Colab",
   difficulty: "Intermediate",
   tags: ["SFT", "LoRA", "QLoRA", "ChatML", "TRL", "PEFT", "Unsloth"],

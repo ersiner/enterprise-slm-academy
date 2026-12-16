@@ -395,14 +395,14 @@
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
             <h2>Appendices (Optional Prerequisites)</h2>
-            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML kalıpları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Chapter 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Chapter 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
+            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Need a refresher on modern Python ML idioms or PyTorch fundamentals? Complete these two optional prerequisites before Chapter 01 — or start straight from Chapter 00 (appendices never block your 100% core progress score).</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
         ` : ""}
 
         <section style="margin-bottom:2.25rem">
           <h2>Course Contents (${order.length} Chapters)</h2>
-          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Kendi temponuzda ilerleyebileceğiniz her bölümde sade ve pratik Türkçe anlatım, interaktif diyagram ve simülasyonlar, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Each self-paced chapter combines clear Turkish lesson prose, unified interactive diagrams &amp; simulations, runnable Google Colab notebooks (<code>.ipynb</code>), and browser-persisted quizzes.</p>
           <div class="roadmap-grid">${cardsHtml}</div>
         </section>
 
@@ -594,7 +594,7 @@
         ? `
           <div class="callout tip" style="margin-bottom:1.25rem">
             <div class="callout-title">Need a Python or PyTorch Refresher?</div>
-            <p>Modern Python kalıplarını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python for ML &amp; SLM</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials for LLMs &amp; SLMs</strong></a> ekine geçip geri dönebilirsiniz.</p>
+            <p>Want to refresh modern Python patterns (comprehensions, generators, JSONL)? Visit <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python for ML &amp; SLM</strong></a>. New to PyTorch (tensors, <code>[B, T, D]</code> shapes, autograd, <code>nn.Module</code>, training loops)? Start with <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials for LLMs &amp; SLMs</strong></a> and jump right back.</p>
           </div>
         `
         : "";
@@ -971,7 +971,7 @@
         <header class="chapter-header">
           <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Verified Hugging Face Sources</span></div>
           <h1>Datasets &amp; Open Models</h1>
-          <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki ücretsiz Hugging Face veri setleri ve açık kaynak SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
+          <p class="lead">Even without private company documents, you can run every stage of this course directly on Google Colab using the verified free Hugging Face datasets and open-weight SLM models below.</p>
         </header>
 
         <section style="margin-bottom:2.2rem">
@@ -996,7 +996,7 @@
 
         <div class="callout tip">
           <div class="callout-title">When Should You Plug In Private Company Data (PDF, DOCX, Transcripts)?</div>
-          <p>Önce buradaki açık veri setleriyle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Chapter 02 (Data Curation) ve Chapter 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
+          <p>Start by running the Colab labs with these open datasets in 10–15 minutes to verify the full pipeline end to end. Then simply point the PDF/folder loader cells in Chapter 02 (Data Curation) and Chapter 06 (RAG &amp; RAFT) to your own company directory.</p>
         </div>
       </div>
     `;
@@ -1047,7 +1047,7 @@
         <header class="chapter-header">
           <div class="chapter-kicker"><span class="chapter-num-tag">GLOSSARY</span><span>English Technical Terms · Concise Turkish Explanations</span></div>
           <h1>SLM Glossary</h1>
-          <p class="lead">Kurs boyunca geçen SLM, Python, PyTorch ve LLM terimlerinin 1–2 cümlelik kısa, pratik Türkçe açıklamaları.</p>
+          <p class="lead">Concise 1–2 sentence practical Turkish explanations for every SLM, Python, PyTorch, and LLM engineering term used across the course.</p>
         </header>
         <input type="search" id="glossary-filter" class="search-input" aria-label="Search glossary terms" placeholder="Filter terms (e.g. PyTorch, LoRA, RAFT, GQA, KV Cache, GGUF)..." />
         <div id="glossary-list"></div>
@@ -1110,12 +1110,12 @@
     }).join("");
 
     const pipelineRows = [
-      ["Chapter 01", "Modern SLM Architecture", "RMSNorm, RoPE, GQA, SwiGLU, QK-Norm blokları", "ch01"],
-      ["Chapter 02", "Data Curation & BPE Tokenizer", "Temiz Türkçe/İngilizce corpus + <code>slm_bpe_tokenizer.json</code>", "ch02"],
-      ["Chapter 03", "Pretraining & CPT", "Sıfırdan mini base model (<code>./my-slm-base</code>) + CPT Replay", "ch03"],
-      ["Chapter 04", "SFT, LoRA & QLoRA", "Instruction-tuned asistan (<code>./my-slm-sft</code>)", "ch04"],
-      ["Chapter 05", "Preference Alignment (DPO / GRPO)", "Guardrail & refusal hizalanmış model (<code>./my-slm-aligned</code>)", "ch05"],
-      ["Chapter 06", "Hybrid RAG, RAFT & Eval Harness", "Oracle + Distractor eğitimli <code>./my-slm-raft-merged</code> + Eval raporu", "ch06"],
+      ["Chapter 01", "Modern SLM Architecture", "RMSNorm, RoPE, GQA, SwiGLU, QK-Norm blocks", "ch01"],
+      ["Chapter 02", "Data Curation & BPE Tokenizer", "Clean TR/EN corpus + <code>slm_bpe_tokenizer.json</code>", "ch02"],
+      ["Chapter 03", "Pretraining & CPT", "From-scratch mini base model (<code>./my-slm-base</code>) + CPT Replay", "ch03"],
+      ["Chapter 04", "SFT, LoRA & QLoRA", "Instruction-tuned assistant (<code>./my-slm-sft</code>)", "ch04"],
+      ["Chapter 05", "Preference Alignment (DPO / GRPO)", "Guardrail &amp; refusal aligned model (<code>./my-slm-aligned</code>)", "ch05"],
+      ["Chapter 06", "Hybrid RAG, RAFT & Eval Harness", "Oracle + Distractor trained <code>./my-slm-raft-merged</code> + Eval report", "ch06"],
       ["Chapter 07", "Inference Engineering", "TTFT / TPOT benchmark, KV Cache, Speculative Decoding, Quantization", "ch07"],
       ["Chapter 08", "Deployment (4 Targets)", "<code>GGUF Q4_K_M</code>, Ollama, Offline Mobile, vLLM / Modal API & Model Card", "ch08"]
     ].map(function (row) {
@@ -1140,7 +1140,7 @@
             </div>
           `;
         }).join("")
-      : `<p style="color:var(--ink-muted);font-size:0.88rem">Henüz bölüm çalışma notu eklemediniz. Her bölümün <strong>3. Quiz &amp; Notes</strong> sekmesinden Colab deney sonuçlarınızı not alabilirsiniz.</p>`;
+      : `<p style="color:var(--ink-muted);font-size:0.88rem">No study notes yet. Use the <strong>3. Quiz &amp; Notes</strong> tab inside any chapter to save your Colab experiment observations.</p>`;
 
     const allCoreDone = stats.totalChapters > 0 && stats.completedChapters === stats.totalChapters;
 
@@ -1152,8 +1152,8 @@
             <div>
               <h1>${allCoreDone ? "Course Complete — All Core Chapters Finished!" : "Course Summary &amp; Progress"}</h1>
               <p class="lead">${allCoreDone
-                ? "Chapter 00'dan Chapter 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
-                : "Tüm ana bölümler ve ön koşul eklerindeki ilerlemenizi, quiz skorlarınızı, Colab lab adımlarınızı ve uçtan uca ürettiğiniz SLM pipeline özetini tek ekranda görebilirsiniz."}</p>
+                ? "You have completed the full end-to-end modern SLM pipeline from Chapter 00 through Chapter 08 — architecture, data curation, pre-training, fine-tuning, alignment, RAG/RAFT, inference, and deployment."
+                : "Review your progress across all core chapters and prerequisite appendices, track quiz scores and Colab lab steps, and inspect your end-to-end SLM pipeline artifacts in one place."}</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-summary-sync">☁ Backup / Cloud Sync</button>
                 <button type="button" class="btn" data-sum-jump="home">← Back to Home</button>

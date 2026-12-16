@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch00"] = {
   number: 0,
   slug: "intro",
   title: "Introduction: The SLM Landscape, Math Reality & Tooling Stack",
-  subtitle: "Neden dev bulut LLM'leri yerine kendi Small Language Model'inizi (SLM) eğitmelisiniz, bunun için gerçekten derin matematik gerekir mi ve Google Colab ile ilk adımı nasıl atarsınız?",
+  subtitle: "Why build your own Small Language Model (SLM) instead of relying on giant cloud LLM APIs, how much math you really need, and how to run your first SLM on Google Colab.",
   duration: "20 min read + 5 min Colab",
   difficulty: "Beginner",
   tags: ["SLM", "Roadmap", "Practical Engineering", "Google Colab", "Modern Tooling"],

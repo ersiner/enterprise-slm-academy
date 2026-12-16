@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch03"] = {
   number: 3,
   slug: "pretraining",
   title: "From-Scratch Pretraining (125M) & Continued Pretraining (CPT)",
-  subtitle: "Rastgele ağırlıkları dil anlayan bir base modele dönüştürme ve kurumsal veriyi open-weight SLM'lere mevcut bilgisini kaybettirmeden aktarma rehberi.",
+  subtitle: "Turn random weights into a language-capable base model from scratch, and adapt open-weight SLMs to enterprise data via Continued Pretraining (CPT) without catastrophic forgetting.",
   duration: "40 min read + 30 min Colab",
   difficulty: "Intermediate",
   tags: ["Pretraining", "CPT", "Data Packing", "WSD", "BF16/FP16", "Modal"],

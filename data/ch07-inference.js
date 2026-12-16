@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch07"] = {
   number: 7,
   slug: "inference",
   title: "Inference Engineering: KV Cache, PagedAttention, Speculative Decoding & Quantization",
-  subtitle: "Eğittiğiniz SLM'i kalite düşüşü olmadan 3–10× hızlandırın, aynı GPU'da çok daha fazla kullanıcıya hizmet verin ve RAM ihtiyacını %70 azaltın.",
+  subtitle: "Accelerate your SLM 3–10× without quality loss, serve more concurrent users per GPU with KV Cache & PagedAttention, and cut VRAM usage by 70% with Quantization & Speculative Decoding.",
   duration: "40 min read + 30 min Colab",
   difficulty: "Intermediate",
   tags: ["KV Cache", "PagedAttention", "vLLM", "Speculative Decoding", "Quantization", "GGUF"],

@@ -5,7 +5,7 @@ window.SLM_CHAPTERS["ch05"] = {
   number: 5,
   slug: "alignment",
   title: "Preference Alignment: RLAIF, DPO, SimPO, GRPO & Guardrails",
-  subtitle: "SFT ile konuşmayı öğrenen SLM'inize neyi tercih etmesi ve neyi asla söylememesi gerektiğini öğretin",
+  subtitle: "Align your SFT assistant on tone, honesty, strict JSON formatting, and safety refusals using DPO, SimPO, RLAIF, and verifiable GRPO/RLVR rewards.",
   duration: "35 min read + 30 min Colab",
   difficulty: "Intermediate",
   tags: ["DPO", "RLAIF", "SimPO", "GRPO", "TRL", "Guardrails"],

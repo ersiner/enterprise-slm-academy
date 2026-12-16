@@ -8,7 +8,7 @@ window.SLM_CHAPTERS["appB"] = {
   number: 102,
   slug: "pytorch-essentials",
   title: "Appendix B: PyTorch Essentials for LLMs & SLMs",
-  subtitle: "Tensor ve [B, T, D] shape okuma, GPU/VRAM, Autograd, nn.Module, DataLoader, training loop anatomisi ve mixed precision — Chapter 01'e geçmeden önce PyTorch'u sıfırdan kavramak",
+  subtitle: "Tensors and [B, T, D] shape conventions, GPU/VRAM management, Autograd, nn.Module, DataLoader, training loop anatomy, and mixed precision — everything you need before Chapter 01.",
   duration: "75 min · T4 GPU / CPU",
   difficulty: "Prerequisite · Core",
   tags: ["PyTorch", "Tensor", "Autograd", "nn.Module", "DataLoader", "Mixed Precision"],
