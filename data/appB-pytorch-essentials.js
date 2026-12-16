@@ -9,8 +9,8 @@ window.SLM_CHAPTERS["appB"] = {
   slug: "pytorch-essentials",
   title: "Appendix B: PyTorch Essentials for LLMs & SLMs",
   subtitle: "Tensor ve [B, T, D] shape okuma, GPU/VRAM, Autograd, nn.Module, DataLoader, training loop anatomisi ve mixed precision — Bölüm 01'e geçmeden önce PyTorch'u sıfırdan kavramak",
-  duration: "75 dk · Colab T4 GPU (veya CPU)",
-  difficulty: "Ön Koşul · Temel",
+  duration: "75 min · T4 GPU / CPU",
+  difficulty: "Prerequisite · Core",
   tags: ["PyTorch", "Tensor", "Autograd", "nn.Module", "DataLoader", "Mixed Precision"],
   prevChapterId: "appA",
   nextChapterId: "ch01",
@@ -77,7 +77,7 @@ window.SLM_CHAPTERS["appB"] = {
       paragraphs: [
         "CPU birkaç çok güçlü çekirdekle karmaşık mantık işlerinde ustadır; GPU ise (örneğin ücretsiz Colab T4 üzerindeki 2.560 CUDA çekirdeği) binlerce matris çarpımını aynı milisaniyede paralel yürütür. PyTorch'ta oluşturduğunuz her Tensor varsayılan olarak sistem RAM'inde (<code>cpu</code>) doğar; GPU hızından yararlanmak için onu GPU belleğine (<code>cuda</code> — yani <strong>VRAM</strong>) taşımanız gerekir.",
         "Yeni başlayanların neredeyse tamamının ilk gün karşılaştığı hata şudur: <code>RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!</code> Sebebi çok nettir: Modeli <code>model.to(device)</code> ile GPU'ya aldınız ama veri yükleyiciden gelen <code>input_ids</code> tensor'ını GPU'ya taşımayı unuttunuz. PyTorch'ta aynı işleme giren tüm tensor'lar mutlaka aynı <code>device</code> üzerinde bulunmalıdır.",
-        "İkinci kritik konu <strong>dtype (precision)</strong> seçimidir. Varsayılan <code>FP32</code> her sayı için 4 byte kullanır; 1 milyar parametrelik bir model sırf ağırlıklarıyla <code>1B × 4 byte = 4 GB</code> VRAM ister. <code>FP16</code> ve <code>BF16</code> ise her sayıyı 2 byte'ta tutarak belleği yarıya indirir ve GPU Tensor Core'larını devreye sokar. Ancak ikisi arasında donanımsal bir fark vardır: <code>BF16</code> geniş sayı aralığı sayesinde eğitimde neredeyse hiç taşma yapmaz ama yalnızca Ampere ve üstü GPU'larda (L4, A100, H100 — compute capability >= 8.0) gerçek donanım desteği sunar. Ücretsiz Colab T4 (Turing, compute capability 7.5) ise donanımsal olarak <code>FP16</code> içindir ve dar sayı aralığını korumak için <code>GradScaler</code> ile birlikte kullanılır."
+        "İkinci kritik konu <strong>dtype (precision)</strong> seçimidir. Varsayılan <code>FP32</code> her sayı için 4 byte kullanır; 1 milyar parametrelik bir model sırf ağırlıklarıyla <code>1B × 4 byte = 4 GB</code> VRAM ister. <code>FP16</code> ve <code>BF16</code> ise her sayıyı 2 byte'ta tutarak belleği yarıya indirir ve GPU Tensor Core'larını devreye sokar. Ancak ikisi arasında bit dağılımından doğan donanımsal bir fark vardır: <code>FP16</code> yalnızca <strong>5 exponent biti</strong> ayırdığı için en fazla <code>65.504</code>'e çıkabilir ve küçük gradyanlarda kolayca sıfıra çökerek (underflow) <code>GradScaler</code> ister; <code>BF16</code> ise mantissa hassasiyetinden biraz ödün verip <strong>8 exponent bitini</strong> FP32 ile birebir aynı tutar (<code>~3.4×10³⁸</code> menzili) ve taşma yapmaz — ancak gerçek donanım desteği yalnızca Ampere ve üstü GPU'larda (L4, A100, H100 — compute capability >= 8.0) sunulur. Ücretsiz Colab T4 (Turing, CC 7.5) donanımsal olarak <code>FP16 + GradScaler</code> içindir."
       ],
       bullets: [
         {
@@ -149,6 +149,7 @@ window.SLM_CHAPTERS["appB"] = {
         language: "python",
         code: "import torch\n\nw = torch.tensor([2.0], requires_grad=True)\nx = torch.tensor([3.0])\ntarget = torch.tensor([10.0])\n\n# Forward + Backward (tahmin = 6.0, hedef = 10.0 -> w artmalı, yani grad negatif)\nloss = ((w * x) - target).pow(2).mean()\nloss.backward()\nprint(\"1. backward sonrası w.grad:\", w.grad.item())  # -24.0\n\n# zero_grad() unutulursa üstüne eklenir!\n((w * x) - target).pow(2).mean().backward()\nprint(\"zero_grad() olmadan w.grad:\", w.grad.item())  # -48.0 (birikti!)\n\n# Inference sırasında graph oluşturma:\nwith torch.inference_mode():\n    pred = w * x\n    print(\"inference_mode requires_grad:\", pred.requires_grad)  # False"
       },
+      visualId: "vis-appb-autograd-graph",
       interactiveWidgetId: null
     },
     {
@@ -237,6 +238,7 @@ window.SLM_CHAPTERS["appB"] = {
         language: "python",
         code: "optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)\ncriterion = nn.CrossEntropyLoss(ignore_index=-100)\naccum_steps = 4\n\nmodel.train()\noptimizer.zero_grad(set_to_none=True)\n\nfor step, (input_ids, targets) in enumerate(train_loader, start=1):\n    input_ids, targets = input_ids.to(device), targets.to(device)\n\n    logits = model(input_ids)  # [B, T, V]\n    loss = criterion(logits.reshape(-1, vocab_size), targets.reshape(-1))\n    (loss / accum_steps).backward()  # Gradient biriktir (VRAM dostu!)\n\n    if step % accum_steps == 0:\n        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\n        optimizer.step()\n        optimizer.zero_grad(set_to_none=True)"
       },
+      visualId: "vis-appb-train-loop-accum",
       interactiveWidgetId: null
     },
     {
@@ -286,8 +288,8 @@ window.SLM_CHAPTERS["appB"] = {
     title: "Colab Lab B: PyTorch Essentials & Mini SLM Training from Scratch",
     summary: "Tensor shape dönüşümlerini, T4-güvenli GPU/precision kontrolünü, Autograd .grad birikmesini, nn.Module checkpoint akışını, Gradient Accumulation denkliğini ve Dataset + DataLoader + Mixed Precision ile uçtan uca mini bir SLM eğitimini harici indirme olmadan çalıştırın.",
     notebookFile: "notebooks/B_pytorch_essentials_for_slm.ipynb",
-    gpuRecommendation: "Ücretsiz Colab T4 GPU (veya CPU — ~3 dk)",
-    estimatedCost: "$0 (Ücretsiz Colab)",
+    gpuRecommendation: "Free Colab T4 GPU (or CPU — ~3 min)",
+    estimatedCost: "$0 (Free Colab)",
     datasetsUsed: [
       {
         name: "PyTorch Official Tutorials",
@@ -356,7 +358,7 @@ window.SLM_CHAPTERS["appB"] = {
     {
       id: "appb-ex-1",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Multi-Head Attention içinde <code>[B, T, D]</code> shape'indeki bir tensor'ı <code>x.view(B, T, H, head_dim).transpose(1, 2)</code> ile <code>[B, H, T, head_dim]</code> haline getirdiniz. Attention çıktısını tekrar birleştirmek için doğrudan <code>attn_out.transpose(1, 2).view(B, T, D)</code> yazdığınızda PyTorch <code>RuntimeError: view size is not compatible with input tensor's size and stride</code> hatası verdi. Bunun gerçek sebebi ve temiz çözümü nedir?",
       hint: "<code>transpose()</code> işleminin bellekteki sayıları fiziksel olarak kopyalayıp kopyalamadığını düşünün.",
       options: [
@@ -371,7 +373,7 @@ window.SLM_CHAPTERS["appB"] = {
     {
       id: "appb-ex-2",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Ücretsiz Google Colab T4 GPU üzerinde kendi PyTorch training loop'unuzu çalıştırdınız. İlk 20 adımda loss düzgün azalıyor ama VRAM tüketimi her adımda sürekli şişip sonunda <code>CUDA out of memory</code> hatasıyla çöküyor. Kodda <code>epoch_losses.append(loss)</code> satırını görüyorsunuz. Asıl sebep nedir?",
       hint: "<code>loss</code> saf bir Python float sayısı mıdır, yoksa Autograd geçmişine bağlı bir PyTorch Tensor'ı mıdır?",
       options: [
@@ -386,7 +388,7 @@ window.SLM_CHAPTERS["appB"] = {
     {
       id: "appb-ex-3",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Bir SLM eğitiminde son katmana yanlışlıkla <code>F.softmax(logits, dim=-1)</code> eklediniz ve ortaya çıkan olasılıkları doğrudan <code>nn.CrossEntropyLoss()</code> fonksiyonuna verdiniz. Bu hata eğitimi neden ciddi biçimde bozar?",
       hint: "<code>nn.CrossEntropyLoss</code> sınıfının içinde hangi işlemin zaten yerleşik olarak bulunduğunu hatırlayın.",
       options: [
@@ -401,7 +403,7 @@ window.SLM_CHAPTERS["appB"] = {
     {
       id: "appb-ex-4",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Colab T4 GPU (Turing, compute capability 7.5) ve L4/A100 GPU (Ampere+, compute capability >= 8.0) üzerinde Mixed Precision eğitimi kurarken hangi yaklaşım doğrudur?",
       hint: "<code>FP16</code> ve <code>BF16</code> sayı aralıklarını ve donanımsal compute capability gereksinimlerini karşılaştırın.",
       options: [

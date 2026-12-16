@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch07"] = {
   slug: "inference",
   title: "Inference Engineering: KV Cache, PagedAttention, Speculative Decoding & Quantization",
   subtitle: "Eğittiğiniz SLM'i kalite düşüşü olmadan 3–10× hızlandırın, aynı GPU'da çok daha fazla kullanıcıya hizmet verin ve RAM ihtiyacını %70 azaltın.",
-  duration: "40 dk okuma + 30 dk Colab Lab",
-  difficulty: "Orta",
+  duration: "40 min read + 30 min Colab",
+  difficulty: "Intermediate",
   tags: ["KV Cache", "PagedAttention", "vLLM", "Speculative Decoding", "Quantization", "GGUF"],
   prevChapterId: "ch06",
   nextChapterId: "ch08",
@@ -91,7 +91,8 @@ window.SLM_CHAPTERS["ch07"] = {
         type: "tooling",
         title: "Practical Engineering Rule",
         text: "Üretim API'sinde ham FastAPI + model.generate() yazmak üretime geçişte en sık yapılan hatadır. Sadece vLLM veya SGLang'e geçerek tek satır model değişikliği yapmadan aynı GPU'da 8–12 kat fazla kullanıcıya hizmet verebilirsiniz."
-      }
+      },
+      visualId: "vis-paged-attention-batching"
     },
     {
       id: "sec-4",
@@ -110,7 +111,8 @@ window.SLM_CHAPTERS["ch07"] = {
         title: "Speculative Decoding in 5 Lines with Hugging Face Transformers",
         language: "python",
         code: "# Target Model (Kıdemli) ve Draft Model (Stajyer) aynı tokenizer'ı paylaşır\noutputs = target_model.generate(\n    **inputs,\n    assistant_model=draft_model,  # Draft Model taslak yazar, Target Model doğrular\n    max_new_tokens=128,\n    do_sample=False,\n)"
-      }
+      },
+      visualId: "vis-speculative-timeline"
     },
     {
       id: "sec-5",
@@ -118,7 +120,7 @@ window.SLM_CHAPTERS["ch07"] = {
       paragraphs: [
         "Model ağırlıkları eğitim sırasında genelde 16-bit (<code>BF16</code> / <code>FP16</code>) ondalıklı sayılar olarak saklanır. <strong>Quantization</strong>, bu hassas sayıları 8-bit veya 4-bit'lik daha kompakt tamsayı/floating-point kutularına sıkıştırma tekniğidir. Oda sıcaklığını <code>23.481927 °C</code> yerine <code>23.5 °C</code> diye kaydetmeye benzer: pratik kararınız neredeyse hiç değişmez ama defterde kapladığı yer dörtte bire iner!",
         "Küçük bir sayısal kontrol yapalım: <strong>1.7B</strong> parametreli bir SLM, FP16'da <strong>~3.4 GB</strong> tutarken 8-bit'te <strong>~1.8 GB</strong>, 4-bit'te yalnızca <strong>~1.0 GB</strong> tutar. <strong>0.6B</strong>'lik bir SLM ise 4-bit'te sadece <strong>~400 MB</strong>'a iner — bu, ortalama bir mobil oyundan bile küçüktür!",
-        "<strong>Quantization</strong>'ın iki ana stratejisi vardır: <strong>PTQ (Post-Training Quantization)</strong> modeli eğittikten sonra dakikalar içinde sıkıştırır (GGUF, AWQ, GPTQ). <strong>QAT (Quantization-Aware Training)</strong> ise eğitim veya Fine-Tuning sırasında modele 4-bit yuvarlama gürültüsünü önceden tattırarak düşük hassasiyete bağışıklık kazandırır."
+        "<strong>Quantization</strong>'ın iki ana stratejisi vardır: <strong>PTQ (Post-Training Quantization)</strong> modeli eğittikten sonra dakikalar içinde sıkıştırır (GGUF, AWQ, GPTQ). <strong>QAT (Quantization-Aware Training)</strong> ise eğitim veya Fine-Tuning sırasında modele 4-bit yuvarlama gürültüsünü önceden tattırarak düşük hassasiyete bağışıklık kazandırır. <em>Önemli hız notu:</em> Colab'da QLoRA için kullandığımız <code>bitsandbytes NF4</code> formatı <strong>eğitim VRAM'i azaltmak</strong> içindir; tekil inference anında katmanları anlık dequantize ettiği için batch=1 hızında FP16'dan yavaş bile kalabilir. Gerçek üretimde 3–4× decode hızı için mutlaka fused kernel'lı <strong>AWQ (Marlin)</strong>, <strong>GGUF Q4_K_M</strong> veya <strong>FP8</strong> (uzun bağlamda gerekirse FP8 KV Cache ile birlikte) kullanılır."
       ],
       comparisonTable: {
         headers: ["Format", "Bits", "Best Runtime Environment", "Strengths & Notes"],
@@ -150,8 +152,8 @@ window.SLM_CHAPTERS["ch07"] = {
     title: "Colab Lab: KV Cache, Quantization & Speculative Decoding Benchmark",
     summary: "Tekrarlanabilir ve birebir karşılaştırılabilir (apples-to-apples) latency/VRAM ölçümleri için bu lab'da temiz Qwen/Qwen3-0.6B ve Qwen/Qwen3-1.7B modellerini benchmark'a alıyoruz; Bölüm 6'daki ./my-slm-raft checkpoint'inin merge ve GGUF quantization adımlarını Bölüm 8'de gerçekleştireceğiz. Ücretsiz Colab T4 GPU üzerinde 3 kontrollü deney yapacaksınız: (1) KV Cache kapalı vs açık TTFT & decode hız ölçümü, (2) FP16 vs 8-bit vs 4-bit (bitsandbytes) VRAM ve hız kıyaslaması, (3) Qwen3-0.6B Draft Model'iyle Qwen3-1.7B üzerinde lossless Speculative Decoding doğrulaması!",
     notebookFile: "notebooks/07_inference_kvcache_quantization.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~10 dk",
-    estimatedCost: "Ücretsiz (Colab Free)",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~10 min",
+    estimatedCost: "$0 (Colab Free)",
     datasetsUsed: [
       {
         name: "Qwen/Qwen3-0.6B",
@@ -224,7 +226,7 @@ window.SLM_CHAPTERS["ch07"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Tek bir kullanıcı sohbet ederken yanıtın ekrana akma hızı (tokens/sn) ağırlıklı olarak hangi donanım kaynağına takılır ve 4-bit Quantization bunu neden hızlandırır?",
       hint: "Decode aşamasında her tek kelime için modelin tüm ağırlıklarına ne olduğunu düşünün.",
       options: [
@@ -239,7 +241,7 @@ window.SLM_CHAPTERS["ch07"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "1.7B'lik (FP16'da yalnızca ~3.4 GB) SLM'inizi 24 GB VRAM'li bir sunucuda çalıştırıyorsunuz. Ancak 40 çalışan aynı anda 4.000 token'lık şirket politika metniyle soru sorduğunda sunucu 'CUDA Out of Memory' verip çöküyor ve TTFT 8 saniyeye çıkıyor. En etkili mühendislik çözümü hangisidir?",
       hint: "3.4 GB ağırlık 24 GB'a rahat sığıyorsa VRAM'i dolduran başka bir yapı vardır; ayrıca 40 çalışan aynı şirket politikasını gönderiyor!",
       options: [
@@ -254,7 +256,7 @@ window.SLM_CHAPTERS["ch07"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Speculative Decoding kurarken Target Model olarak Qwen/Qwen3-1.7B, Draft Model olarak farklı bir aileden SmolLM2-135M seçtiniz ve kütüphane hata verdi. Bunun temel sebebi nedir ve doğru kurulumda çıktı kalitesi neden düşmez?",
       hint: "İki modelin kelimeleri hangi sayısal kimliklere (ID) çevirdiğini ve Target Model'in doğrulama adımını hatırlayın.",
       options: [
@@ -269,7 +271,7 @@ window.SLM_CHAPTERS["ch07"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "0.6B parametreli kurumsal RAG modelinizi (my-slm-raft) agresif 3-bit PTQ ile sıkıştırdınız. Hız harika oldu ama Bölüm 6'daki Eval Harness testinde Türkçe Citation Accuracy %92'den %71'e düştü. En mantıklı ilk aksiyon nedir?",
       hint: "0.6B gibi çok küçük bir modelde 3-bit ile 6-bit/8-bit arasındaki RAM farkı sadece birkaç yüz megabayttır.",
       options: [

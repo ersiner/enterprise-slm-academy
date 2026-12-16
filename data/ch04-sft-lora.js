@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch04"] = {
   slug: "sft-lora",
   title: "SFT, LoRA, QLoRA & Unsloth Assistant Training",
   subtitle: "Base modeli tek bir ücretsiz Colab T4 GPU'da kurumsal talimatları izleyen akıllı bir asistana dönüştürme rehberi.",
-  duration: "45 dk okuma + 30 dk Colab Lab",
-  difficulty: "Orta",
+  duration: "45 min read + 30 min Colab",
+  difficulty: "Intermediate",
   tags: ["SFT", "LoRA", "QLoRA", "ChatML", "TRL", "PEFT", "Unsloth"],
   prevChapterId: "ch03",
   nextChapterId: "ch05",
@@ -53,7 +53,7 @@ window.SLM_CHAPTERS["ch04"] = {
       paragraphs: [
         "Modelin kimin konuştuğunu (sistem kuralı mı, kullanıcı mı, asistan mı?) şaşırmadan ayırt edebilmesi için özel rol ayırıcıları kullanırız. Modern SLM dünyasında en yaygın standart <strong>ChatML</strong> şablonudur: her mesaj <code><|im_start|>rol</code> ile başlar ve <code><|im_end|></code> ile biter.",
         "Pratikte metinleri elinizle <code>'User: ' + soru + '\\nAssistant: '</code> diye birleştirmek yerine daima <code>tokenizer.apply_chat_template(...)</code> fonksiyonunu kullanmalısınız. Böylece hem eğitimde hem inference sırasında birebir aynı special token'lar kullanılır.",
-        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır!"
+        "SFT'nin ikinci altın kuralı <strong>Assistant-Only Loss Masking</strong> tekniğidir. Eğitim sırasında sistem talimatı ve kullanıcı sorusuna denk gelen token'ların hedef etiketleri <code>-100</code> olarak işaretlenir; PyTorch bu <code>-100</code> konumlarını tamamen görmezden gelir ve model yalnızca <strong>asistanın ürettiği cevaptaki</strong> hatalardan ders çıkarır! Ayrıca <code>Qwen3</code> gibi <strong>hibrit thinking modelleri</strong> hem doğrudan yanıt (<code>enable_thinking=False</code>) hem de <code><think>...</think></code> iç muhakeme modunu destekler; bu kurstaki varsayılan kurumsal asistan hattında düşük gecikmeli, hızlı ve kısa yanıtlar için <code>enable_thinking=False</code> ile <strong>non-thinking</strong> asistan eğitiyoruz (Bölüm 05'te GRPO ile akıl yürütme açma seçeneğini de göreceksiniz)."
       ],
       callout: {
         type: "intuition",
@@ -76,7 +76,8 @@ window.SLM_CHAPTERS["ch04"] = {
           "completion = 'Türk Ticaret Kanunu uyarınca fatura itiraz süresi teslimden itibaren 8 gündür.' + tokenizer.eos_token",
           "sft_sample = {'prompt': prompt, 'completion': completion}"
         ].join("\n")
-      }
+      },
+      visualId: "vis-ch04-chatml-loss-mask"
     },
     {
       id: "sec-3",
@@ -104,7 +105,7 @@ window.SLM_CHAPTERS["ch04"] = {
           text: "Yüksek rank'larda (<code>r ≥ 64</code>) istikrarı koruyan <code>use_rslora=True</code> ve ağırlığın yönü ile büyüklüğünü ayrı güncelleyerek küçük dataset'lerde kaliteyi artıran <code>use_dora=True</code> PEFT içinde tek parametrelik yükseltmelerdir."
         }
       ],
-      interactiveWidgetId: "widget-lora-rank"
+      visualId: "vis-ch04-lora-matrix"
     },
     {
       id: "sec-4",
@@ -126,7 +127,8 @@ window.SLM_CHAPTERS["ch04"] = {
         type: "tip",
         title: "Zero Latency in Production: merge_and_unload() or Multi-LoRA",
         text: "Eğitim bitince elinizdeki 40 MB'lık adapter'ı isterseniz <code>model.merge_and_unload()</code> ile 16-bit base modele birleştirip sıfır ek latency ile tek model gibi servis edebilirsiniz. Ya da aynı base modelin üzerinde İK, Hukuk ve Teknik Destek için 3 ayrı küçük LoRA adapter'ını vLLM ile anlık değiştirebilirsiniz (Multi-LoRA)."
-      }
+      },
+      interactiveWidgetId: "widget-lora-rank"
     },
     {
       id: "sec-5",
@@ -200,8 +202,8 @@ window.SLM_CHAPTERS["ch04"] = {
     title: "Colab Lab 04: Turkish Assistant Training with QLoRA SFT (TRL + PEFT + Unsloth)",
     summary: "Tek satırlık değişkenle Qwen/Qwen3-0.6B (veya Qwen/Qwen2.5-0.5B-Instruct / Qwen/Qwen3-0.6B-Base / Bölüm 3'teki my-slm-base) modelini 4-bit NF4 QLoRA ile yükleyecek, merve/turkish_instructions (veya HuggingFaceTB/smol-smoltalk) üzerinde modern TRL SFTTrainer + assistant-only loss masking ile fine-tune edecek, Önce/Sonra çıktıları karşılaştıracak ve Bölüm 5'e devredilecek my-slm-sft adapter'ını kaydedeceksiniz.",
     notebookFile: "notebooks/04_sft_lora_qlora_unsloth.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~6–10 dk",
-    estimatedCost: "Ücretsiz (Colab Free T4) / 1.7B–8B Bulut Koşusu: Modal L4/A100 (~$1–$8)",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~6–10 min",
+    estimatedCost: "$0 (Colab Free T4) / Optional 1.7B–8B Cloud Run: Modal L4/A100 (~$1–$8)",
     datasetsUsed: [
       {
         name: "merve/turkish_instructions",
@@ -604,7 +606,7 @@ window.SLM_CHAPTERS["ch04"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "SFT sırasında 'assistant-only loss masking' uygulayarak kullanıcı sorusu ve system prompt token'larını -100 ile maskelememizin temel sebebi nedir?",
       hint: "Modelin eğitim sırasında hangi kelimeleri doğru üretmeye odaklanmasını istiyoruz?",
       options: [
@@ -619,7 +621,7 @@ window.SLM_CHAPTERS["ch04"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Türkçe kurumsal sözleşme analizi ve belirli bir JSON şeması generation görevi için QLoRA eğitimi yaptınız; ancak r=4 ve yalnızca q_proj, v_proj hedeflediğiniz için model JSON formatını sık sık bozuyor. İlk olarak hangi güncellemeyi yapmalısınız?",
       hint: "Güncel LoRA en iyi pratiklerindeki target_modules ve rank (r) / lora_alpha ilişkisini hatırlayın.",
       options: [
@@ -634,7 +636,7 @@ window.SLM_CHAPTERS["ch04"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "SFT sonrası asistanınız kullanıcı sorusuna gayet güzel cevap veriyor, ama durmuyor; cevabın hemen ardından kendi kendine 'User: Peki... Assistant: ...' şeklinde sahte sohbet turları uydurmaya devam ediyor. En olası kök neden nedir?",
       hint: "Model cevabın bittiğini hangi special token sayesinde anlar?",
       options: [
@@ -649,7 +651,7 @@ window.SLM_CHAPTERS["ch04"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Qwen/Qwen3-1.7B modeli full fine-tuning yapıldığında ücretsiz 16 GB Colab T4 GPU'da bellek taşması (OOM) verirken, QLoRA ile aynı T4'te neden rahatlıkla (~4 GB VRAM) eğitilebilir?",
       hint: "Full fine-tuning'de bellek ağırlık + gradient + optimizer durumları yüzünden neden katlanır?",
       options: [

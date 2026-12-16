@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch08"] = {
   slug: "deployment",
   title: "Deployment (Cloud, Laptop, Offline Mobile) & Capstone Project",
   subtitle: "Tek Model, Dört Ortam: Optimize ettiğiniz SLM'i scale-to-zero bulut API'sine, %100 offline laptopa, internet gerektirmeyen telefona ve Hugging Face Hub'a deploy edin.",
-  duration: "45 dk okuma + 35 dk Colab Lab",
-  difficulty: "İleri",
+  duration: "45 min read + 35 min Colab",
+  difficulty: "Advanced",
   tags: ["vLLM", "Modal", "GGUF", "Ollama", "llama.cpp", "MLX", "ExecuTorch", "Capstone"],
   prevChapterId: "ch07",
   nextChapterId: null,
@@ -53,7 +53,8 @@ window.SLM_CHAPTERS["ch08"] = {
         type: "warning",
         title: "The QLoRA Merge Trap (Never Merge Directly on 4-bit!)",
         text: "Eğitimi 4-bit QLoRA ile yapmış olsanız bile, merge_and_unload() işlemini asla 4-bit (bitsandbytes) yüklenmiş model üzerinde çalıştırmayın! Bu işlem yuvarlama hatalarını katlayarak çıktıyı bozar. Her zaman base modeli FP16/BF16 olarak yeniden yükleyin, LoRA'yı birleştirin, kaydedin ve Quantization'ı (GGUF veya AWQ) ancak ondan sonra yapın."
-      }
+      },
+      visualId: "vis-one-model-four-targets"
     },
     {
       id: "sec-2",
@@ -80,7 +81,7 @@ window.SLM_CHAPTERS["ch08"] = {
       paragraphs: [
         "Savunma, finans, hukuk veya sağlık gibi sektörlerde en sık duyacağınız cümle şudur: <em>'Verimiz tek byte bile şirket dışına veya internete çıkamaz.'</em> İşte burada <strong>GGUF</strong> formatı sahneye çıkar. GGUF, model ağırlıklarını, tokenizer'ı ve chat template'i tek bir taşınabilir dosyada (ör. <code>my-slm-raft-q4_k_m.gguf</code> — sadece ~400 MB–1.1 GB!) paketler.",
         "Birleştirilmiş modelimizi <code>llama.cpp</code> içindeki <code>convert_hf_to_gguf.py</code> aracıyla FP16 GGUF'a çevirip ardından <code>llama-quantize</code> ile <strong>Q4_K_M</strong> (en iyi hız/kalite dengesi) veya 1B altı modellerde ekstra doğruluk için <strong>Q8_0</strong> seviyesine sıkıştırırız. Artık bu tek dosyayı Wi-Fi kapalı bir dizüstü bilgisayarda bile çalıştırabilirsiniz!",
-        "Laptop ortamında üç olgun local inference motoru öne çıkar: sıfır Python bağımlılıklı <strong><code>llama.cpp</code> (<code>llama-server</code>)</strong>, Docker kolaylığında ekip deployment'ı sunan <strong>Ollama</strong> ve Apple Silicon (M1–M4) Mac'lerde Unified Memory'yi son damlasına kadar kullanan <strong>Apple MLX</strong>."
+        "Laptop ortamında üç olgun local inference motoru öne çıkar: sıfır Python bağımlılıklı <strong><code>llama.cpp</code> (<code>llama-server</code>)</strong>, Docker kolaylığında ekip deployment'ı sunan <strong>Ollama</strong> ve Apple Silicon (M1–M4) Mac'lerde Unified Memory'yi son damlasına kadar kullanan <strong>Apple MLX</strong>. <em>Offline RAFT hatırlatması:</em> Bölüm 06'da eğittiğimiz <code>my-slm-raft</code> modeli Open-Book çalıştığı için laptop veya telefona yalnızca <code>.gguf</code> dosyasını değil, yanına hafif bir yerel retrieval indeksi (ör. <code>SQLite FTS5/BM25</code> + quantized küçük embedding dosyası) de paketleyip <code>[Doc-X]</code> pasajlarını cihaz içinde beslemelisiniz."
       ],
       bullets: [
         { label: "llama.cpp (llama-server):", text: "Tek bir C++ binary'siyle hem dahili web sohbet arayüzü hem yerel OpenAI API (localhost:8080/v1) açar; Windows, Linux ve macOS'ta sorunsuz çalışır." },
@@ -151,8 +152,8 @@ window.SLM_CHAPTERS["ch08"] = {
     title: "Colab Lab: LoRA Merge → GGUF Q4_K_M → Offline Test, Ollama, Modal+vLLM & HF Hub Release",
     summary: "Bu Capstone lab'ında uçtan uca gerçek deployment paketlemesi yapacaksınız: (1) Bölüm 6'dan gelen tam birleştirilmiş ./my-slm-raft-merged checkpoint'ini doğrudan kullanma veya ./my-slm-raft LoRA adapter'ını FP16 base modele kayıpsız birleştirme (merge_and_unload), (2) llama.cpp ile GGUF dönüştürme ve Q4_K_M Quantization (~1.2 GB → ~400 MB), (3) az önce derlediğimiz llama-cli ile %100 offline Türkçe doğrulama, (4) hazır Ollama Modelfile, (5) scale-to-zero Modal + vLLM sunucu script'i (modal_vllm_serve.py + KVKK PII maskeleme) ve (6) Eval şablonlu Model Card + Hugging Face Hub yükleme hücresi!",
     notebookFile: "notebooks/08_deploy_vllm_gguf_edge.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) veya CPU — ~12 dk",
-    estimatedCost: "Ücretsiz (Colab Free) / İsteğe bağlı Modal yayını: Boşta $0",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) or CPU — ~12 min",
+    estimatedCost: "$0 (Colab Free) / Optional Modal deployment: $0 idle",
     datasetsUsed: [
       {
         name: "Qwen/Qwen3-0.6B",
@@ -226,7 +227,7 @@ window.SLM_CHAPTERS["ch08"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "QLoRA (4-bit) ile eğittiğiniz my-slm-raft adapter'ını doğrudan 4-bit yüklenmiş model üzerinde merge_and_unload() yaparak GGUF'a çevirdiniz, ancak çıktılar bozuldu ve anlamsız kelimeler üretmeye başladı. Doğru paketleme sırası hangisidir?",
       hint: "4-bit quantized ağırlıkların üstüne doğrudan matris toplamak yuvarlama hatasını büyütür.",
       options: [
@@ -241,7 +242,7 @@ window.SLM_CHAPTERS["ch08"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "120 çalışanlı bir şirkette yalnızca hafta içi 09:00–18:00 saatleri arasında kullanılan, herkesin aynı 2.000 token'lık şirket politika başlığıyla soru sorduğu ve mevcut OpenAI SDK uygulamasıyla çalışacak en ekonomik bulut mimarisi hangisidir?",
       hint: "Akşam ve hafta sonu GPU faturasını $0'da tutan ve ortak prompt başlığını cache'leyen kombinasyonu seçin.",
       options: [
@@ -256,7 +257,7 @@ window.SLM_CHAPTERS["ch08"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "İnternetin hiç çekmediği maden ve enerji santrallerinde çalışan saha mühendisleri için bakım kılavuzlarını yanıtlayan bir iOS/Android mobil uygulama yapıyorsunuz. Uygulamanın telefon tarafından (Jetsam/LMK) çökertilmemesi için en sağlıklı model ve runtime seçimi nedir?",
       hint: "Mobil işletim sistemlerinin uygulama başına RAM sınırını (~1.5 GB) ve ısınma bütçesini hatırlayın.",
       options: [
@@ -271,7 +272,7 @@ window.SLM_CHAPTERS["ch08"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Capstone Project Senaryosu: Ch01→Ch08 hattını tamamladınız ve my-slm-raft-q4_k_m.gguf modeliniz laptopta 45 token/sn hızına ulaştı. Modeli 500 çalışana deploy etmeden önceki zorunlu son kalite ve güvenlik kapısı hangisidir?",
       hint: "Hız testi harika ama Quantization sonrası doğruluk ve KVKK/PII loglama güvenliği doğrulandı mı?",
       options: [

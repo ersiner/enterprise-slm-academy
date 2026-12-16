@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch03"] = {
   slug: "pretraining",
   title: "From-Scratch Pretraining (125M) & Continued Pretraining (CPT)",
   subtitle: "Rastgele ağırlıkları dil anlayan bir base modele dönüştürme ve kurumsal veriyi open-weight SLM'lere mevcut bilgisini kaybettirmeden aktarma rehberi.",
-  duration: "40 dk okuma + 30 dk Colab Lab",
-  difficulty: "Orta",
+  duration: "40 min read + 30 min Colab",
+  difficulty: "Intermediate",
   tags: ["Pretraining", "CPT", "Data Packing", "WSD", "BF16/FP16", "Modal"],
   prevChapterId: "ch02",
   nextChapterId: "ch04",
@@ -122,7 +122,8 @@ window.SLM_CHAPTERS["ch03"] = {
           "scaler.step(optimizer)",
           "scaler.update()"
         ].join("\n")
-      }
+      },
+      visualId: "vis-ch03-data-packing"
     },
     {
       id: "sec-4",
@@ -150,13 +151,14 @@ window.SLM_CHAPTERS["ch03"] = {
         type: "warning",
         title: "Golden Rule of Debugging & Checkpointing",
         text: "Ücretsiz Colab oturumları birkaç saatte kesilebilir; bulut Spot GPU'lar aniden yeniden başlayabilir. Uzun her koşuda belirli adımlarda (ör. her 500 veya 1.000 adımda) hem model ağırlıklarını hem optimizer durumunu kaydedin. Bir loss spike yakalarsanız paniğe kapılmayın: bir önceki temiz checkpoint'e dönün, sorunlu batch'i atlayın ve learning rate'i %20 düşürerek devam edin."
-      }
+      },
+      visualId: "vis-ch03-wsd-loss-lab"
     },
     {
       id: "sec-5",
       title: "5. Critical Decision: From-Scratch 125M Pretraining vs. Continued Pretraining (CPT)",
       paragraphs: [
-        "Kurumsal ekiplerin en sık yaptığı stratejik hata, elindeki 100 milyon token'lık şirket dokümanıyla sıfırdan kendi dil modelini eğitmeye kalkmaktır. 100 milyon token bir insana devasa gelse de sıfırdan bir model için yalnızca birkaç saatlik okumadır; sonuçta ortaya Türkçe cümle bile kurmakta zorlanan zayıf bir model çıkar.",
+        "Kurumsal ekiplerin en sık yaptığı stratejik hata, elindeki 100 milyon token'lık şirket dokümanıyla sıfırdan kendi dil modelini eğitmeye kalkmaktır. 100 milyon token bir insana devasa gelse de sıfırdan bir model için yalnızca birkaç saatlik okumadır; sonuçta ortaya Türkçe cümle bile kurmakta zorlanan zayıf bir model çıkar. <strong>Gerçek dünyada bir kurum gerçekten sıfırdan (from-scratch) pretraining yapacaksa bile bunu asla yalnızca kendi ham belgeleriyle yapmaz:</strong> WSD Stable fazında <strong>%85–%95 genel baz korpus</strong> (Wikipedia, FineWeb-Edu, FineWeb-2 TR, açık kod ve ders kitapları) ile dilbilgisi ve dünya bilgisi kazandırılır; kendi kurumsal verisi aşırı ezberlemeyi (multi-epoch overfitting) önlemek için <strong>%5–%15</strong> oranında harmanlanır ve genellikle WSD'nin son Decay (annealing) aşamasında daha yüksek ağırlıkla parlatılır.",
         "Kurumsal senaryoların <strong>%95'inde doğru hamle Continued Pretraining (CPT / Mid-training)</strong> yaklaşımıdır. Zaten trilyonlarca token okuyup güçlü dil ve mantık temeli kazanmış open-weight bir base modelle (ör. <code>Qwen/Qwen3-0.6B-Base</code> veya <code>HuggingFaceTB/SmolLM2-135M</code>) başlar, üzerine kendi sektörünüzün temiz belgelerini beslersiniz.",
         "CPT yaparken tek bir büyük tehlike vardır: <strong>Catastrophic Forgetting</strong>. Modeli yalnızca banka mevzuatı veya fabrika hata kodlarıyla beslerseniz, bir süre sonra genel Türkçeyi ve temel reasoning becerisini unutabilir. Bunu önlemenin güncel reçetesi son derece sadedir: eğitim karışımına <strong>%15–%30 genel kaliteli veri</strong> (<code>HuggingFaceFW/fineweb-2</code> <code>tur_Latn</code>, <code>crudfab/fineweb-edu-tr</code> veya <code>HuggingFaceFW/fineweb-edu</code>) ekleyerek bir <strong>replay buffer</strong> oluşturun ve learning rate'i (LR) sıfırdan eğitimin onda birinde (<code>1e-5</code> – <code>5e-5</code>) tutun."
       ],
@@ -182,8 +184,8 @@ window.SLM_CHAPTERS["ch03"] = {
     title: "Colab Lab 03: From-Scratch Mini-SLM Pretraining (TinyStories) + Modal 125M & CPT Recipe",
     summary: "Ücretsiz Colab T4 GPU'sunda 5–8 dakikada çalışan gerçek bir ModernSLM (RMSNorm + RoPE + GQA + SwiGLU) pretraining döngüsü kuracak, Data Packing + WSD LR schedule ile loss düşüşünü ve eğitim öncesi/sonrası text generation çıktısını canlı görecek, çıkışta my-slm-base checkpoint'ini ve bulutta 125M/CPT ölçekleme için hazır modal_pretrain_125m.py scriptini oluşturacaksınız.",
     notebookFile: "notebooks/03_pretraining_125m_and_cpt.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~5–8 dk",
-    estimatedCost: "Ücretsiz (Colab Free T4) / 125M Bulut Koşusu: Modal A100 (~$2–$15 başlangıç denemesi)",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~5–8 min",
+    estimatedCost: "$0 (Colab Free T4) / Optional 125M Cloud Run: Modal A100 (~$2–$15)",
     datasetsUsed: [
       {
         name: "roneneldan/TinyStories",
@@ -616,7 +618,7 @@ window.SLM_CHAPTERS["ch03"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Chinchilla kuralı 125M parametreli bir model için ~2.5 milyar token önermesine rağmen, SmolLM2-135M ve Qwen3-0.6B gibi modern SLM'ler neden yüzlerce milyar hatta trilyonlarca token ile 'over-train' edilir?",
       hint: "Eğitimin tek seferlik maliyeti ile inference sırasındaki sürekli servis maliyetini karşılaştırın.",
       options: [
@@ -631,7 +633,7 @@ window.SLM_CHAPTERS["ch03"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Bir Türk bankası elindeki 120 milyon token'lık güncel bankacılık mevzuatı ve prosedür metinlerini bilen bir SLM istiyor; GPU bütçesi yaklaşık $300. En doğru mühendislik stratejisi hangisidir?",
       hint: "120M token from-scratch pretraining için yeterli mi, yoksa open-weight bir base model üzerine ekleme yaparken genel bilgiyi korumak mı gerekir?",
       options: [
@@ -646,7 +648,7 @@ window.SLM_CHAPTERS["ch03"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Ücretsiz Colab T4 GPU'sunda kendi pretraining döngünüzü başlattınız; ancak bfloat16 zorladığınız ve gradient clipping eklemediğiniz için 15. adımda loss bir anda NaN oldu. İlk yapmanız gereken en doğru düzeltme hangisidir?",
       hint: "T4 GPU'su Turing mimarisidir ve donanımsal bfloat16 desteği yoktur.",
       options: [
@@ -661,7 +663,7 @@ window.SLM_CHAPTERS["ch03"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Modern pretraining hatlarında data packing ve WSD (Warmup–Stable–Decay) LR schedule'ını birlikte kullanmanın en büyük pratik faydası nedir?",
       hint: "Pad token'ların GPU üzerindeki etkisini ve eğitimi uzatma esnekliğini düşünün.",
       options: [

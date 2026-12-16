@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch06"] = {
   slug: "rag-raft-evals",
   title: "Grounding: Hybrid RAG, RAFT & Eval Harness",
   subtitle: "Bir SLM'i şirket belgelerinize citation göstererek dayandırın, distractor'ları eleyin ve kaliteyi Eval Harness ile otomatik ölçün",
-  duration: "40 dk okuma + 35 dk Colab Lab",
-  difficulty: "Orta",
+  duration: "40 min read + 35 min Colab",
+  difficulty: "Intermediate",
   tags: ["Hybrid RAG", "BM25", "RRF", "RAFT", "Eval Harness", "Citations"],
   prevChapterId: "ch05",
   nextChapterId: "ch07",
@@ -69,7 +69,8 @@ window.SLM_CHAPTERS["ch06"] = {
         title: "Surprisingly Simple: Reciprocal Rank Fusion (RRF) in Python",
         language: "python",
         code: "def reciprocal_rank_fusion(bm25_doc_ids, dense_doc_ids, k=60, top_n=3):\n    scores = {}\n    for rank, doc_id in enumerate(bm25_doc_ids, start=1):\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    for rank, doc_id in enumerate(dense_doc_ids, start=1):\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.items(), key=lambda x: x[1], reverse=True)[:top_n]"
-      }
+      },
+      visualId: "vis-hybrid-rrf-pipeline"
     },
     {
       id: "sec-3",
@@ -139,8 +140,8 @@ window.SLM_CHAPTERS["ch06"] = {
     title: "Colab Lab: Hybrid RAG (BM25 + Multilingual Dense + RRF), RAFT & Eval Harness",
     summary: "Doğrulanmış rag-datasets/rag-mini-wikipedia dataset'i ve kendi PDF/TXT/MD dosyalarınızı takabileceğiniz pypdf klasör yükleyicisi üzerinde Türkçe uyumlu Hybrid RAG (BM25 + multilingual-e5-small + RRF) kuracak, Retrieval Recall@3/MRR karşılaştırması yapacak, Assistant-Only Loss Masking ile RAFT (my-slm-raft + my-slm-raft-merged) eğitecek ve eğitimde hiç görülmemiş held-out sorular üzerinde otomatik Eval Harness + SLM Arena skor tablosu çıkaracaksınız.",
     notebookFile: "notebooks/06_hybrid_rag_raft_evals.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~10-15 dk (Retrieval & Eval adımları CPU'da da çalışır)",
-    estimatedCost: "Ücretsiz (Colab Free) / Alternatif: Modal T4 ~$0.20",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~10–15 min (Retrieval & Eval also run on CPU)",
+    estimatedCost: "$0 (Colab Free) / Optional: Modal T4 ~$0.20",
     datasetsUsed: [
       {
         name: "rag-datasets/rag-mini-wikipedia",
@@ -210,7 +211,7 @@ window.SLM_CHAPTERS["ch06"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Şirket belgelerinizde çalışanlar bazen 'SKU-4092-TR' veya 'Madde 14/B' gibi tam kodlarla, bazen de 'yıllık iznimi ertesi yıla aktarabilir miyim?' gibi kavramsal sorularla arama yapıyor. Neden yalnızca Dense Embeddings veya yalnızca BM25 yerine Hybrid Retrieval + RRF seçmelisiniz?",
       hint: "İki arama türünün birbirinin hangi kör noktasını kapattığını düşünün.",
       options: [
@@ -225,7 +226,7 @@ window.SLM_CHAPTERS["ch06"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "RAFT (Retrieval-Augmented Fine-Tuning) training dataset'ini hazırlarken örneklerin yaklaşık %20'sini kasıtlı olarak 'Oracle Document OLMADAN, yalnızca Distractor Document'larla' oluşturmamızın temel amacı nedir?",
       hint: "Gerçek üretimde retriever'ın Oracle Document'ı bulamadığı veya cevabın şirket belgelerinde hiç bulunmadığı bir anı hayal edin.",
       options: [
@@ -240,7 +241,7 @@ window.SLM_CHAPTERS["ch06"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Üretimdeki kurumsal RAG asistanınız için otomatik Eval Harness çalıştırdınız. Sonuçlar şöyle: Retrieval Recall@3 = %52, ancak Oracle Document getirildiğinde Faithfulness = %96 ve Citation Accuracy = %95. Bir sonraki mühendislik sprintinde zamanınızı ilk nereye harcamalısınız?",
       hint: "SLM önüne Oracle Document geldiğinde zaten %95+ başarıyla okuyor; darboğaz hangi katmanda?",
       options: [
@@ -255,7 +256,7 @@ window.SLM_CHAPTERS["ch06"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Aynı kurumsal RAG asistanını hem tüm çalışanların erişebildiği BT destek kılavuzları hem de yalnızca İK yöneticilerinin görebileceği maaş/prim yönetmelikleri için kullanacaksınız. Yetkisiz bilgi sızıntısını önlemenin doğru mimari yolu hangisidir?",
       hint: "Yetkisiz bir belgenin SLM'in Context Window'una (prompt içine) hiç girip girmemesi gerektiğini düşünün.",
       options: [

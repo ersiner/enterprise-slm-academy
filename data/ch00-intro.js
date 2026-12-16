@@ -6,9 +6,9 @@ window.SLM_CHAPTERS["ch00"] = {
   slug: "intro",
   title: "Introduction: The SLM Landscape, Math Reality & Tooling Stack",
   subtitle: "Neden dev bulut LLM'leri yerine kendi Small Language Model'inizi (SLM) eğitmelisiniz, bunun için gerçekten derin matematik gerekir mi ve Google Colab ile ilk adımı nasıl atarsınız?",
-  duration: "20 dk okuma + 5 dk Colab Smoke Test",
-  difficulty: "Başlangıç",
-  tags: ["SLM", "Roadmap", "Pratik Mühendislik", "Google Colab", "Modern Tooling"],
+  duration: "20 min read + 5 min Colab",
+  difficulty: "Beginner",
+  tags: ["SLM", "Roadmap", "Practical Engineering", "Google Colab", "Modern Tooling"],
   prevChapterId: null,
   nextChapterId: "ch01",
   bridgeFromPrev: null,
@@ -141,6 +141,7 @@ window.SLM_CHAPTERS["ch00"] = {
         title: "Modern Production Tooling Stack",
         text: "Kurs boyunca endüstride aktif kullanılan modern kütüphanelerle çalışacağız: PyTorch (SDPA), Hugging Face (datasets, tokenizers, transformers, TRL, PEFT), Unsloth, datasketch, vLLM, llama.cpp, Ollama ve Modal."
       },
+      visualId: "vis-ch00-pipeline-blueprint",
       interactiveWidgetId: null
     },
     {
@@ -191,8 +192,8 @@ window.SLM_CHAPTERS["ch00"] = {
     title: "Colab 5-Minute Smoke Test",
     summary: "Tarayıcınızdan ücretsiz bir NVIDIA T4 GPU açın, PyTorch ve Hugging Face kurulumunu doğrulayın ve ilk gerçek SLM'nizi (Qwen3-0.6B veya SmolLM2-135M-Instruct) birkaç saniyede indirip Türkçe bir kurumsal soruya yanıt alın.",
     notebookFile: null,
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~3 dk",
-    estimatedCost: "Ücretsiz (Colab Free)",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~3 min",
+    estimatedCost: "$0 (Colab Free)",
     datasetsUsed: [
       {
         name: "Qwen/Qwen3-0.6B",
@@ -234,7 +235,7 @@ window.SLM_CHAPTERS["ch00"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Pratikte bir şirkete özel SLM eğitmek ve production'a almak isteyen bir mühendisin günlük iş akışında en çok hangisine ihtiyacı vardır?",
       hint: "Foundation Model araştırmacısı ile pratik SLM mühendisi arasındaki ayrımı düşünün.",
       options: [
@@ -249,7 +250,7 @@ window.SLM_CHAPTERS["ch00"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Bir finans şirketi günde 80.000 adet hassas müşteri talep formunu KVKK gereği şirket ağından dışarı çıkarmadan özetlemek ve 12 kategoriye ayırmak istiyor. En mantıklı mimari yaklaşım hangisidir?",
       hint: "Veri gizliliği, sabit maliyet ve görevin dar kapsamını birlikte değerlendirin.",
       options: [
@@ -264,7 +265,7 @@ window.SLM_CHAPTERS["ch00"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Ücretsiz Google Colab T4 GPU üzerinde bir eğitim script'i çalıştırırken bfloat16 (BF16) zorlandığı için hata veya ciddi yavaşlama aldınız. Bunun sebebi ve en temiz çözümü nedir?",
       hint: "T4 GPU'nun donanım neslini ve lab kodlarımızdaki otomatik kontrol desenini hatırlayın.",
       options: [

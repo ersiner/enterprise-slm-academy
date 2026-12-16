@@ -1,6 +1,7 @@
-/* Building SLMs from Scratch — 12 Interactive Widgets (English headings, natural Turkish explanations)
+/* Building SLMs from Scratch — 12 Core Interactive Tools (Unified SLM Visual Studio Design System)
  * All stateful controls (sliders, inputs, checkboxes) stay mounted in the DOM so dragging
  * and IME typing remain smooth without losing pointer capture or focus.
+ * Strict Language Split: 100% English UI chrome, headers, tags & SVG labels; natural Turkish captions.
  */
 (function () {
   "use strict";
@@ -31,13 +32,35 @@
     btn.setAttribute("aria-pressed", String(Boolean(isActive)));
   }
 
+  function arrowDefs(prefix) {
+    return `
+      <defs>
+        <marker id="${prefix}-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"></path>
+        </marker>
+        <marker id="${prefix}-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
+        </marker>
+        <marker id="${prefix}-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"></path>
+        </marker>
+        <marker id="${prefix}-arr-info" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--info)"></path>
+        </marker>
+        <marker id="${prefix}-arr-danger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)"></path>
+        </marker>
+      </defs>
+    `;
+  }
+
   /* ---------------------------------------------------------------
-   * 1. CH00: widget-math-myth ("Matematik Ne Kadar Gerekli?")
+   * 1. CH00: widget-math-myth (Role Explorer: Math vs Tooling)
    * --------------------------------------------------------------- */
   function renderMathMyth(container) {
     const roles = [
       {
-        label: "Practical SLM Engineer (Bu Kurs)",
+        label: "Practical SLM Engineer (This Course)",
         mathPct: 15,
         toolingPct: 85,
         needed: "Pratik okuma becerisi: Loss curve düşüyor mu? VRAM bütçem (parametre × byte) GPU'ya sığıyor mu? LoRA rank artarsa ne değişir?",
@@ -69,7 +92,7 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Role Explorer: How Much Math Do You Really Need?</div>
-        <span class="widget-tag">Math vs Tooling</span>
+        <span class="widget-tag">EXPLORER</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -80,27 +103,33 @@
     function update() {
       const r = roles[active];
       Array.from(tabWrap.children).forEach(function (b, i) { setPressedState(b, i === active); });
+      const mathW = Math.round((640 * r.mathPct) / 100);
+      const toolW = 640 - mathW;
+
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile">
-            <div class="kpi-tile-label">Gerekli Matematik Derinliği</div>
-            <div class="kpi-tile-val">%${r.mathPct}</div>
-            <div class="bar-meter"><div class="bar-meter-fill warn" style="width:${r.mathPct}%"></div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard-title">
+            <span>Daily Effort Split (${esc(r.label)})</span>
+            <span class="vis-mono is-accent">Math ${r.mathPct}% · Tooling &amp; Data ${r.toolingPct}%</span>
           </div>
-          <div class="kpi-tile">
-            <div class="kpi-tile-label">Tooling, Data &amp; Engineering</div>
-            <div class="kpi-tile-val">%${r.toolingPct}</div>
-            <div class="bar-meter"><div class="bar-meter-fill" style="width:${r.toolingPct}%"></div></div>
+          <svg class="vis-svg" viewBox="0 0 660 54" role="img" aria-label="Math versus Tooling effort ratio bar">
+            <rect x="10" y="10" width="${Math.max(40, mathW)}" height="30" rx="6" class="vis-node is-amber"></rect>
+            <text x="${10 + Math.max(40, mathW) / 2}" y="29" text-anchor="middle" class="vis-mono is-amber">Math ${r.mathPct}%</text>
+            <rect x="${14 + Math.max(40, mathW)}" y="10" width="${Math.max(40, toolW - 4)}" height="30" rx="6" class="vis-node is-active"></rect>
+            <text x="${14 + Math.max(40, mathW) + Math.max(40, toolW - 4) / 2}" y="29" text-anchor="middle" class="vis-mono is-accent">Tooling &amp; Data ${r.toolingPct}%</text>
+          </svg>
+          <div class="vis-grid-2" style="margin-top:0.65rem">
+            <div class="vis-subcard">
+              <div class="vis-subcard-title"><span class="vis-mono is-accent">What You Need to Know</span></div>
+              <p style="margin:0;font-size:0.84rem;color:var(--ink-secondary)">${esc(r.needed)}</p>
+            </div>
+            <div class="vis-subcard">
+              <div class="vis-subcard-title"><span class="vis-mono is-info">${esc(r.tipTitle)}</span></div>
+              <p style="margin:0;font-size:0.84rem;color:var(--ink-secondary)">${esc(r.notNeeded)}</p>
+            </div>
           </div>
         </div>
-        <div class="callout intuition">
-          <div class="callout-title">What You Need to Know</div>
-          <p>${esc(r.needed)}</p>
-        </div>
-        <div class="callout tip">
-          <div class="callout-title">${esc(r.tipTitle)}</div>
-          <p>${esc(r.notNeeded)} — <strong>Sonuç:</strong> ${esc(r.verdict)}</p>
-        </div>
+        <div class="vis-caption is-ok"><strong>Sonuç:</strong> ${esc(r.verdict)}</div>
       `;
     }
 
@@ -117,17 +146,17 @@
    * --------------------------------------------------------------- */
   function renderGpuPlanner(container) {
     const tasks = [
-      { label: "Kurs Lab'ları & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Ücretsiz Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Appendix A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
-      { label: "From-Scratch 125M Pretraining (2.5B tok)", vram: "24–40 GB", rec: "Modal / RunPod L40S veya A100", cost: "~$12 – $28 (tek seferlik)", note: "Önce Colab T4'te TinyStories ile 10 dk test edin, ardından tam ölçekli run'ı cloud GPU'da başlatın." },
-      { label: "3B–8B Enterprise QLoRA + DPO", vram: "16–24 GB", rec: "Colab Pro L4 (24 GB) veya Modal A10G", cost: "~$2 – $8 / deney", note: "Unsloth + 4-bit QLoRA ile 1–2 saatte yüksek kaliteli production model elde edebilirsiniz." },
-      { label: "Offline Inference (Edge)", vram: "1–2 GB RAM", rec: "Kendi Laptop'unuz / Telefonunuz", cost: "$0 / ay", note: "Q4_K_M GGUF formatındaki 1.7B model yalnızca ~1.1 GB RAM ile internetsiz çalışır." }
+      { short: "Course Labs", label: "Course Labs & 0.6B–1.7B QLoRA", vram: "6–12 GB", rec: "Free Google Colab T4 (16 GB)", cost: "$0 (Free Tier)", note: "Bu kurstaki tüm Colab lab'ları (Ch00 smoke test, Appendix A–B ve 8 uygulamalı notebook) ücretsiz Colab T4 GPU üzerinde çalışacak şekilde tasarlandı." },
+      { short: "125M Pretrain", label: "From-Scratch 125M Pretraining (2.5B tok)", vram: "24–40 GB", rec: "Modal / RunPod L40S or A100", cost: "~$12 – $28 (one-time)", note: "Önce Colab T4'te TinyStories ile 10 dk test edin, ardından tam ölçekli run'ı cloud GPU'da başlatın." },
+      { short: "3B–8B QLoRA", label: "3B–8B Enterprise QLoRA + DPO", vram: "16–24 GB", rec: "Colab Pro L4 (24 GB) or Modal A10G", cost: "~$2 – $8 / run", note: "Unsloth + 4-bit QLoRA ile 1–2 saatte yüksek kaliteli production model elde edebilirsiniz." },
+      { short: "Offline Edge", label: "Offline Inference (Edge)", vram: "1–2 GB RAM", rec: "Your Laptop / Phone", cost: "$0 / month", note: "Q4_K_M GGUF formatındaki 1.7B model yalnızca ~1.1 GB RAM ile internetsiz çalışır." }
     ];
     let active = 0;
 
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">GPU &amp; Compute Budget Planner</div>
-        <span class="widget-tag">Colab · Modal · Local</span>
+        <span class="widget-tag">PLANNER</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -138,14 +167,36 @@
     function update() {
       const t = tasks[active];
       Array.from(tabWrap.children).forEach(function (b, i) { setPressedState(b, i === active); });
+
+      const tiersSvg = tasks.map(function (item, idx) {
+        const x = 14 + idx * 168;
+        const isSel = idx === active;
+        return `
+          <g data-tier="${idx}" role="button" tabindex="0">
+            <rect x="${x}" y="14" width="154" height="58" rx="7" class="vis-node is-clickable ${isSel ? "is-active" : ""}"></rect>
+            <text x="${x + 77}" y="35" text-anchor="middle" class="vis-label">${esc(item.short)}</text>
+            <text x="${x + 77}" y="53" text-anchor="middle" class="vis-mono ${isSel ? "is-accent" : "is-muted"}">${esc(item.cost)}</text>
+          </g>
+        `;
+      }).join("");
+
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Önerilen Ortam</div><div class="kpi-tile-val" style="font-size:0.9rem">${esc(t.rec)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Gerekli VRAM / RAM</div><div class="kpi-tile-val">${esc(t.vram)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Tahmini Maliyet</div><div class="kpi-tile-val">${esc(t.cost)}</div></div>
+        <div class="vis-stage">
+          <svg class="vis-svg" viewBox="0 0 684 82" role="img" aria-label="4-tier SLM compute budget selector">
+            ${tiersSvg}
+          </svg>
         </div>
-        <p style="margin:0;font-size:0.87rem;color:var(--ink-secondary)">${esc(t.note)}</p>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">Recommended Hardware</div><div class="kpi-tile-val" style="font-size:0.9rem">${esc(t.rec)}</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Required VRAM / RAM</div><div class="kpi-tile-val">${esc(t.vram)}</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Estimated Cost</div><div class="kpi-tile-val" style="color:var(--accent)">${esc(t.cost)}</div></div>
+        </div>
+        <div class="vis-caption is-ok">${esc(t.note)}</div>
       `;
+
+      out.querySelectorAll("[data-tier]").forEach(function (g) {
+        g.addEventListener("click", function () { active = Number(g.getAttribute("data-tier")); update(); });
+      });
     }
 
     tasks.forEach(function (item, idx) {
@@ -157,22 +208,22 @@
   }
 
   /* ---------------------------------------------------------------
-   * 3. CH01: widget-arch-blocks (Token Journey Explorer)
+   * 3. CH01: widget-arch-blocks (Token Journey Interactive Blueprint)
    * --------------------------------------------------------------- */
   function renderArchBlocks(container) {
     const blocks = [
-      { name: "1. Token Embedding", analogy: "Sözlükten koordinat bulma", what: "Her token ID'si anlam koordinatlarını taşıyan bir vector'e çevrilir.", sota: "Küçük modellerde input embedding ile LM Head aynı matrisi paylaşır (Weight Tying) → ~%20 parametre tasarrufu sağlar." },
-      { name: "2. Pre-RMSNorm", analogy: "Ses mikserinde seviyeyi dengeleme", what: "Activation değerlerinin aşırı büyüyüp training'i bozmasını engeller.", sota: "Normalization adımında klasik LayerNorm'dan daha hızlıdır ve derin katmanlarda daha kararlı çalışır." },
-      { name: "3. Self-Attention + RoPE + GQA", analogy: "Kütüphanede geriye dönüp ilgili cümleleri bulma", what: "İşlenen token, cümledeki önceki token'lara bakıp context'i toplar (Causal Masking sayesinde geleceğe bakması yasaktır).", sota: "RoPE token'lar arası relative distance bilgisini korur; GQA ise KV head'lerini paylaşarak KV Cache belleğini 2–8× küçültür." },
-      { name: "4. SwiGLU FFN", analogy: "Akıllı vana ve bilgi deposu", what: "Her token toplanan context'i kendi içinde işler; modelin öğrendiği bilgi ve kalıpların büyük kısmı FFN katmanlarında tutulur.", sota: "Multiplicative gating sayesinde gereksiz sinyalleri kapatıp sadece kritik bilgiyi geçirir." },
-      { name: "5. LM Head → Next Token", analogy: "Vocabulary'deki her token'a olasılık dağıtma", what: "Model bir sonraki token için tüm vocabulary üzerinden logit skorları üretir.", sota: "Training'de doğru token'ın olasılığını yükseltir; inference'ta temperature ve top-p ile decoding yapar." }
+      { short: "1. Embed", sub: "[B, T, D]", name: "1. Token Embedding", analogy: "Sözlükten koordinat bulma", what: "Her token ID'si anlam koordinatlarını taşıyan bir vector'e çevrilir.", sota: "Küçük modellerde input embedding ile LM Head aynı matrisi paylaşır (Weight Tying) → ~%20 parametre tasarrufu sağlar." },
+      { short: "2. RMSNorm", sub: "Pre-Norm", name: "2. Pre-RMSNorm", analogy: "Ses mikserinde seviyeyi dengeleme", what: "Activation değerlerinin aşırı büyüyüp training'i bozmasını engeller.", sota: "Normalization adımında klasik LayerNorm'dan daha hızlıdır ve derin katmanlarda daha kararlı çalışır." },
+      { short: "3. GQA + RoPE", sub: "Causal Attn", name: "3. Self-Attention + RoPE + GQA", analogy: "Kütüphanede geriye dönüp ilgili cümleleri bulma", what: "İşlenen token, cümledeki önceki token'lara bakıp context'i toplar (Causal Masking sayesinde geleceğe bakması yasaktır).", sota: "RoPE token'lar arası relative distance bilgisini korur; GQA ise KV head'lerini paylaşarak KV Cache belleğini 2–8× küçültür." },
+      { short: "4. SwiGLU", sub: "Gated FFN", name: "4. SwiGLU FFN", analogy: "Akıllı vana ve bilgi deposu", what: "Her token toplanan context'i kendi içinde işler; modelin öğrendiği bilgi ve kalıpların büyük kısmı FFN katmanlarında tutulur.", sota: "Multiplicative gating sayesinde gereksiz sinyalleri kapatıp sadece kritik bilgiyi geçirir." },
+      { short: "5. LM Head", sub: "[B, T, V]", name: "5. LM Head → Next Token", analogy: "Vocabulary'deki her token'a olasılık dağıtma", what: "Model bir sonraki token için tüm vocabulary üzerinden logit skorları üretir.", sota: "Training'de doğru token'ın olasılığını yükseltir; inference'ta temperature ve top-p ile decoding yapar." }
     ];
     let active = 2;
 
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Token Journey Through a Modern SLM</div>
-        <span class="widget-tag">Step-by-Step Flow</span>
+        <span class="widget-tag">STEPPER</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -183,13 +234,46 @@
     function update() {
       const b = blocks[active];
       Array.from(tabWrap.children).forEach(function (btn, i) { setPressedState(btn, i === active); });
+
+      const nodesSvg = blocks.map(function (blk, idx) {
+        const x = 14 + idx * 136;
+        const isSel = idx === active;
+        const arrow = idx < blocks.length - 1
+          ? `<line x1="${x + 116}" y1="45" x2="${x + 134}" y2="45" class="vis-edge ${idx < active ? "is-active" : (idx === active ? "is-active is-flow" : "")}" marker-end="url(#ab-arr${idx <= active ? "-accent" : ""})"></line>`
+          : "";
+        return `
+          <g data-blk="${idx}" role="button" tabindex="0">
+            <rect x="${x}" y="16" width="116" height="58" rx="8" class="vis-node is-clickable ${isSel ? "is-active" : (idx < active ? "is-info" : "")}"></rect>
+            <text x="${x + 58}" y="40" text-anchor="middle" class="vis-label">${esc(blk.short)}</text>
+            <text x="${x + 58}" y="58" text-anchor="middle" class="vis-mono ${isSel ? "is-accent" : "is-muted"}">${esc(blk.sub)}</text>
+          </g>
+          ${arrow}
+        `;
+      }).join("");
+
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Günlük Hayat Analojisi</div><div class="kpi-tile-val" style="font-size:0.92rem">${esc(b.analogy)}</div></div>
+        <div class="vis-stage">
+          <svg class="vis-svg" viewBox="0 0 688 92" role="img" aria-label="Token journey through modern SLM blocks">
+            ${arrowDefs("ab")}
+            ${nodesSvg}
+          </svg>
+          <div class="vis-grid-2" style="margin-top:0.65rem">
+            <div class="vis-subcard">
+              <div class="vis-subcard-title"><span class="vis-mono is-accent">Mental Analogy</span></div>
+              <p style="margin:0;font-size:0.84rem;color:var(--ink)"><strong>${esc(b.analogy)}</strong> — ${esc(b.what)}</p>
+            </div>
+            <div class="vis-subcard">
+              <div class="vis-subcard-title"><span class="vis-mono is-info">Modern Architecture Upgrade</span></div>
+              <p style="margin:0;font-size:0.84rem;color:var(--ink-secondary)">${esc(b.sota)}</p>
+            </div>
+          </div>
         </div>
-        <p style="margin:0 0 0.65rem;font-size:0.9rem;color:var(--ink-secondary)"><strong>Ne yapar?</strong> ${esc(b.what)}</p>
-        <div class="callout intuition"><div class="callout-title">Modern Architecture Upgrade</div><p>${esc(b.sota)}</p></div>
+        <div class="vis-caption is-ok"><strong>${esc(b.name)}:</strong> ${esc(b.what)}</div>
       `;
+
+      out.querySelectorAll("[data-blk]").forEach(function (g) {
+        g.addEventListener("click", function () { active = Number(g.getAttribute("data-blk")); update(); });
+      });
     }
 
     blocks.forEach(function (item, i) {
@@ -201,7 +285,7 @@
   }
 
   /* ---------------------------------------------------------------
-   * 4. CH01: widget-gqa-memory (Persistent Slider DOM)
+   * 4. CH01: widget-gqa-memory (Visual Head Grouping + KV Cache Math)
    * --------------------------------------------------------------- */
   function renderGqaMemory(container) {
     let kvHeads = 4;
@@ -211,10 +295,13 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">GQA KV Cache Memory Simulator (0.5B–0.6B Class)</div>
-        <span class="widget-tag" data-mode-tag></span>
+        <span class="widget-tag">SIMULATOR</span>
       </div>
-      <div class="seg-group" data-kv-btns></div>
-      <div class="widget-controls">
+      <div class="vis-toolbar">
+        <div class="seg-group" data-kv-btns></div>
+        <span class="vis-pill is-accent" data-mode-tag></span>
+      </div>
+      <div class="widget-controls" style="margin-bottom:0.75rem">
         <label class="slider-field">
           <div class="slider-top"><span>Context Length</span><strong data-ctx-val></strong></div>
           <input type="range" min="1024" max="32768" step="1024" value="4096" data-ctx-slider aria-label="Context length" />
@@ -236,25 +323,56 @@
       const headDim = 64;
       const kvMB = (2 * layers * kvHeads * headDim * 2 * ctxLen) / (1024 * 1024);
       const mhaMB = (2 * layers * qHeads * headDim * 2 * ctxLen) / (1024 * 1024);
-      const mode = kvHeads === 16 ? "MHA (Klasik)" : kvHeads === 1 ? "MQA (16:1)" : "GQA (" + ratio + "Q : 1KV)";
-      const gainLabel = ratio === 1 ? "Baseline (Referans)" : ratio.toFixed(0) + "× daha hafif";
+      const mode = kvHeads === 16 ? "MHA (16Q : 16KV)" : kvHeads === 1 ? "MQA (16Q : 1KV)" : "GQA (" + ratio + "Q : 1KV)";
+      const gainLabel = ratio === 1 ? "Baseline (1×)" : ratio.toFixed(0) + "× lighter";
       const summaryHtml =
         ratio === 1
-          ? "Klasik MHA referans çizgisindesiniz. GQA (8, 4 veya 2 KV head) seçerek KV Cache VRAM tüketimini <strong>2× – 8×</strong> küçültebilirsiniz."
-          : "Aynı 16 GB GPU'da <strong>" + ratio.toFixed(0) + "× daha yüksek concurrency</strong> veya <strong>" + ratio.toFixed(0) + "× daha uzun context</strong> işleyebilirsiniz.";
+          ? "Klasik MHA referans çizgisindesiniz. GQA (8, 4 veya 2 KV head) seçerek KV Cache VRAM tüketimini <strong>2× – 8×</strong> küçültebilirsiniz. (Varsayım: 24 layer, 16 Q-head, head_dim = 64, FP16, 1 kullanıcı.)"
+          : "Aynı 16 GB GPU'da <strong>" + ratio.toFixed(0) + "× daha yüksek concurrency</strong> veya <strong>" + ratio.toFixed(0) + "× daha uzun context</strong> işleyebilirsiniz! (Varsayım: 24 layer, 16 Q-head, head_dim = 64, FP16, 1 kullanıcı.)";
 
       modeTag.textContent = mode;
-      ctxValEl.textContent = ctxLen.toLocaleString("tr-TR") + " token";
+      ctxValEl.textContent = ctxLen.toLocaleString("en-US") + " tokens";
       Array.from(kvWrap.children).forEach(function (b, i) { setPressedState(b, kvOptions[i] === kvHeads); });
 
+      // Build crisp 16 Q-Head -> kvHeads SVG grouping schematic
+      let wires = "";
+      let qBoxes = "";
+      let kvBoxes = "";
+      const qSpan = 640 / qHeads;
+      const kvSpan = 640 / kvHeads;
+      for (let i = 0; i < qHeads; i++) {
+        const qx = 20 + i * qSpan + qSpan / 2;
+        const gIdx = Math.floor(i / ratio);
+        const kvx = 20 + gIdx * kvSpan + kvSpan / 2;
+        wires += `<line x1="${qx.toFixed(1)}" y1="44" x2="${kvx.toFixed(1)}" y2="86" class="vis-edge ${gIdx % 2 === 0 ? "is-active" : "is-info"}"></line>`;
+        qBoxes += `<rect x="${(qx - 14).toFixed(1)}" y="20" width="28" height="24" rx="4" class="vis-node ${gIdx % 2 === 0 ? "is-active" : "is-info"}"></rect>`;
+        qBoxes += `<text x="${qx.toFixed(1)}" y="35" text-anchor="middle" class="vis-mono" style="font-size:9px">Q${i}</text>`;
+      }
+      for (let g = 0; g < kvHeads; g++) {
+        const kvx = 20 + g * kvSpan + kvSpan / 2;
+        const w = Math.min(92, Math.max(28, kvSpan - 8));
+        kvBoxes += `<rect x="${(kvx - w / 2).toFixed(1)}" y="86" width="${w.toFixed(1)}" height="28" rx="5" class="vis-node is-amber"></rect>`;
+        kvBoxes += `<text x="${kvx.toFixed(1)}" y="104" text-anchor="middle" class="vis-mono is-amber" style="font-size:9.5px">KV${g}</text>`;
+      }
+
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Bu Ayarla KV Cache</div><div class="kpi-tile-val">${kvMB.toFixed(0)} MB</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Klasik MHA Olsaydı</div><div class="kpi-tile-val">${mhaMB.toFixed(0)} MB</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">VRAM Kazancı</div><div class="kpi-tile-val">${gainLabel}</div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard-title">
+            <span>Query Head → Shared KV Head Wiring</span>
+            <span class="vis-mono is-amber">${kvHeads} KV Head${kvHeads > 1 ? "s" : ""} Stored in VRAM</span>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 680 124" role="img" aria-label="Grouped-Query Attention head sharing schematic">
+            ${wires}
+            ${qBoxes}
+            ${kvBoxes}
+          </svg>
         </div>
-        <p style="margin:0 0 0.35rem;font-size:0.84rem;color:var(--ink-secondary)">${summaryHtml}</p>
-        <p style="margin:0;font-size:0.76rem;color:var(--ink-muted)">Varsayım: 24 layer, 16 Q-head, head_dim = 64, FP16/BF16 (2 byte), 1 eşzamanlı kullanıcı.</p>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">KV Cache (Current)</div><div class="kpi-tile-val" style="color:var(--accent)">${kvMB.toFixed(0)} MB</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Classic MHA</div><div class="kpi-tile-val">${mhaMB.toFixed(0)} MB</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">VRAM Reduction</div><div class="kpi-tile-val" style="color:var(--success)">${gainLabel}</div></div>
+        </div>
+        <div class="vis-caption ${ratio > 1 ? "is-ok" : "is-amber"}">${summaryHtml}</div>
       `;
     }
 
@@ -305,7 +423,6 @@
         if (isAscii && (commonEnglish.has(lower) || clean.length <= 3)) {
           out.push(clean);
         } else if (isAscii) {
-          // Unknown / non-English ASCII word fragments into short subwords in an English-centric BPE
           let i = 0;
           while (i < clean.length) {
             const rem = clean.length - i;
@@ -314,7 +431,6 @@
             i += step;
           }
         } else {
-          // Non-ASCII Turkish diacritics split at byte boundaries without swallowing diacritics into ASCII chunks
           let i = 0;
           while (i < clean.length) {
             if (/[çğıöşüÇĞİÖŞÜ]/.test(clean[i])) {
@@ -386,11 +502,11 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Interactive BPE &amp; Fertility Playground</div>
-        <span class="widget-tag">Educational Simulator</span>
+        <span class="widget-tag">PLAYGROUND</span>
       </div>
-      <div style="margin-bottom:0.85rem">
+      <div style="margin-bottom:0.75rem">
         <label style="display:block;font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.35rem">Kendi Türkçe veya İngilizce cümlenizi yazın (İngilizce örnekte farkın nasıl kapandığını da test edin):</label>
-        <input type="text" data-bpe-input class="search-input" style="margin-bottom:0.5rem" aria-label="Tokenizer test cümlesi" />
+        <input type="text" data-bpe-input class="search-input" style="margin-bottom:0.5rem" aria-label="Tokenizer test sentence" />
         <div class="seg-group" style="margin-bottom:0" data-bpe-presets></div>
       </div>
       <div data-output></div>
@@ -407,10 +523,10 @@
 
       if (!words.length) {
         out.innerHTML = `
-          <div class="kpi-grid">
-            <div class="kpi-tile"><div class="kpi-tile-label">English-Centric BPE</div><div class="kpi-tile-val">0 token (—)</div></div>
-            <div class="kpi-tile"><div class="kpi-tile-label">Turkish-Optimized BPE</div><div class="kpi-tile-val">0 token (—)</div></div>
-            <div class="kpi-tile"><div class="kpi-tile-label">Fertility Farkı</div><div class="kpi-tile-val" style="font-size:0.86rem">Cümle yazın</div></div>
+          <div class="kpi-grid" style="margin-bottom:0">
+            <div class="kpi-tile"><div class="kpi-tile-label">English-Centric BPE</div><div class="kpi-tile-val">0 tokens (—)</div></div>
+            <div class="kpi-tile"><div class="kpi-tile-label">Turkish-Optimized BPE</div><div class="kpi-tile-val">0 tokens (—)</div></div>
+            <div class="kpi-tile"><div class="kpi-tile-label">Fertility Delta</div><div class="kpi-tile-val" style="font-size:0.86rem">Enter text</div></div>
           </div>
         `;
         return;
@@ -424,32 +540,34 @@
       const ratioNum = enToks.length / Math.max(1, trToks.length);
       const summaryLabel =
         ratioNum >= 1.15
-          ? ratioNum.toFixed(2) + "× daha az token (Türkçe BPE avantajı)"
+          ? ratioNum.toFixed(2) + "× fewer tokens (TR BPE)"
           : ratioNum <= 0.92
-          ? "English BPE bu metinde daha kısa"
-          : "Neredeyse eşit";
+          ? "EN BPE slightly shorter"
+          : "Nearly equal";
 
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">English-Centric BPE</div><div class="kpi-tile-val">${enToks.length} token (${enFert}×)</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Turkish-Optimized BPE</div><div class="kpi-tile-val">${trToks.length} token (${trFert}×)</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Fertility Farkı</div><div class="kpi-tile-val" style="font-size:0.86rem">${esc(summaryLabel)}</div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard" style="margin-bottom:0.6rem">
+            <div class="vis-subcard-title"><span class="vis-mono is-amber">English-Centric Tokenizer (GPT-2 Style)</span><span class="vis-mono is-amber">${enToks.length} tokens · ${enFert}× fertility</span></div>
+            <div class="vis-strip">${enToks.map(function (t) { return '<span class="vis-pill is-amber">' + esc(t) + "</span>"; }).join("")}</div>
+          </div>
+          <div class="vis-subcard" style="border-color:var(--accent)">
+            <div class="vis-subcard-title"><span class="vis-mono is-accent">Turkish + Domain BPE (Root + Suffix Balanced)</span><span class="vis-mono is-accent">${trToks.length} tokens · ${trFert}× fertility</span></div>
+            <div class="vis-strip">${trToks.map(function (t) { return '<span class="vis-pill is-accent">' + esc(t) + "</span>"; }).join("")}</div>
+          </div>
         </div>
-        <div style="margin-bottom:0.75rem">
-          <div style="font-size:0.77rem;font-weight:700;color:var(--amber);margin-bottom:0.3rem">English-Centric Tokenizer (GPT-2 tarzı simülasyon):</div>
-          <div class="token-chips">${enToks.map(function (t) { return '<span class="tok-chip split-bad">' + esc(t) + "</span>"; }).join("")}</div>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">English-Centric BPE</div><div class="kpi-tile-val">${enToks.length} tok (${enFert}×)</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Turkish-Optimized BPE</div><div class="kpi-tile-val" style="color:var(--accent)">${trToks.length} tok (${trFert}×)</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Fertility Delta</div><div class="kpi-tile-val" style="font-size:0.88rem;color:var(--success)">${esc(summaryLabel)}</div></div>
         </div>
-        <div>
-          <div style="font-size:0.77rem;font-weight:700;color:var(--accent);margin-bottom:0.3rem">Turkish + Domain BPE (Kök + Ek dengeli simülasyon):</div>
-          <div class="token-chips">${trToks.map(function (t) { return '<span class="tok-chip split-good">' + esc(t) + "</span>"; }).join("")}</div>
-        </div>
-        <p style="margin:0.55rem 0 0;font-size:0.76rem;color:var(--ink-muted)">Not: Bu widget, kök/ek parçalanmasını tarayıcıda göstermek için kural tabanlı bir simülasyon kullanır. Gerçek GPT-2 vs Qwen3 vs custom BPE ölçümünü Bölüm 02 Colab Lab'da yapabilirsiniz.</p>
+        <div class="vis-caption">Not: Bu playground, kök/ek parçalanmasını tarayıcıda anlık göstermek için kural tabanlı bir simülasyon kullanır. Gerçek GPT-2 vs Qwen3 vs custom BPE ölçümünü Bölüm 02 Colab Lab'da yapabilirsiniz.</div>
       `;
     }
 
     inp.addEventListener("input", function (e) { text = e.target.value; update(); });
     presets.forEach(function (p, i) {
-      const btn = el("button", { class: "seg-btn", type: "button", "aria-pressed": "false" }, i === 2 ? "İngilizce Örnek" : "Türkçe Örnek " + (i + 1));
+      const btn = el("button", { class: "seg-btn", type: "button", "aria-pressed": "false" }, i === 2 ? "English Sample" : "Turkish Sample " + (i + 1));
       btn.addEventListener("click", function () { text = p; inp.value = p; update(); });
       pWrap.appendChild(btn);
     });
@@ -467,16 +585,16 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">From-Scratch Pretrain vs. Continued Pretraining (CPT)</div>
-        <span class="widget-tag">Token Budget</span>
+        <span class="widget-tag">CALCULATOR</span>
       </div>
-      <div class="widget-controls">
+      <div class="widget-controls" style="margin-bottom:0.75rem">
         <label class="slider-field">
-          <div class="slider-top"><span>Hedef Model Boyutu</span><strong data-m-val></strong></div>
-          <input type="range" min="50" max="1500" step="25" value="125" data-m-slider aria-label="Hedef model boyutu" />
+          <div class="slider-top"><span>Target Model Size</span><strong data-m-val></strong></div>
+          <input type="range" min="50" max="1500" step="25" value="125" data-m-slider aria-label="Target model size" />
         </label>
         <label class="slider-field">
-          <div class="slider-top"><span>Temiz Corpus Boyutu (Log Ölçek)</span><strong data-d-val></strong></div>
-          <input type="range" min="0" max="${corpusStopsM.length - 1}" step="1" value="${stopIdx}" data-d-slider aria-label="Temiz corpus boyutu" />
+          <div class="slider-top"><span>Clean Corpus Size (Log Scale)</span><strong data-d-val></strong></div>
+          <input type="range" min="0" max="${corpusStopsM.length - 1}" step="1" value="${stopIdx}" data-d-slider aria-label="Clean corpus size" />
         </label>
       </div>
       <div data-output></div>
@@ -494,41 +612,57 @@
       const overtrainM = modelM * 200;
       const ratio = corpusM / chinchillaM;
       const overRatio = corpusM / overtrainM;
-      const corpusLabel = corpusM >= 1000 ? (corpusM / 1000).toFixed(corpusM >= 10000 ? 0 : 1) + "B token" : corpusM + "M token";
+      const corpusLabel = corpusM >= 1000 ? (corpusM / 1000).toFixed(corpusM >= 10000 ? 0 : 1) + "B tokens" : corpusM + "M tokens";
       const pctText = ratio * 100 > 0 && ratio * 100 < 1 ? "<%1" : "%" + Math.round(ratio * 100);
 
-      mValEl.textContent = modelM + "M param";
+      mValEl.textContent = modelM + "M params";
       dValEl.textContent = corpusLabel;
 
       let strategy = "";
       let verdict = "";
-      let barCls = "";
+      let capCls = "";
+      let fillColor = "var(--accent)";
       if (ratio < 0.85) {
-        strategy = "Continued Pretraining (CPT) + SFT / RAFT";
+        strategy = "CPT + SFT / RAFT";
         verdict = "Corpus'unuz (" + corpusLabel + "), " + modelM + "M modeli from-scratch beslemek için gereken Chinchilla alt sınırının (" + (chinchillaM / 1000).toFixed(2) + "B token) altında (" + pctText + "). Sıfırdan train ederseniz overfit olur; güçlü bir open base model (Qwen3-0.6B/1.7B) üzerine CPT + SFT + RAFT uygulayın.";
-        barCls = "warn";
+        capCls = " is-amber";
+        fillColor = "var(--amber)";
       } else if (corpusM < overtrainM) {
-        strategy = "From-Scratch Prototype veya Open Data + CPT";
+        strategy = "Prototype or Open Mix + CPT";
         verdict = "Chinchilla alt sınırına ulaştınız (" + (corpusM / modelM).toFixed(0) + " token/param). From-scratch training çalışır; ancak modern SLM kalitesine çıkmak için FineWeb-Edu / FineWeb-2 TR ekleyerek veriyi 200× over-training hedefine yaklaştırmak faydalıdır.";
-        barCls = "";
+        capCls = "";
+        fillColor = "var(--info)";
       } else {
-        strategy = "From-Scratch Modern SLM Pretraining Uygun ✓";
+        strategy = "From-Scratch Ready ✓";
         verdict = "Veriniz modern over-training bölgesinde (" + (corpusM / modelM).toFixed(0) + " token/param). Kendi custom tokenizer'ınızla sıfırdan yüksek kaliteli, hızlı inference yapan bir SLM train edebilirsiniz.";
-        barCls = "";
+        capCls = " is-ok";
+        fillColor = "var(--success)";
       }
 
-      const barPct = Math.min(100, Math.max(1, Math.round(overRatio * 100)));
-      const barLabel = "200× Over-Training Hedefine Göre Doluluk: " + (overRatio * 100 < 1 ? "<%1" : "%" + Math.min(100, Math.round(overRatio * 100)));
+      const barPct = Math.min(100, Math.max(2, Math.round(overRatio * 100)));
+      const chinchillaMarkX = 16 + Math.round(640 * 0.10); // 20x is 10% of 200x
+      const fillW = Math.round((640 * barPct) / 100);
 
       out.innerHTML = `
-        <div class="kpi-grid">
+        <div class="vis-stage">
+          <div class="vis-subcard-title">
+            <span>Token-per-Parameter Regime (${(corpusM / modelM).toFixed(1)} tok/param)</span>
+            <span class="vis-mono is-accent">200× Target Progress: ${overRatio * 100 < 1 ? "<1%" : Math.min(100, Math.round(overRatio * 100)) + "%"}</span>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 672 72" role="img" aria-label="Chinchilla 20x versus SLM 200x token budget scale">
+            <rect x="16" y="18" width="640" height="22" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <rect x="16" y="18" width="${fillW}" height="22" rx="6" fill="${fillColor}"></rect>
+            <line x1="${chinchillaMarkX}" y1="10" x2="${chinchillaMarkX}" y2="48" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 2"></line>
+            <text x="${chinchillaMarkX}" y="62" text-anchor="middle" class="vis-mono is-amber">20× Chinchilla</text>
+            <text x="656" y="62" text-anchor="end" class="vis-mono is-success">200× Modern SLM Over-Train</text>
+          </svg>
+        </div>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
           <div class="kpi-tile"><div class="kpi-tile-label">Chinchilla Min (20×)</div><div class="kpi-tile-val">${(chinchillaM / 1000).toFixed(2)}B tok</div></div>
           <div class="kpi-tile"><div class="kpi-tile-label">SLM Over-Train (200×)</div><div class="kpi-tile-val">${(overtrainM / 1000).toFixed(1)}B tok</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Önerilen Strateji</div><div class="kpi-tile-val" style="font-size:0.84rem">${esc(strategy)}</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Recommended Strategy</div><div class="kpi-tile-val" style="font-size:0.86rem;color:${fillColor}">${esc(strategy)}</div></div>
         </div>
-        <div style="font-size:0.76rem;color:var(--ink-muted);margin-bottom:0.25rem">${esc(barLabel)}</div>
-        <div class="bar-meter"><div class="bar-meter-fill ${barCls}" style="width:${barPct}%"></div></div>
-        <p style="margin:0.5rem 0 0;font-size:0.86rem;color:var(--ink-secondary)">${esc(verdict)}</p>
+        <div class="vis-caption${capCls}">${esc(verdict)}</div>
       `;
     }
 
@@ -553,13 +687,16 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">LoRA Rank &amp; QLoRA VRAM Calculator (Colab T4 = 16 GB)</div>
-        <span class="widget-tag" data-fit-tag></span>
+        <span class="widget-tag">CALCULATOR</span>
       </div>
-      <div class="seg-group" data-lora-modes></div>
-      <div class="widget-controls">
+      <div class="vis-toolbar">
+        <div class="seg-group" data-lora-modes></div>
+        <span class="vis-pill" data-fit-tag></span>
+      </div>
+      <div class="widget-controls" style="margin-bottom:0.75rem">
         <label class="slider-field">
-          <div class="slider-top"><span>Base Model Boyutu</span><strong data-mb-val></strong></div>
-          <input type="range" min="0.5" max="8.0" step="0.1" value="1.7" data-mb-slider aria-label="Base model boyutu" />
+          <div class="slider-top"><span>Base Model Size</span><strong data-mb-val></strong></div>
+          <input type="range" min="0.5" max="8.0" step="0.1" value="1.7" data-mb-slider aria-label="Base model size" />
         </label>
         <label class="slider-field">
           <div class="slider-top"><span>LoRA Rank (r)</span><strong data-r-val></strong></div>
@@ -585,20 +722,45 @@
       const totalVram = baseMemGB + optMemGB + actMemGB;
       const fitsT4 = totalVram <= 15.0;
 
-      fitTag.textContent = fitsT4 ? "Free T4'e Sığar ✓" : "L4 / A100 Gerekir";
-      mbVal.textContent = modelB.toFixed(1) + "B param";
-      rVal.textContent = mode === "full" ? "Kapalı (Full Fine-Tune)" : "r = " + rank + " (alpha = " + (rank * 2) + ")";
+      fitTag.textContent = fitsT4 ? "Fits Free T4 ✓" : "Needs L4 / A100";
+      fitTag.className = "vis-pill " + (fitsT4 ? "is-success" : "is-danger");
+      mbVal.textContent = modelB.toFixed(1) + "B params";
+      rVal.textContent = mode === "full" ? "Off (Full Fine-Tune)" : "r = " + rank + " (alpha = " + (rank * 2) + ")";
       rSlider.disabled = mode === "full";
       Array.from(modeWrap.children).forEach(function (b, i) { setPressedState(b, modes[i].id === mode); });
 
+      const scaleMax = Math.max(20, totalVram * 1.05);
+      const t4X = 16 + Math.round((640 * 16) / scaleMax);
+      const wBase = Math.max(8, Math.round((640 * baseMemGB) / scaleMax));
+      const wOpt = Math.max(6, Math.round((640 * optMemGB) / scaleMax));
+      const wAct = Math.max(8, Math.round((640 * actMemGB) / scaleMax));
+
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Trainable Params</div><div class="kpi-tile-val">%${trainablePct.toFixed(2)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Tahmini Training VRAM</div><div class="kpi-tile-val">${totalVram.toFixed(1)} GB</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Colab T4 (16 GB)</div><div class="kpi-tile-val" style="color:${fitsT4 ? "var(--success)" : "var(--danger)"}">${fitsT4 ? "Rahat Sığar" : "OOM Riski"}</div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard-title">
+            <span>Segmented GPU VRAM Breakdown (Total: ${totalVram.toFixed(1)} GB)</span>
+            <span class="vis-mono is-muted">Base ${baseMemGB.toFixed(1)}G · Opt/Grad ${optMemGB.toFixed(1)}G · Act ${actMemGB.toFixed(1)}G</span>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 672 70" role="img" aria-label="Training VRAM breakdown versus 16 GB Colab T4 limit">
+            <rect x="16" y="16" width="640" height="22" rx="5" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <rect x="16" y="16" width="${Math.min(640, wBase)}" height="22" rx="4" fill="var(--info)"></rect>
+            <rect x="${Math.min(656, 16 + wBase)}" y="16" width="${Math.max(0, Math.min(656 - (16 + wBase), wOpt))}" height="22" fill="var(--amber)"></rect>
+            <rect x="${Math.min(656, 16 + wBase + wOpt)}" y="16" width="${Math.max(0, Math.min(656 - (16 + wBase + wOpt), wAct))}" height="22" rx="4" fill="var(--accent)"></rect>
+            <line x1="${Math.min(650, t4X)}" y1="8" x2="${Math.min(650, t4X)}" y2="46" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 2"></line>
+            <text x="${Math.min(646, t4X - 4)}" y="60" text-anchor="end" class="vis-mono is-danger">16 GB Colab T4 Limit</text>
+          </svg>
+          <div class="vis-legend">
+            <span class="vis-legend-item"><span class="vis-dot info"></span>Base Weights (${baseMemGB.toFixed(1)} GB)</span>
+            <span class="vis-legend-item"><span class="vis-dot amber"></span>Optimizer + Grads (${optMemGB.toFixed(1)} GB)</span>
+            <span class="vis-legend-item"><span class="vis-dot accent"></span>Activations (${actMemGB.toFixed(1)} GB)</span>
+          </div>
         </div>
-        <div class="bar-meter"><div class="bar-meter-fill ${fitsT4 ? "" : "danger"}" style="width:${Math.min(100, (totalVram / 16) * 100)}%"></div></div>
-        <p style="margin:0.45rem 0 0;font-size:0.84rem;color:var(--ink-muted)">Pratik kural: Çoğu enterprise SFT görevi için <strong>r = 16 veya 32</strong>, <strong>lora_alpha = 2×r</strong> ve tüm linear layer'lara (attention + MLP) uygulanan <strong>QLoRA</strong> en dengeli maliyet/kalite noktasıdır. (Colab T4 FP16 kullanır; L4/A100 BF16 destekler.)</p>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">Trainable Params</div><div class="kpi-tile-val">${trainablePct.toFixed(2)}%</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Estimated Training VRAM</div><div class="kpi-tile-val">${totalVram.toFixed(1)} GB</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Colab T4 (16 GB)</div><div class="kpi-tile-val" style="color:${fitsT4 ? "var(--success)" : "var(--danger)"}">${fitsT4 ? "Fits Cleanly ✓" : "OOM Risk ✗"}</div></div>
+        </div>
+        <div class="vis-caption ${fitsT4 ? "is-ok" : "is-warn"}">Pratik kural: Çoğu enterprise SFT görevi için <strong>r = 16 veya 32</strong>, <strong>lora_alpha = 2×r</strong> ve tüm linear layer'lara (attention + MLP) uygulanan <strong>QLoRA</strong> en dengeli maliyet/kalite noktasıdır. (Colab T4 FP16 kullanır; L4/A100 BF16 destekler.)</div>
       `;
     }
 
@@ -637,15 +799,15 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">RLAIF / DPO Preference Judge Simulator</div>
-        <span class="widget-tag">Chosen vs Rejected</span>
+        <span class="widget-tag">SIMULATOR</span>
       </div>
       <div class="seg-group" data-case-tabs></div>
       <div data-case-body></div>
       <label class="slider-field" style="margin-top:0.85rem">
-        <div class="slider-top"><span>DPO Beta (β) — Reference Model Bağlılığı</span><strong data-beta-val></strong></div>
+        <div class="slider-top"><span>DPO Beta (β) — Reference Model Anchor</span><strong data-beta-val></strong></div>
         <input type="range" min="0.05" max="0.50" step="0.05" value="0.10" data-beta-slider aria-label="DPO beta" />
       </label>
-      <p data-beta-note style="margin:0.35rem 0 0;font-size:0.82rem;color:var(--ink-muted)"></p>
+      <div class="vis-caption" data-beta-note></div>
     `;
 
     const tabWrap = container.querySelector("[data-case-tabs]");
@@ -665,23 +827,28 @@
       const c = cases[cIdx];
       Array.from(tabWrap.children).forEach(function (b, i) { setPressedState(b, i === cIdx); });
       const pickedGood = picked ? (picked === "a" ? c.a.good : c.b.good) : false;
-      const feedbackTitle = pickedGood ? "Doğru seçim! ✓ (Chosen)" : "Bu yanıt Rejected olmalıydı";
+      const feedbackTitle = pickedGood ? "Correct! ✓ (Chosen)" : "This response should be Rejected";
 
       body.innerHTML = `
-        <div class="callout"><div class="callout-title">Prompt</div><p>${esc(c.prompt)}</p></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;margin-bottom:0.85rem">
-          <button type="button" data-pick="a" aria-pressed="${picked === "a"}" class="${btnClass("a", c.a)}" style="flex-direction:column;align-items:flex-start">
-            <strong>${esc(picked ? c.a.reveal : c.a.neutral)}</strong>
-            <span style="font-size:0.84rem;color:var(--ink-secondary)">${esc(c.a.text)}</span>
-          </button>
-          <button type="button" data-pick="b" aria-pressed="${picked === "b"}" class="${btnClass("b", c.b)}" style="flex-direction:column;align-items:flex-start">
-            <strong>${esc(picked ? c.b.reveal : c.b.neutral)}</strong>
-            <span style="font-size:0.84rem;color:var(--ink-secondary)">${esc(c.b.text)}</span>
-          </button>
+        <div class="vis-stage">
+          <div class="vis-subcard" style="margin-bottom:0.65rem">
+            <div class="vis-subcard-title"><span class="vis-mono is-info">User Prompt</span><span class="vis-sub">Pick the Chosen response</span></div>
+            <p style="margin:0;font-size:0.86rem;color:var(--ink)">${esc(c.prompt)}</p>
+          </div>
+          <div class="vis-grid-2">
+            <button type="button" data-pick="a" aria-pressed="${picked === "a"}" class="${btnClass("a", c.a)}" style="flex-direction:column;align-items:flex-start">
+              <strong>${esc(picked ? c.a.reveal : c.a.neutral)}</strong>
+              <span style="font-size:0.84rem;color:var(--ink-secondary)">${esc(c.a.text)}</span>
+            </button>
+            <button type="button" data-pick="b" aria-pressed="${picked === "b"}" class="${btnClass("b", c.b)}" style="flex-direction:column;align-items:flex-start">
+              <strong>${esc(picked ? c.b.reveal : c.b.neutral)}</strong>
+              <span style="font-size:0.84rem;color:var(--ink-secondary)">${esc(c.b.text)}</span>
+            </button>
+          </div>
+          ${picked
+            ? '<div class="vis-caption ' + (pickedGood ? "is-ok" : "is-warn") + '" style="margin-bottom:0"><strong>' + esc(feedbackTitle) + ":</strong> " + esc(c.why) + "</div>"
+            : '<p style="font-size:0.82rem;color:var(--ink-muted);margin:0.65rem 0 0">İki yanıtı okuyun ve hangisinin <strong>Chosen</strong> olarak işaretlenmesi gerektiğini seçin.</p>'}
         </div>
-        ${picked
-          ? '<div class="callout ' + (pickedGood ? "tip" : "warning") + '"><div class="callout-title">' + esc(feedbackTitle) + '</div><p>' + esc(c.why) + "</p></div>"
-          : '<p style="font-size:0.83rem;color:var(--ink-muted);margin:0">İki yanıtı okuyun ve hangisinin <strong>Chosen</strong> olarak işaretlenmesi gerektiğini seçin.</p>'}
       `;
       body.querySelectorAll("[data-pick]").forEach(function (btn) {
         btn.addEventListener("click", function () { picked = btn.getAttribute("data-pick"); updateCase(); });
@@ -690,16 +857,17 @@
 
     function updateBeta() {
       betaValEl.textContent = "β = " + beta.toFixed(2);
-      betaNoteEl.textContent =
+      betaNoteEl.className = "vis-caption" + (beta < 0.1 ? " is-amber" : (beta <= 0.3 ? " is-ok" : ""));
+      betaNoteEl.innerHTML =
         beta < 0.1
-          ? "Agresif (<0.10): Chosen yanıta çok hızlı kayar ama fazla step'te dil kalitesi bozulabilir."
+          ? "<strong>Agresif β (&lt;0.10):</strong> Chosen yanıta çok hızlı kayar ama fazla step'te dil kalitesi bozulabilir."
           : beta <= 0.3
-          ? "Dengeli sweet spot (0.10 – 0.30): Önerilen default aralık; hem preference öğrenir hem base fluency'yi korur."
-          : "Çok temkinli (>0.30): Reference model'den neredeyse hiç uzaklaşmaz, alignment etkisi zayıflar.";
+          ? "<strong>Dengeli Sweet Spot (0.10 – 0.30) ✓</strong> Önerilen default aralık; hem preference öğrenir hem base fluency'yi korur."
+          : "<strong>Çok Temkinli β (&gt;0.30):</strong> Reference model'den neredeyse hiç uzaklaşmaz, alignment etkisi zayıflar.";
     }
 
     cases.forEach(function (_x, i) {
-      const b = el("button", { class: "seg-btn", type: "button", "aria-pressed": "false" }, "Senaryo " + (i + 1));
+      const b = el("button", { class: "seg-btn", type: "button", "aria-pressed": "false" }, "Scenario " + (i + 1));
       b.addEventListener("click", function () { cIdx = i; picked = null; updateCase(); });
       tabWrap.appendChild(b);
     });
@@ -715,11 +883,11 @@
     const modes = [
       {
         id: "closed",
-        label: "1. Closed-Book (Sadece SFT)",
+        label: "1. Closed-Book (SFT Only)",
         docs: "External context verilmiyor — model yalnızca training'de ezberlediği eski bilgiye güveniyor.",
         answer: "İade süremiz 14 gündür ve kargo ücreti müşteriye aittir.",
-        grounded: "Hayır (Stale / Hallucination)",
-        citation: "Yok",
+        grounded: "No (Stale / Hallucination)",
+        citation: "None",
         verdict: "Politika geçen ay değişti! Küçük bir modele tüm kurumsal dokümanları ezberletmeye çalışmak değişen politikalarda başarısız olur."
       },
       {
@@ -727,8 +895,8 @@
         label: "2. Naive RAG (Unadapted SLM)",
         docs: "[Doc-1 Oracle]: 2026 politikası gereği iade süresi 30 gündür, kargo ücretsizdir. | [Doc-2 Distractor]: 2022 arşivinde iade 14 gün olarak geçiyordu.",
         answer: "Belgelerde 14 gün ve 30 gün geçiyor, iade genellikle 14 gün içinde yapılmalıdır.",
-        grounded: "Kısmen (Distractor'a kandı)",
-        citation: "Eksik / Karışık",
+        grounded: "Partial (Distractor bleed)",
+        citation: "Missing / Mixed",
         verdict: "Araya distractor dokümanlar girdiğinde, RAG için adapte edilmemiş SLM'lerin kafası karışabilir veya context yerine kendi parametric bilgisine güvenebilirler."
       },
       {
@@ -737,8 +905,17 @@
         docs: "[Doc-1 Oracle]: 2026 politikası gereği iade süresi 30 gündür, kargo ücretsizdir. | [Doc-2 Distractor]: 2022 arşivinde iade 14 gün olarak geçiyordu.",
         answer: "Güncel 2026 iade politikasına göre iade süresi 30 gündür ve kargo ücretsizdir [Doc-1]. (Not: [Doc-2] 2022 arşivine ait olduğu için kapsam dışı bırakıldı.)",
         grounded: "Fully Grounded ✓",
-        citation: "[Doc-1] Doğru Citation ✓",
+        citation: "[Doc-1] Accurate Citation ✓",
         verdict: "RAFT ile fine-tune edilen SLM, distractor dokümanları eleyip Oracle pasaja doğru citation vermeyi bir beceri olarak öğrenir."
+      },
+      {
+        id: "raft_refusal",
+        label: "4. RAFT Refusal (No Oracle Found)",
+        docs: "[Doc-1 Distractor]: 2022 arşiv kargo etiket rehberi. | [Doc-2 Distractor]: Depo paketleme sıcaklık standartları.",
+        answer: "Sağlanan kurumsal belgelerde güncel iade süresi ve kargo ücreti hakkında yeterli bilgi bulunmamaktadır. Bu nedenle tahminde bulunamıyorum.",
+        grounded: "Calibrated Refusal ✓",
+        citation: "No Fabrication ✓",
+        verdict: "Eğitim setinin ~%20'sinde Oracle belgeyi kasıtlı olarak çıkarıp reddetme öğretmek, retrieval boş döndüğünde halüsinasyonu kökten keser."
       }
     ];
     let active = 2;
@@ -746,7 +923,7 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">Closed-Book vs. Naive RAG vs. RAFT Simulator</div>
-        <span class="widget-tag">Grounding Lab</span>
+        <span class="widget-tag">SIMULATOR</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -756,16 +933,30 @@
 
     function update() {
       const m = modes[active];
+      const isGood = m.id === "raft" || m.id === "raft_refusal";
       Array.from(tabWrap.children).forEach(function (b, i) { setPressedState(b, i === active); });
       out.innerHTML = `
-        <p style="font-size:0.84rem;color:var(--ink-muted);margin:0 0 0.65rem"><strong>Soru:</strong> "Güncel iade süremiz kaç gün ve kargo kime ait?"</p>
-        <div class="callout tooling"><div class="callout-title">Retrieved Context</div><p>${esc(m.docs)}</p></div>
-        <div class="callout ${m.id === "raft" ? "tip" : "warning"}"><div class="callout-title">1.7B SLM Output</div><p>${esc(m.answer)}</p></div>
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Faithfulness / Groundedness</div><div class="kpi-tile-val" style="font-size:0.88rem">${esc(m.grounded)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Citation Accuracy</div><div class="kpi-tile-val" style="font-size:0.88rem">${esc(m.citation)}</div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard-title" style="margin-bottom:0.55rem">
+            <span>Query: <code>"Güncel iade süremiz kaç gün ve kargo kime ait?"</code></span>
+            <span class="vis-pill ${isGood ? "is-success" : "is-danger"}">${isGood ? "Grounded ✓" : "Hallucination Risk ✗"}</span>
+          </div>
+          <div class="vis-grid-2">
+            <div class="vis-subcard">
+              <div class="vis-subcard-title"><span class="vis-mono is-info">Retrieved Context</span></div>
+              <p style="margin:0;font-size:0.82rem;color:var(--ink-secondary)">${esc(m.docs)}</p>
+            </div>
+            <div class="vis-subcard" style="border-color:${isGood ? "var(--success)" : "var(--danger)"}">
+              <div class="vis-subcard-title"><span class="vis-mono ${isGood ? "is-success" : "is-danger"}">1.7B SLM Output</span></div>
+              <p style="margin:0;font-size:0.83rem;color:var(--ink)">${esc(m.answer)}</p>
+            </div>
+          </div>
         </div>
-        <p style="margin:0;font-size:0.84rem;color:var(--ink-secondary)">${esc(m.verdict)}</p>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">Faithfulness / Groundedness</div><div class="kpi-tile-val" style="font-size:0.88rem;color:${isGood ? "var(--success)" : "var(--danger)"}">${esc(m.grounded)}</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Citation Accuracy</div><div class="kpi-tile-val" style="font-size:0.88rem;color:${isGood ? "var(--accent)" : "var(--amber)"}">${esc(m.citation)}</div></div>
+        </div>
+        <div class="vis-caption ${isGood ? "is-ok" : "is-warn"}">${esc(m.verdict)}</div>
       `;
     }
 
@@ -791,37 +982,42 @@
     const hwSpecs = {
       t4: { name: "Colab T4 GPU (16 GB)", bw: 300, ram: 15.0, maxTok: 260 },
       laptop: { name: "Laptop (Apple Silicon 16 GB)", bw: 120, ram: 12.0, maxTok: 140 },
-      phone: { name: "Mobil Cihaz (Uygulama RAM ~2 GB)", bw: 45, ram: 2.0, maxTok: 55 }
+      phone: { name: "Mobile Device (App RAM ~2 GB)", bw: 45, ram: 2.0, maxTok: 55 }
     };
     const qSpecs = {
-      bf16: { label: "BF16 / FP16 (16-bit)", bpp: 2.0, quality: "%100 (Baseline)" },
-      int8: { label: "INT8 / FP8 (8-bit)", bpp: 1.05, quality: "~%99.5" },
-      q4: { label: "GGUF Q4_K_M / AWQ (4-bit)", bpp: 0.58, quality: "~%97.5 – %98.5" }
+      bf16: { label: "BF16 / FP16 (16-bit)", bpp: 2.0, quality: "100% (Baseline)" },
+      int8: { label: "INT8 / FP8 (8-bit)", bpp: 1.05, quality: "~99.5%" },
+      q4: { label: "GGUF Q4_K_M / AWQ (4-bit)", bpp: 0.58, quality: "~97.5% – 98.5%" }
     };
 
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">KV Cache, Quantization &amp; Decode Speed Simulator</div>
-        <span class="widget-tag" data-fit-tag></span>
+        <span class="widget-tag">CALCULATOR</span>
       </div>
-      <div class="seg-group" data-hw-tabs></div>
+      <div class="vis-toolbar">
+        <div class="seg-group" data-hw-tabs></div>
+        <span class="vis-pill" data-fit-tag></span>
+      </div>
       <div class="seg-group" data-q-tabs></div>
-      <div class="widget-controls">
+      <div class="widget-controls" style="margin-bottom:0.75rem">
         <label class="slider-field">
-          <div class="slider-top"><span>SLM Model Boyutu</span><strong data-m-val></strong></div>
-          <input type="range" min="0.5" max="7.0" step="0.1" value="1.7" data-m-slider aria-label="SLM model boyutu" />
+          <div class="slider-top"><span>SLM Model Size</span><strong data-m-val></strong></div>
+          <input type="range" min="0.5" max="7.0" step="0.1" value="1.7" data-m-slider aria-label="SLM model size" />
         </label>
         <label class="slider-field">
           <div class="slider-top"><span>Context Length</span><strong data-ctx-val></strong></div>
           <input type="range" min="1024" max="32768" step="1024" value="4096" data-ctx-slider aria-label="Context length" />
         </label>
         <label class="slider-field">
-          <div class="slider-top"><span>Eşzamanlı Kullanıcı (Batch)</span><strong data-u-val></strong></div>
-          <input type="range" min="1" max="16" step="1" value="1" data-u-slider aria-label="Eşzamanlı kullanıcı" />
+          <div class="slider-top"><span>Concurrent Users</span><strong data-u-val></strong></div>
+          <input type="range" min="1" max="32" step="1" value="1" data-u-slider aria-label="Concurrent users" />
         </label>
-        <label class="check-row" style="align-items:center;padding-top:0.85rem">
+      </div>
+      <div style="margin-bottom:0.75rem">
+        <label class="vis-check">
           <input type="checkbox" data-spec-cb />
-          <span>Speculative Decoding Açık (+0.35 GB draft model)</span>
+          <span>Enable Speculative Decoding (0.6B Draft → ~1.9× Speedup on Structured Tasks)</span>
         </label>
       </div>
       <div data-output></div>
@@ -842,40 +1038,53 @@
     function update() {
       const h = hwSpecs[hw];
       const q = qSpecs[quant];
-      const weightsGB = modelB * q.bpp;
-      const kvGB = (0.00004 * Math.sqrt(modelB) * ctxLen * users);
-      const specEffective = spec && modelB >= 1.5;
-      const draftGB = spec ? 0.35 : 0;
-      const totalGB = weightsGB + kvGB + draftGB + 0.15;
+      const weightGB = modelB * q.bpp;
+      const kvGBPerUser = (ctxLen / 4096) * (0.14 * Math.pow(modelB, 0.75));
+      const totalKvGB = kvGBPerUser * users;
+      const totalGB = weightGB + totalKvGB + 0.25;
       const fits = totalGB <= h.ram;
+      const rawTokPerSec = Math.min(h.maxTok, (h.bw / Math.max(0.35, weightGB)) * 0.62);
+      const userTokPerSec = (rawTokPerSec / Math.pow(users, 0.55)) * (spec ? 1.9 : 1.0);
 
-      const rawPerUser = (h.bw * 0.62) / Math.max(0.35, weightsGB + kvGB * 0.25);
-      const batchPenalty = 1 + (users - 1) * 0.18;
-      const specBoost = specEffective ? (modelB >= 3.0 ? 2.0 : 1.45) : 1.0;
-      const tokPerSec = Math.min(h.maxTok, (rawPerUser / batchPenalty) * specBoost);
-
-      fitTag.textContent = fits ? h.name.split(" (")[0] + " Uyumlu ✓" : "RAM/VRAM Yetersiz!";
-      mVal.textContent = modelB.toFixed(1) + "B param";
-      ctxVal.textContent = ctxLen.toLocaleString("tr-TR") + " token";
-      uVal.textContent = users + " kullanıcı";
-
+      fitTag.textContent = fits ? "Fits Target Hardware ✓" : "Exceeds RAM / VRAM ✗";
+      fitTag.className = "vis-pill " + (fits ? "is-success" : "is-danger");
+      mVal.textContent = modelB.toFixed(1) + "B";
+      ctxVal.textContent = ctxLen.toLocaleString("en-US") + " tok";
+      uVal.textContent = users + " user" + (users > 1 ? "s" : "");
       Array.from(hwWrap.children).forEach(function (b) { setPressedState(b, b.dataset.k === hw); });
       Array.from(qWrap.children).forEach(function (b) { setPressedState(b, b.dataset.k === quant); });
 
-      const specHint =
-        spec && modelB < 1.5
-          ? " Not: 0.5B–1.4B modeller zaten draft boyutundadır; Speculative Decoding 1.7B+ target modellerde anlamlı hız kazandırır."
-          : "";
+      const specHint = spec ? " Speculative Decoding etkin: yapısal RAG/JSON yanıtlarında yaklaşık 1.9× hız kazancı uygulanıyor." : "";
+      const capMax = Math.max(h.ram * 1.15, totalGB * 1.05);
+      const ceilX = 16 + Math.round((640 * h.ram) / capMax);
+      const wW = Math.max(8, Math.round((640 * weightGB) / capMax));
+      const wK = Math.max(4, Math.round((640 * totalKvGB) / capMax));
 
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Toplam RAM / VRAM</div><div class="kpi-tile-val">${totalGB.toFixed(2)} GB</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">KV Cache (${users} kullanıcı)</div><div class="kpi-tile-val">${(kvGB * 1024).toFixed(0)} MB</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Decode Hızı / Kullanıcı</div><div class="kpi-tile-val">${fits ? tokPerSec.toFixed(0) + " tok/s" : "OOM"}</div></div>
+        <div class="vis-stage">
+          <div class="vis-subcard-title">
+            <span>Memory Envelope vs. ${esc(h.name)}</span>
+            <span class="vis-mono ${fits ? "is-success" : "is-danger"}">${totalGB.toFixed(2)} GB / ${h.ram.toFixed(1)} GB</span>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 672 68" role="img" aria-label="Inference weights and KV cache memory versus hardware ceiling">
+            <rect x="16" y="16" width="640" height="22" rx="5" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <rect x="16" y="16" width="${Math.min(640, wW)}" height="22" rx="4" fill="var(--accent)"></rect>
+            <rect x="${Math.min(656, 16 + wW)}" y="16" width="${Math.max(0, Math.min(656 - (16 + wW), wK))}" height="22" rx="4" fill="var(--amber)"></rect>
+            <line x1="${Math.min(650, ceilX)}" y1="8" x2="${Math.min(650, ceilX)}" y2="46" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 2"></line>
+            <text x="${Math.min(646, ceilX - 4)}" y="59" text-anchor="end" class="vis-mono is-danger">Device Ceiling (${h.ram.toFixed(1)} GB)</text>
+          </svg>
+          <div class="vis-legend">
+            <span class="vis-legend-item"><span class="vis-dot accent"></span>Model Weights (${weightGB.toFixed(2)} GB)</span>
+            <span class="vis-legend-item"><span class="vis-dot amber"></span>KV Cache ×${users} (${totalKvGB.toFixed(2)} GB)</span>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-top:0.75rem;margin-bottom:0">
+          <div class="kpi-tile"><div class="kpi-tile-label">Model Weights</div><div class="kpi-tile-val">${weightGB.toFixed(2)} GB</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">KV Cache (×${users})</div><div class="kpi-tile-val">${totalKvGB.toFixed(2)} GB</div></div>
+          <div class="kpi-tile"><div class="kpi-tile-label">Est. Decode Speed</div><div class="kpi-tile-val" style="color:var(--accent)">${fits ? "~" + Math.max(4, Math.round(userTokPerSec)) + " tok/s" : "OOM"}</div></div>
           <div class="kpi-tile"><div class="kpi-tile-label">Quality Retention</div><div class="kpi-tile-val" style="font-size:0.86rem">${esc(q.quality)}</div></div>
         </div>
-        <div class="bar-meter"><div class="bar-meter-fill ${fits ? "" : "danger"}" style="width:${Math.min(100, (totalGB / h.ram) * 100)}%"></div></div>
-        <p style="margin:0.45rem 0 0;font-size:0.83rem;color:var(--ink-muted)">Decode hızı memory bandwidth'e (${h.bw} GB/s) bağlıdır. Mobilde iOS/Android tek uygulamaya genelde ~2 GB güvenli RAM ayırır; bu yüzden offline mobil kullanım için 0.6B–1.7B Q4_K_M en dengeli seçenektir.${esc(specHint)}</p>
+        <div class="vis-caption ${fits ? "is-ok" : "is-warn"}">Decode hızı memory bandwidth'e (<code>${h.bw} GB/s</code>) bağlıdır. Mobilde iOS/Android tek uygulamaya genelde ~2 GB güvenli RAM ayırır; bu yüzden offline mobil kullanım için 0.6B–1.7B Q4_K_M en dengeli seçenektir.${esc(specHint)}</div>
       `;
     }
 
@@ -897,7 +1106,7 @@
   }
 
   /* ---------------------------------------------------------------
-   * 11. CH08: widget-deploy-selector (One Model, Four Targets)
+   * 11. CH08: widget-deploy-selector (One Model, Four Targets CLI)
    * --------------------------------------------------------------- */
   function renderDeploySelector(container) {
     const targets = [
@@ -905,7 +1114,7 @@
         label: "1. Cloud / On-Prem API (vLLM)",
         when: "Aynı anda 10–500 ekip üyesine OpenAI-compatible internal API sunarken.",
         stack: "vLLM (>=0.8.5) veya SGLang + Modal (scale-to-zero) / Docker GPU",
-        cmd: "vllm serve Qwen/Qwen3-1.7B \\\n  --port 8000 \\\n  --max-model-len 8192 \\\n  --gpu-memory-utilization 0.90"
+        cmd: "vllm serve Qwen/Qwen3-1.7B \\\n  --port 8000 \\\n  --max-model-len 8192 \\\n  --gpu-memory-utilization 0.90 \\\n  --enable-prefix-caching"
       },
       {
         label: "2. Laptop Offline (Ollama / llama.cpp)",
@@ -931,7 +1140,7 @@
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">One Model, Four Targets: Deployment Selector &amp; CLI</div>
-        <span class="widget-tag">Production Guide</span>
+        <span class="widget-tag">GENERATOR</span>
       </div>
       <div class="seg-group" data-tabs></div>
       <div data-output></div>
@@ -943,18 +1152,23 @@
       const t = targets[active];
       Array.from(tabWrap.children).forEach(function (b, i) { setPressedState(b, i === active); });
       out.innerHTML = `
-        <p style="margin:0 0 0.45rem;font-size:0.88rem"><strong>Ne zaman seçilir?</strong> ${esc(t.when)}</p>
-        <p style="margin:0 0 0.75rem;font-size:0.84rem;color:var(--ink-muted)"><strong>Önerilen Stack:</strong> ${esc(t.stack)}</p>
-        <div class="code-block" style="margin:0">
-          <div class="code-header">
-            <span class="code-title">Starter Command</span>
-            <button type="button" class="copy-btn" data-copy-cmd>Kopyala</button>
+        <div class="vis-stage">
+          <div class="vis-subcard" style="margin-bottom:0.65rem">
+            <div class="vis-subcard-title"><span class="vis-mono is-accent">Recommended Stack</span></div>
+            <div style="font-size:0.84rem;color:var(--ink)">${esc(t.stack)}</div>
           </div>
-          <pre><code>${esc(t.cmd)}</code></pre>
+          <div class="code-block" style="margin:0">
+            <div class="code-header">
+              <span class="code-title">Starter CLI Command</span>
+              <button type="button" class="copy-btn" data-copy-cmd>Copy</button>
+            </div>
+            <pre><code>${esc(t.cmd)}</code></pre>
+          </div>
         </div>
+        <div class="vis-caption is-ok"><strong>Ne zaman seçilir?</strong> ${esc(t.when)}</div>
       `;
       out.querySelector("[data-copy-cmd]").addEventListener("click", function (e) {
-        if (window.SLMCopyText) window.SLMCopyText(t.cmd, e.currentTarget, "Komut panoya kopyalandı ✓");
+        if (window.SLMCopyText) window.SLMCopyText(t.cmd, e.currentTarget, "Command copied ✓");
       });
     }
 
@@ -967,41 +1181,43 @@
   }
 
   /* ---------------------------------------------------------------
-   * 12. APPB: tensor-shape-lab (PyTorch [B, T, D] & Attention Memory Lab)
+   * 12. APPENDIX B: tensor-shape-lab (Visual [B, T, D] Shape Flow)
    * --------------------------------------------------------------- */
   function renderTensorShapeLab(container) {
     let B = 4;
     let T = 512;
-    let D = 1024;
-    let H = 8;
+    let D = 576;
+    let H = 9;
     let dtype = "fp16";
 
     const dtypes = {
-      fp32: { label: "FP32 (4 byte)", bytes: 4, py: "torch.float32" },
-      bf16: { label: "BF16 (2 byte · L4/A100)", bytes: 2, py: "torch.bfloat16" },
-      fp16: { label: "FP16 (2 byte · Colab T4)", bytes: 2, py: "torch.float16" }
+      fp32: { label: "FP32 (4 B)", bytes: 4, py: "torch.float32" },
+      fp16: { label: "FP16 / BF16 (2 B)", bytes: 2, py: "torch.float16" }
     };
-    const headChoices = [4, 8, 16];
+    const headChoices = [6, 9, 12];
 
     container.innerHTML = `
       <div class="widget-header">
         <div class="widget-title">PyTorch Tensor Shape [B, T, D] &amp; Activation Memory Lab</div>
-        <span class="widget-tag" data-head-tag></span>
+        <span class="widget-tag">SIMULATOR</span>
       </div>
-      <div class="seg-group" data-dtype-tabs></div>
+      <div class="vis-toolbar">
+        <div class="seg-group" data-dtype-tabs></div>
+        <span class="vis-pill is-accent" data-head-tag></span>
+      </div>
       <div class="seg-group" data-head-tabs></div>
-      <div class="widget-controls">
+      <div class="widget-controls" style="margin-bottom:0.75rem">
         <label class="slider-field">
           <div class="slider-top"><span>Batch Size (B)</span><strong data-b-val></strong></div>
-          <input type="range" min="1" max="16" step="1" value="4" data-b-slider aria-label="Batch size" />
+          <input type="range" min="1" max="32" step="1" value="4" data-b-slider aria-label="Batch size" />
         </label>
         <label class="slider-field">
           <div class="slider-top"><span>Sequence Length (T)</span><strong data-t-val></strong></div>
           <input type="range" min="128" max="4096" step="128" value="512" data-t-slider aria-label="Sequence length" />
         </label>
         <label class="slider-field">
-          <div class="slider-top"><span>Hidden Dim (D)</span><strong data-d-val></strong></div>
-          <input type="range" min="256" max="2048" step="256" value="1024" data-d-slider aria-label="Hidden dimension" />
+          <div class="slider-top"><span>Model Dim (D)</span><strong data-d-val></strong></div>
+          <input type="range" min="288" max="2304" step="288" value="576" data-d-slider aria-label="Model dimension" />
         </label>
       </div>
       <div data-output></div>
@@ -1020,13 +1236,14 @@
 
     function fmtMB(bytes) {
       const mb = bytes / (1024 * 1024);
-      if (mb < 1) return (bytes / 1024).toFixed(0) + " KB";
-      return mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(1) + " MB";
+      if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+      if (mb >= 10) return mb.toFixed(1) + " MB";
+      return mb.toFixed(2) + " MB";
     }
 
     function update() {
       const dt = dtypes[dtype];
-      const headDim = D / H;
+      const headDim = Math.floor(D / H);
       const hiddenBytes = B * T * D * dt.bytes;
       const attnBytes = B * H * T * T * dt.bytes;
       const attnMB = attnBytes / (1024 * 1024);
@@ -1034,7 +1251,7 @@
 
       headTag.textContent = "head_dim = " + headDim;
       bVal.textContent = "B = " + B;
-      tVal.textContent = "T = " + T + " token";
+      tVal.textContent = "T = " + T + " tokens";
       dVal.textContent = "D = " + D;
 
       Array.from(dtypeWrap.children).forEach(function (b) { setPressedState(b, b.dataset.k === dtype); });
@@ -1047,16 +1264,36 @@
         "scores = q @ k.transpose(-2, -1)  # [" + B + ", " + H + ", " + T + ", " + T + "]";
 
       out.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-tile"><div class="kpi-tile-label">Hidden State [B, T, D]</div><div class="kpi-tile-val" style="font-size:0.9rem">[${B}, ${T}, ${D}] · ${fmtMB(hiddenBytes)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Q, K veya V (Tek Tensor)</div><div class="kpi-tile-val" style="font-size:0.9rem">[${B}, ${H}, ${T}, ${headDim}] · ${fmtMB(hiddenBytes)}</div></div>
-          <div class="kpi-tile"><div class="kpi-tile-label">Naive Attention [B, H, T, T]</div><div class="kpi-tile-val" style="font-size:0.9rem;color:${isQuadraticHeavy ? "var(--danger)" : "var(--ink)"}">[${B}, ${H}, ${T}, ${T}] · ${fmtMB(attnBytes)}</div></div>
+        <div class="vis-stage">
+          <svg class="vis-svg" viewBox="0 0 688 92" role="img" aria-label="PyTorch tensor shape transformation flow">
+            ${arrowDefs("ts")}
+            <rect x="14" y="14" width="176" height="62" rx="8" class="vis-node is-info"></rect>
+            <text x="102" y="36" text-anchor="middle" class="vis-label">1. Hidden State</text>
+            <text x="102" y="53" text-anchor="middle" class="vis-mono is-info">[${B}, ${T}, ${D}]</text>
+            <text x="102" y="68" text-anchor="middle" class="vis-sub">${fmtMB(hiddenBytes)}</text>
+
+            <line x1="190" y1="45" x2="236" y2="45" class="vis-edge is-active is-flow" marker-end="url(#ts-arr-accent)"></line>
+            <text x="213" y="36" text-anchor="middle" class="vis-sub">view+T</text>
+
+            <rect x="238" y="14" width="194" height="62" rx="8" class="vis-node is-active"></rect>
+            <text x="335" y="36" text-anchor="middle" class="vis-label">2. Multi-Head Q / K</text>
+            <text x="335" y="53" text-anchor="middle" class="vis-mono is-accent">[${B}, ${H}, ${T}, ${headDim}]</text>
+            <text x="335" y="68" text-anchor="middle" class="vis-sub">${fmtMB(hiddenBytes)} each</text>
+
+            <line x1="432" y1="45" x2="478" y2="45" class="vis-edge ${isQuadraticHeavy ? "is-danger" : "is-amber"} is-flow" marker-end="url(#ts-arr-${isQuadraticHeavy ? "danger" : "amber"})"></line>
+            <text x="455" y="36" text-anchor="middle" class="vis-sub">Q @ Kᵀ</text>
+
+            <rect x="480" y="14" width="194" height="62" rx="8" class="vis-node ${isQuadraticHeavy ? "is-danger" : "is-amber"}"></rect>
+            <text x="577" y="36" text-anchor="middle" class="vis-label">3. Naive Attention (T²)</text>
+            <text x="577" y="53" text-anchor="middle" class="vis-mono ${isQuadraticHeavy ? "is-danger" : "is-amber"}">[${B}, ${H}, ${T}, ${T}]</text>
+            <text x="577" y="68" text-anchor="middle" class="vis-sub">${fmtMB(attnBytes)}${isQuadraticHeavy ? " — OOM Risk!" : ""}</text>
+          </svg>
+          <div class="code-block" style="margin:0.65rem 0 0">
+            <div class="code-header"><span class="code-title">Live PyTorch Shape Transformation</span></div>
+            <pre><code>${esc(pySnippet)}</code></pre>
+          </div>
         </div>
-        <div class="code-block" style="margin:0 0 0.55rem">
-          <div class="code-header"><span class="code-title">Live PyTorch Shape Transformation</span></div>
-          <pre><code>${esc(pySnippet)}</code></pre>
-        </div>
-        <p style="margin:0;font-size:0.83rem;color:var(--ink-muted)">Sequence Length (<strong>T</strong>) 2× arttığında hidden state belleği 2× büyürken, naive attention matrisi <code>[B, H, T, T]</code> <strong>4× (T²)</strong> büyür. Bölüm 01 ve 07'deki <strong>FlashAttention / SDPA</strong> tam da bu <code>[B, H, T, T]</code> matrisini VRAM'de oluşturmadan hesaplar.</p>
+        <div class="vis-caption ${isQuadraticHeavy ? "is-warn" : "is-ok"}">Sequence Length (<strong>T</strong>) 2× arttığında hidden state belleği 2× büyürken, naive attention matrisi <code>[B, H, T, T]</code> <strong>4× (T²)</strong> büyür. Bölüm 01 ve 07'deki <strong>FlashAttention / SDPA</strong> tam da bu <code>[B, H, T, T]</code> matrisini VRAM'de oluşturmadan hesaplar.</div>
       `;
     }
 
@@ -1066,7 +1303,7 @@
       dtypeWrap.appendChild(b);
     });
     headChoices.forEach(function (h) {
-      const b = el("button", { class: "seg-btn", type: "button", "data-h": String(h), "aria-pressed": "false" }, h + " Head (H=" + h + ")");
+      const b = el("button", { class: "seg-btn", type: "button", "data-h": String(h), "aria-pressed": "false" }, h + " Heads (H=" + h + ")");
       b.addEventListener("click", function () { H = h; update(); });
       headWrap.appendChild(b);
     });
@@ -1094,12 +1331,54 @@
   window.SLMInteractives = {
     has: function (id) { return Boolean(REGISTRY[id]); },
     listIds: function () { return Object.keys(REGISTRY); },
+    register: function (id, fn) {
+      if (id && typeof fn === "function") REGISTRY[id] = fn;
+    },
     mount: function (id, container) {
       const fn = REGISTRY[id];
       if (!fn || !container) return false;
       container.classList.add("widget-shell");
       fn(container);
       return true;
+    }
+  };
+
+  /* Shared SLM Visual Studio helpers (used across all visual modules for 100% design consistency) */
+  window.SLMVis = {
+    esc: esc,
+    el: el,
+    setPressed: setPressedState,
+    arrowDefs: arrowDefs,
+    legend: function (items) {
+      return '<div class="vis-legend">' + items.map(function (it) {
+        return '<span class="vis-legend-item"><span class="vis-dot ' + esc(it.tone) + '"></span>' + esc(it.label) + "</span>";
+      }).join("") + "</div>";
+    },
+    createPlayer: function (container, ms, onTick) {
+      let timer = null;
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+      function start() {
+        if (timer) return;
+        timer = setInterval(function () {
+          if (!container.isConnected) {
+            stop();
+            return;
+          }
+          const keepGoing = onTick();
+          if (keepGoing === false) stop();
+        }, ms);
+      }
+      return {
+        start: start,
+        stop: stop,
+        isRunning: function () { return Boolean(timer); },
+        toggle: function () { if (timer) stop(); else start(); return Boolean(timer); }
+      };
     }
   };
 })();

@@ -6,9 +6,9 @@ window.SLM_CHAPTERS["ch02"] = {
   slug: "data-tokenizer",
   title: "Data Curation, Open Datasets & Turkish-Friendly BPE Tokenizers",
   subtitle: "Kalitesiz veriyle kaliteli model çıkmaz: Ham PDF ve web metinlerini temizleme, KVKK için PII masking/redaction, MinHash deduplication ve Türkçe token maliyetini yarıya indiren özel BPE tokenizer eğitimi.",
-  duration: "35 dk okuma + 30 dk Colab Lab",
-  difficulty: "Orta",
-  tags: ["Data Curation", "PII Redaction", "MinHash LSH", "BPE Tokenizer", "Türkçe Fertility", "Hugging Face"],
+  duration: "35 min read + 30 min Colab",
+  difficulty: "Intermediate",
+  tags: ["Data Curation", "PII Redaction", "MinHash LSH", "BPE Tokenizer", "Turkish Fertility", "Hugging Face"],
   prevChapterId: "ch01",
   nextChapterId: "ch03",
   bridgeFromPrev: "Bölüm 1'de modern bir SLM'nin motor bloklarını (RMSNorm, RoPE, GQA, QK-Norm, SwiGLU) inşa edip gerçek SmolLM2 ve Qwen3 katmanlarını inceledik. Şimdi bu motora yüksek oktanlı yakıt hazırlıyoruz: data curation pipeline'ı ve Türkçe dostu BPE tokenizer.",
@@ -76,6 +76,7 @@ window.SLM_CHAPTERS["ch02"] = {
         title: "Practical Engineering Pitfall: Regex Order Matters!",
         text: "<code>TCKN</code> (11 haneli sayı) kuralını <code>IBAN</code> ve <code>TEL</code> kurallarından ÖNCE çalıştırırsanız, boşluksuz bir telefon numarasının veya IBAN'ın ortasındaki 11 rakam yanlışlıkla <code><TCKN></code> diye redact edilir. Önce en uzun ve en özgül kalıpları (IBAN → E-posta → Telefon → TCKN) çalıştırın."
       },
+      visualId: "vis-ch02-curation-funnel",
       interactiveWidgetId: null
     },
     {
@@ -120,6 +121,7 @@ window.SLM_CHAPTERS["ch02"] = {
           text: "Vocab size çok küçükse (ör. 4.000) kelimeler paramparça olur; çok büyükse (ör. 200.000) Bölüm 1'de gördüğümüz gibi 125M'lik küçük bir modelin parametrelerinin yarısını yutar. 125M–300M özel SLM için <strong>16K–32K</strong>, genel çok dilli 0.6B–3B modeller için <strong>64K–152K</strong> idealdir."
         }
       ],
+      visualId: "vis-ch02-bpe-merges",
       interactiveWidgetId: null
     },
     {
@@ -142,8 +144,8 @@ window.SLM_CHAPTERS["ch02"] = {
     title: "Colab Lab 02: Turkish Data Curation, PII Redaction, MinHash Deduplication & BPE Tokenizer",
     summary: "Hugging Face'ten gerçek Türkçe Vikipedi akışı çekin, örnek şirket belgelerini ekleyin; KVKK PII Masking / Redaction ve MinHash LSH Deduplication uygulayın; kendi Türkçe dostu Byte-Level BPE tokenizer'ınızı (slm_bpe_tokenizer.json) eğitip GPT-2 ve Qwen3-0.6B ile fertility yarışına sokun!",
     notebookFile: "notebooks/02_data_curation_bpe_tokenizer.ipynb",
-    gpuRecommendation: "CPU veya Ücretsiz Google Colab T4 — ~3 dk (GPU bile şart değil!)",
-    estimatedCost: "Ücretsiz (Colab Free)",
+    gpuRecommendation: "CPU or Free Google Colab T4 — ~3 min (no GPU required)",
+    estimatedCost: "$0 (Colab Free)",
     datasetsUsed: [
       {
         name: "wikimedia/wikipedia (20231101.tr)",
@@ -214,7 +216,7 @@ window.SLM_CHAPTERS["ch02"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Bir tokenizer'ın İngilizce metinlerde fertility değeri 1.25 iken Türkçe kurumsal belgelerde 3.75 çıkıyorsa, bu durum production'da hangi somut soruna yol açar?",
       hint: "Fertility = kelime başına üretilen ortalama token sayısıdır. 4096 token sınırını ve inference hızını düşünün.",
       options: [
@@ -229,7 +231,7 @@ window.SLM_CHAPTERS["ch02"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Müşteri hizmetleri kayıtlarınızda aynı iade bilgilendirme metninin yalnızca tarih, sipariş numarası ve müşteri adı değişerek 4.000 kez tekrarlandığını fark ettiniz. Bunu en verimli hangi teknikle yakalarsınız?",
       hint: "Metinler birebir aynı değil, yaklaşık %85–90 benzerdir.",
       options: [
@@ -244,7 +246,7 @@ window.SLM_CHAPTERS["ch02"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Şirket destek kayıtlarıyla eğittiğiniz bir SLM'yi test ederken modelin yanıt içinde başka bir müşteriye ait gerçek telefon numarası ve IBAN döndürdüğünü gördünüz. Data curation pipeline'ında hangi adım eksik bırakılmıştır?",
       hint: "KVKK sigortası olarak adlandırdığımız adımı hatırlayın.",
       options: [
@@ -259,7 +261,7 @@ window.SLM_CHAPTERS["ch02"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Byte-Level BPE tokenizer eğitirken başlangıç alfabesine tüm 256 UTF-8 byte'ını (initial_alphabet) dahil etmenin pratik faydası nedir?",
       hint: "Eski word-level vocabulary'lerdeki <UNK> (bilinmeyen token) sorununu düşünün.",
       options: [

@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch05"] = {
   slug: "alignment",
   title: "Preference Alignment: RLAIF, DPO, SimPO, GRPO & Guardrails",
   subtitle: "SFT ile konuşmayı öğrenen SLM'inize neyi tercih etmesi ve neyi asla söylememesi gerektiğini öğretin",
-  duration: "35 dk okuma + 30 dk Colab Lab",
-  difficulty: "Orta",
+  duration: "35 min read + 30 min Colab",
+  difficulty: "Intermediate",
   tags: ["DPO", "RLAIF", "SimPO", "GRPO", "TRL", "Guardrails"],
   prevChapterId: "ch04",
   nextChapterId: "ch06",
@@ -91,7 +91,7 @@ window.SLM_CHAPTERS["ch05"] = {
       paragraphs: [
         "DPO sağlam bir temeldir, ancak yakın dönemde iki büyük pratik sorun daha da keskin yöntemleri öne çıkardı: <em>Reference Model maliyeti / length bias</em> ve <em>verifiable görevlerde (kod, JSON, hesaplama) akıl yürütme</em>.",
         "<strong>SimPO (Simple Preference Optimization)</strong> ve <strong>ORPO (Odds Ratio Preference Optimization)</strong> Reference Model'e olan ihtiyacı tamamen kaldırır. Özellikle <strong>SimPO</strong>, yanıt puanını uzunluğa bölerek (<em>length normalization</em>) DPO'nun sık düştüğü 'model sırf daha uzun yazdığı için yüksek puan alsın' tuzağını (verbosity bias) engeller ve reference pass olmadığı için yaklaşık %25 daha hızlı eğitilir. <strong>ORPO</strong> ise SFT ile Preference Alignment'ı tek bir eğitim aşamasında birleştirerek çok kısıtlı GPU bütçesinde iş akışını kısaltır.",
-        "Kurumsal SLM alanında en önemli kırılımlardan biri ise DeepSeek-R1 dalgasıyla yaygınlaşan <strong>GRPO (Group Relative Policy Optimization)</strong> ve <strong>RLVR (Reinforcement Learning with Verifiable Rewards)</strong> oldu. Eğer çıktının doğruluğunu bir Python fonksiyonuyla kesin olarak ölçebiliyorsanız (geçerli JSON mu? KDV hesabı tutuyor mu? Zorunlu alanlar dolu mu? Yasak PII içeriyor mu?), ne insan etiketleyiciye ne de pahalı LLM-as-a-Judge'a ihtiyacınız kalır! GRPO aynı soru için modelden 4–8 farklı aday yanıt üretir, her birine Python Reward Function'ınızla puan verir ve grup ortalamasının üstünde kalan yanıtları güçlendirir."
+        "Kurumsal SLM alanında en önemli kırılımlardan biri ise DeepSeek-R1 dalgasıyla yaygınlaşan <strong>GRPO (Group Relative Policy Optimization)</strong> ve <strong>RLVR (Reinforcement Learning with Verifiable Rewards)</strong> oldu. Eğer çıktının doğruluğunu bir Python fonksiyonuyla kesin olarak ölçebiliyorsanız (geçerli JSON mu? KDV hesabı tutuyor mu? Zorunlu alanlar dolu mu? Yasak PII içeriyor mu?), ne insan etiketleyiciye ne de pahalı LLM-as-a-Judge'a ihtiyacınız kalır! GRPO aynı soru için modelden 4–8 farklı aday yanıt üretir, her birine Python Reward Function'ınızla puan verir ve grup ortalamasının üstünde kalan yanıtları güçlendirir. <em>Thinking vs. Non-Thinking notu:</em> GRPO'yu iki şekilde kullanabilirsiniz — karmaşık matematik/kod görevlerinde <code><think>...</think></code> zincirini açarak (<code>enable_thinking=True</code>) bir <strong>thinking SLM</strong> eğitebilir, ya da Colab lab'ımızda olduğu gibi düşük gecikmeli fatura/JSON ajanlarında <code>enable_thinking=False</code> ile doğrudan temiz JSON çıktısını ödüllendirebilirsiniz."
       ],
       comparisonTable: {
         headers: ["Method", "Reference Model?", "Input Data Type", "Reward Source", "When to Choose"],
@@ -106,7 +106,8 @@ window.SLM_CHAPTERS["ch05"] = {
         type: "tooling",
         title: "TRL Toolbox: Alignment Under One Roof",
         text: "Hugging Face TRL kütüphanesi DPOTrainer, ORPOTrainer, CPOTrainer (SimPO loss'unu loss_type='simpo' ile destekler) ve GRPOTrainer sınıflarını neredeyse aynı yapılandırma kalıbıyla sunar. Colab Lab'da hem DPOTrainer hem de deterministik Python Reward Function'lı GRPOTrainer akışını bizzat çalıştıracaksınız."
-      }
+      },
+      visualId: "vis-ch05-dpo-vs-grpo"
     },
     {
       id: "sec-5",
@@ -136,7 +137,8 @@ window.SLM_CHAPTERS["ch05"] = {
         type: "tip",
         title: "10-Question Golden Regression Test Before Every Run",
         text: "Metrikler iyi görünse bile çıktıya bakmadan asla model yayınlamayın! 3 normal destek sorusu, 3 sıkı JSON format testi, 2 'belgede yok / yetkim yok' tuzağı ve 2 prompt injection saldırısından oluşan sabit 10 soruluk testi her DPO/GRPO koşusundan önce ve sonra çalıştırıp yan yana karşılaştırın."
-      }
+      },
+      visualId: "vis-ch05-dpo-diagnostics"
     }
   ],
 
@@ -144,8 +146,8 @@ window.SLM_CHAPTERS["ch05"] = {
     title: "Colab Lab: DPO Alignment & Verifiable Rewards (RLVR) GRPO Studio with TRL",
     summary: "Ücretsiz Google Colab T4 üzerinde trl-lib/ultrafeedback_binarized ve özelleştirilebilir Türkçe kurumsal preference dataset ile PEFT LoRA tabanlı DPO eğitimi yapacak, dışarıda tutulmuş (held-out) test sorularında öncesi/sonrası çıktıları karşılaştırıp birleştirilmiş tam ./my-slm-aligned checkpoint'ini kaydedecek ve deterministik Python Reward Function'larla güncel GRPO (RLVR) akışını ayrı klasörde (./my-slm-grpo) çalıştıracaksınız.",
     notebookFile: "notebooks/05_alignment_dpo_rlaif_grpo.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) — ~8-12 dk",
-    estimatedCost: "Ücretsiz (Colab Free) / Alternatif: Modal T4 ~$0.15",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) — ~8–12 min",
+    estimatedCost: "$0 (Colab Free) / Optional: Modal T4 ~$0.15",
     datasetsUsed: [
       {
         name: "trl-lib/ultrafeedback_binarized",
@@ -215,7 +217,7 @@ window.SLM_CHAPTERS["ch05"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Bölüm 4'te binlerce kaliteli örnek üzerinde SFT ile eğittiğiniz my-slm-sft modeli hâlâ kullanıcıların yanlış iddialarını kibarlık olsun diye onaylıyor ve zaman zaman politika dışı sözler veriyor. Bunun temel nedeni nedir?",
       hint: "SFT eğitiminde modelin gördüğü örnek türünü düşünün: hiç 'bunu yapma' sinyali aldı mı?",
       options: [
@@ -230,7 +232,7 @@ window.SLM_CHAPTERS["ch05"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "DPO eğitiminizin 40. adımında loglara bakıyorsunuz: rewards/margins hızla yükselmiş, ancak rewards/chosen sürekli sıfırın altına çöküyor ve model test sorularında tekrarlı, bozuk cümleler üretmeye başlamış. İlk yapmanız gereken düzeltme nedir?",
       hint: "Model hem rejected'ı hem chosen'ı cezalandırarak başlangıçtaki SFT dil kalitesinden kopuyor. Hangi iki hyperparameter bu kopmayı kontrol eder?",
       options: [
@@ -245,7 +247,7 @@ window.SLM_CHAPTERS["ch05"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Bir finans ekibi için fatura metinlerinden katı bir JSON şeması çıkaran ve ara toplam + %20 KDV = genel toplam eşitliğini her zaman %100 doğru hesaplayan bir 1.7B SLM align etmek istiyorsunuz. Güncel pratikler açısından en verimli ve kesin yaklaşım hangisidir?",
       hint: "Çıktının doğru olup olmadığını insan veya başka bir LLM'e sormadan Python koduyla kesin olarak doğrulayabilir misiniz?",
       options: [
@@ -260,7 +262,7 @@ window.SLM_CHAPTERS["ch05"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "RLAIF ile oluşturduğunuz 1.000 örneklik preference dataset'te tüm chosen yanıtları ~180 kelime, tüm rejected yanıtları ise ~20 kelime. Ayrıca eğitim sonrası modeliniz meşru müşteri sorularını bile 'güvenlik gereği yanıtlayamam' diye reddetmeye başladı. Kök neden ve çözüm nedir?",
       hint: "Model verideki hangi kolay kestirme yolu (shortcut) ezberlemiş olabilir?",
       options: [

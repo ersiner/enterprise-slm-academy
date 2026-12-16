@@ -6,8 +6,8 @@ window.SLM_CHAPTERS["ch01"] = {
   slug: "architecture",
   title: "Transformer Internals & Modern SLM Architecture",
   subtitle: "Tek bir token'ın modern bir SLM içinde çıktığı yolculuk: RMSNorm, Self-Attention, Causal Masking, RoPE, GQA, QK-Norm ve SwiGLU — sıfır korkutucu formül, derinlemesine ama sade bir mühendislik anlatımı.",
-  duration: "35 dk okuma + 25 dk Colab Lab",
-  difficulty: "Başlangıç",
+  duration: "35 min read + 25 min Colab",
+  difficulty: "Beginner",
   tags: ["Transformer", "RMSNorm", "RoPE", "GQA", "QK-Norm", "SwiGLU", "PyTorch"],
   prevChapterId: "ch00",
   nextChapterId: "ch02",
@@ -80,7 +80,7 @@ window.SLM_CHAPTERS["ch01"] = {
         },
         {
           label: "PyTorch SDPA (Tek Satır Modern Attention):",
-          text: "Pratikte bu arama ve causal masking işlemini elle döngüyle yazmayız; <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code> çağrısı GPU'da FlashAttention hızıyla otomatik çalışır."
+          text: "Pratikte bu arama ve causal masking işlemini elle döngüyle yazmayız; <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code> çağrısı GPU'da FlashAttention hızıyla otomatik çalışır. (Not: KV Cache ile tek yeni token üretirken <code>t == 1</code> olduğu için <code>q</code> zaten tüm geçmiş anahtarlara bakabilir — Colab Lab'da göreceğiniz gibi cached decode adımında <code>is_causal=False</code> verilmesinin sebebi budur!)"
         }
       ],
       callout: {
@@ -88,6 +88,7 @@ window.SLM_CHAPTERS["ch01"] = {
         title: "Practical Verification Test: Causal Leakage Check",
         text: "Kendi modelinizi yazarken yapacağınız en değerli 5 satırlık test şudur: Bir cümlenin son token'ını değiştirin. Önceki tüm token'ların tahmin puanları (logit) birebir aynı kalmalıdır! Değişiyorsa maskenizde leakage var demektir."
       },
+      visualId: "vis-ch01-causal-attention",
       interactiveWidgetId: null
     },
     {
@@ -103,6 +104,7 @@ window.SLM_CHAPTERS["ch01"] = {
         title: "GQA Memory Math with Small Numbers",
         text: "Eski MHA ile 16 KV head yerine GQA ile 4 KV head kullandığınızda, aynı GPU VRAM'ine tam 4 kat daha uzun belge sığdırabilir veya aynı anda 4 kat daha fazla kullanıcıya yanıt verebilirsiniz. Bu bölümün Colab Lab'ında tek kullanıcı için temel KV Cache MB hesabını yapacak, Bölüm 7'de ise batching ve quantization ile üretim ölçeğindeki KV Cache optimizasyonlarını inceleyeceğiz."
       },
+      visualId: "vis-ch01-rope-rotation",
       interactiveWidgetId: "widget-gqa-memory"
     },
     {
@@ -174,8 +176,8 @@ window.SLM_CHAPTERS["ch01"] = {
     title: "Colab Lab 01: Build ModernSLM from Scratch & X-Ray Real SLMs",
     summary: "RMSNorm, RoPE, GQA, QK-Norm ve SwiGLU kullanarak temiz bir PyTorch ModernSLM inşa edin; causal masking ve KV Cache testlerini doğrulayın; ardından Hugging Face'ten SmolLM2-135M, Qwen3-0.6B ve Qwen3-1.7B modellerinin gerçek katman ve parametre dağılımını inceleyin.",
     notebookFile: "notebooks/01_modern_slm_architecture.ipynb",
-    gpuRecommendation: "Ücretsiz Google Colab T4 (16 GB VRAM) veya CPU — ~5 dk",
-    estimatedCost: "Ücretsiz (Colab Free)",
+    gpuRecommendation: "Free Google Colab T4 (16 GB VRAM) or CPU — ~5 min",
+    estimatedCost: "$0 (Colab Free)",
     datasetsUsed: [
       {
         name: "HuggingFaceTB/SmolLM2-135M",
@@ -241,7 +243,7 @@ window.SLM_CHAPTERS["ch01"] = {
     {
       id: "ex-1",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "Grouped-Query Attention (GQA) kullanmanın modern SLM'lerdeki en temel mühendislik faydası nedir?",
       hint: "Inference sırasında geçmiş token'ların Key ve Value tensor'larının nerede saklandığını düşünün.",
       options: [
@@ -256,7 +258,7 @@ window.SLM_CHAPTERS["ch01"] = {
     {
       id: "ex-2",
       type: "mcq",
-      difficulty: "Temel",
+      difficulty: "Core",
       question: "RoPE (Rotary Position Embeddings) klasik GPT-2'nin Absolute Positional Encoding yaklaşımına göre neden üstündür?",
       hint: "Saat ibresi benzetmesini ve token'lar arasındaki mesafeyi hatırlayın.",
       options: [
@@ -271,7 +273,7 @@ window.SLM_CHAPTERS["ch01"] = {
     {
       id: "ex-3",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "Kendi yazdığınız SLM üzerinde Causal Leakage Testi yaptınız: 10 token'lık girdinin sadece 10. token'ını değiştirdiğinizde, 3. token'ın çıktı logit'leri de değişti! Büyük olasılıkla nerede hata yaptınız?",
       hint: "3. token neden 10. token'daki değişiklikten etkileniyor olabilir?",
       options: [
@@ -286,7 +288,7 @@ window.SLM_CHAPTERS["ch01"] = {
     {
       id: "ex-4",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "150M parametrelik bir enterprise SLM tasarlarken 150.000 token'lık büyük bir çok dilli vocabulary ve 1024 hidden size seçtiniz, ancak weight tying (tie_word_embeddings) özelliğini kapattınız. Karşınıza çıkacak en büyük sorun nedir?",
       hint: "150.000 × 1024 çarpımını hem giriş hem de çıkış katmanı için ayrı ayrı hesaplayın!",
       options: [

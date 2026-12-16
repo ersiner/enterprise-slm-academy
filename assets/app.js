@@ -1,4 +1,4 @@
-/* Building SLMs from Scratch — Main SPA Controller & Learning Engine */
+/* Building SLMs from Scratch — Main SPA Controller & Learning Engine (100% English UI, Turkish Lesson Content) */
 (function () {
   "use strict";
 
@@ -52,13 +52,13 @@
   function moduleKickerLabel(ch) {
     if (!ch) return "";
     if (isAppendixModule(ch)) return "APPENDIX " + (ch.code || "");
-    return "BÖLÜM " + String(ch.number).padStart(2, "0");
+    return "CHAPTER " + String(ch.number).padStart(2, "0");
   }
 
   function moduleShortRef(ch) {
     if (!ch) return "";
     if (isAppendixModule(ch)) return "Appendix " + (ch.code || "");
-    return "Bölüm " + String(ch.number).padStart(2, "0");
+    return "Chapter " + String(ch.number).padStart(2, "0");
   }
 
   let toastTimer = null;
@@ -76,7 +76,7 @@
   window.SLMCopyText = function (text, buttonEl, customToast) {
     const done = function (ok) {
       if (!ok) {
-        showToast("Kopyalama desteklenmedi — metni elle seçip kopyalayabilirsiniz.");
+        showToast("Clipboard copy not supported — please copy manually.");
         return;
       }
       if (buttonEl) {
@@ -85,14 +85,14 @@
         }
         const orig = buttonEl.getAttribute("data-orig-label");
         clearTimeout(buttonEl._copyTimer);
-        buttonEl.textContent = "Kopyalandı ✓";
+        buttonEl.textContent = "Copied ✓";
         buttonEl.classList.add("copied");
         buttonEl._copyTimer = setTimeout(function () {
           buttonEl.textContent = orig;
           buttonEl.classList.remove("copied");
         }, 1600);
       }
-      showToast(customToast || "Panoya kopyalandı ✓");
+      showToast(customToast || "Copied to clipboard ✓");
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -189,7 +189,9 @@
         if (targetSec) targetSec.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 40);
     } else if (!options.preserveScroll) {
-      document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
     }
   }
 
@@ -202,14 +204,14 @@
     const countEl = $("#topbar-progress-count");
     const fillEl = $("#topbar-progress-fill");
     const trackEl = $("#topbar-progress-track");
-    if (pctEl) pctEl.textContent = "%" + stats.percent;
-    if (countEl) countEl.textContent = stats.completedChapters + " / " + stats.totalChapters + " bölüm";
+    if (pctEl) pctEl.textContent = stats.percent + "%";
+    if (countEl) countEl.textContent = stats.completedChapters + " / " + stats.totalChapters + " chapters";
     if (fillEl) fillEl.style.width = stats.percent + "%";
     if (trackEl) trackEl.setAttribute("aria-valuenow", String(stats.percent));
 
     const themeBtn = $("#btn-theme");
     if (themeBtn) {
-      themeBtn.textContent = state.theme === "dark" ? "☀ Aydınlık" : "☾ Koyu";
+      themeBtn.textContent = state.theme === "dark" ? "☀ Light" : "☾ Dark";
     }
 
     const nav = $("#sidebar-nav");
@@ -226,28 +228,28 @@
         <span class="nav-badge">⌂</span>
         <span class="nav-body">
           <span class="nav-title">Course Home</span>
-          <span class="nav-meta">İlerleme: %${stats.percent} · Yol Haritası</span>
+          <span class="nav-meta">Progress: ${stats.percent}% · Roadmap</span>
         </span>
       </button>
       <button type="button" class="nav-item ${state.activeRoute === "datasets" ? "active" : ""}" data-nav="datasets">
         <span class="nav-badge">DB</span>
         <span class="nav-body">
           <span class="nav-title">Datasets &amp; Open Models</span>
-          <span class="nav-meta">${meta.datasetsCatalog.length} dataset · ${meta.openModelsCatalog.length} SLM</span>
+          <span class="nav-meta">${meta.datasetsCatalog.length} datasets · ${meta.openModelsCatalog.length} SLMs</span>
         </span>
       </button>
       <button type="button" class="nav-item ${state.activeRoute === "glossary" ? "active" : ""}" data-nav="glossary">
         <span class="nav-badge">Aa</span>
         <span class="nav-body">
           <span class="nav-title">SLM Glossary</span>
-          <span class="nav-meta">${meta.glossary.length} teknik terim</span>
+          <span class="nav-meta">${meta.glossary.length} terms</span>
         </span>
       </button>
       <button type="button" class="nav-item ${state.activeRoute === "summary" ? "active" : ""}" data-nav="summary">
         <span class="nav-badge">Σ</span>
         <span class="nav-body">
           <span class="nav-title">Course Summary &amp; Progress</span>
-          <span class="nav-meta">Quiz ${stats.correctExercises}/${stats.totalExercises} · Pipeline özeti</span>
+          <span class="nav-meta">Quiz ${stats.correctExercises}/${stats.totalExercises} · Pipeline map</span>
         </span>
       </button>
     `;
@@ -306,11 +308,11 @@
     const resumeCh = chapters[nextChapterId] || chapters["ch00"];
     const allDone = stats.totalChapters > 0 && stats.completedChapters === stats.totalChapters;
 
-    let ctaLabel = "Kursa Başla: Bölüm 00 (Giriş)";
+    let ctaLabel = "Start Course: Chapter 00 (Introduction)";
     if (allDone) {
-      ctaLabel = "Tüm Bölümler Tamamlandı — Kurs Özetini Gör →";
+      ctaLabel = "All Chapters Complete — View Summary →";
     } else if (stats.completedChapters > 0 && resumeCh) {
-      ctaLabel = "Devam Et: " + moduleShortRef(resumeCh) + " →";
+      ctaLabel = "Continue: " + moduleShortRef(resumeCh) + " →";
     }
 
     const r = 38;
@@ -326,7 +328,7 @@
         <button type="button" class="chapter-card" data-open-ch="${esc(modId)}">
           <div class="chapter-card-head">
             <span class="chapter-num-tag">${esc(moduleKickerLabel(ch))}</span>
-            <span class="status-pill ${done ? "done" : ""}">${done ? "Tamamlandı ✓" : esc(ch.difficulty)}</span>
+            <span class="status-pill ${done ? "done" : ""}">${done ? "Completed ✓" : esc(ch.difficulty)}</span>
           </div>
           <div class="chapter-card-title">${esc(ch.title)}</div>
           <div class="chapter-card-sub">${esc(ch.subtitle)}</div>
@@ -353,7 +355,7 @@
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kendi Temponuzda Uygulamalı Eğitim · ${order.length} Bölüm${appOrder.length ? " + " + appOrder.length + " Appendix" : ""} · Google Colab</div>
+          <div class="hero-eyebrow" lang="en">Hands-On Course · ${order.length} Chapters${appOrder.length ? " + " + appOrder.length + " Appendices" : ""} · Google Colab</div>
           <div class="hero-grid">
             <div>
               <h1>${esc(meta.title)}</h1>
@@ -364,43 +366,43 @@
                 <button type="button" class="btn" id="btn-hero-datasets">Datasets &amp; Open Models</button>
               </div>
             </div>
-            <div class="progress-ring-box" aria-label="Kurs ilerleme yüzdesi">
+            <div class="progress-ring-box" aria-label="Course progress percentage">
               <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
                 <circle class="ring-bg" cx="46" cy="46" r="${r}"></circle>
                 <circle class="ring-fg" cx="46" cy="46" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
               </svg>
-              <div class="ring-label">%${stats.percent}</div>
-              <div class="ring-sub">${stats.completedChapters} / ${stats.totalChapters} bölüm tamamlandı</div>
+              <div class="ring-label">${stats.percent}%</div>
+              <div class="ring-sub">${stats.completedChapters} / ${stats.totalChapters} chapters completed</div>
             </div>
           </div>
         </section>
 
-        <section class="stats-strip" aria-label="İlerleme istatistikleri">
+        <section class="stats-strip" aria-label="Progress metrics">
           <div class="stat-card">
             <div class="stat-value">${stats.completedChapters} / ${stats.totalChapters}</div>
-            <div class="stat-label">Tamamlanan Ana Bölüm${stats.totalAppendices ? " (+" + stats.completedAppendices + "/" + stats.totalAppendices + " Ek)" : ""}</div>
+            <div class="stat-label">Core Chapters${stats.totalAppendices ? " (+" + stats.completedAppendices + "/" + stats.totalAppendices + " Appendices)" : ""}</div>
           </div>
           <div class="stat-card">
             <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises}</div>
-            <div class="stat-label">Doğru Yanıtlanan Quiz</div>
+            <div class="stat-label">Quiz Questions Solved</div>
           </div>
           <div class="stat-card">
             <div class="stat-value">${stats.checkedLabItems} / ${stats.totalLabItems}</div>
-            <div class="stat-label">Tamamlanan Colab Lab Adımı</div>
+            <div class="stat-label">Colab Lab Steps Completed</div>
           </div>
         </section>
 
         ${appendixCardsHtml ? `
           <section style="margin-bottom:2.25rem">
             <h2>Appendices (Optional Prerequisites)</h2>
-            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML idiom'ları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
+            <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Modern Python ML kalıpları veya PyTorch konusunda tazelenmeye ihtiyacınız varsa Bölüm 01'e geçmeden önce bu iki eki tamamlayın. Zaten aşinaysanız doğrudan Bölüm 00'dan devam edebilirsiniz — ekler ana içerikteki %100 ilerleme puanınızı engellemez.</p>
             <div class="roadmap-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${appendixCardsHtml}</div>
           </section>
         ` : ""}
 
         <section style="margin-bottom:2.25rem">
           <h2>Course Contents (${order.length} Chapters)</h2>
-          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Her bölümde sade ve pratik anlatım, interaktif widget, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
+          <p style="color:var(--ink-muted);font-size:0.9rem;margin:0 0 1rem">Kendi temponuzda ilerleyebileceğiniz her bölümde sade ve pratik Türkçe anlatım, interaktif diyagram ve simülasyonlar, kopyala-yapıştır Colab lab (uygulamalı bölümlerde tek tıkla açılan <code>.ipynb</code> notebook) ve tarayıcınızda saklanan quiz alıştırmaları bulunur.</p>
           <div class="roadmap-grid">${cardsHtml}</div>
         </section>
 
@@ -428,7 +430,7 @@
   function renderChapter(root, chapterId) {
     const ch = (window.SLM_CHAPTERS || {})[chapterId];
     if (!ch) {
-      root.innerHTML = `<div class="page-container"><h1>Bölüm bulunamadı</h1><p>Bu bölüm henüz yüklenmedi.</p></div>`;
+      root.innerHTML = `<div class="page-container"><h1>Chapter Not Found</h1><p>This module could not be loaded.</p></div>`;
       return;
     }
 
@@ -463,14 +465,14 @@
             <span>${esc(ch.difficulty)}</span>
             ${tagsHtml}
             <button type="button" class="btn btn-sm" id="btn-bookmark" aria-pressed="${bookmarked}" style="margin-left:auto">
-              ${bookmarked ? "★ Yer İminde" : "☆ Yer İmi"}
+              ${bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
             </button>
           </div>
           <h1>${esc(ch.title)}</h1>
           <p class="lead">${esc(ch.subtitle)}</p>
           ${ch.bridgeFromPrev && prevCh ? `
             <div class="bridge-banner">
-              <strong>Önceki Bölümden Bağlantı (<a href="#${esc(prevCh.id)}" data-jump-ch="${esc(prevCh.id)}">${esc(moduleShortRef(prevCh))}</a>):</strong>
+              <strong>From Previous (<a href="#${esc(prevCh.id)}" data-jump-ch="${esc(prevCh.id)}">${esc(moduleShortRef(prevCh))}</a>):</strong>
               ${safeInlineHtml(ch.bridgeFromPrev)}
             </div>
           ` : ""}
@@ -492,20 +494,20 @@
 
         ${ch.bridgeToNext && nextCh ? `
           <div class="bridge-banner" style="margin-top:2rem">
-            <strong>Sonraki Bölüme Geçiş (<a href="#${esc(nextCh.id)}" data-jump-ch="${esc(nextCh.id)}">${esc(moduleShortRef(nextCh))}: ${esc(nextCh.title)}</a>):</strong>
+            <strong>Up Next (<a href="#${esc(nextCh.id)}" data-jump-ch="${esc(nextCh.id)}">${esc(moduleShortRef(nextCh))}: ${esc(nextCh.title)}</a>):</strong>
             ${safeInlineHtml(ch.bridgeToNext)}
           </div>
         ` : ""}
 
         <footer class="chapter-footer-nav">
           <div>
-            ${prevCh ? `<button type="button" class="btn" data-jump-ch="${esc(prevCh.id)}">← ${esc(moduleShortRef(prevCh))}</button>` : `<button type="button" class="btn" data-jump-ch="home">← Ana Sayfa</button>`}
+            ${prevCh ? `<button type="button" class="btn" data-jump-ch="${esc(prevCh.id)}">← ${esc(moduleShortRef(prevCh))}</button>` : `<button type="button" class="btn" data-jump-ch="home">← Home</button>`}
           </div>
           <button type="button" class="btn ${done ? "btn-success" : "btn-primary"}" id="btn-toggle-complete" aria-pressed="${done}">
-            ${done ? "Bölüm Tamamlandı ✓" : "Bölümü Tamamlandı Olarak İşaretle"}
+            ${done ? "Completed ✓" : "Mark as Complete"}
           </button>
           <div>
-            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Sonraki: ${esc(moduleShortRef(nextCh))} →</button>` : `<button type="button" class="btn btn-primary" data-jump-ch="summary">Kurs Özeti →</button>`}
+            ${nextCh ? `<button type="button" class="btn btn-primary" data-jump-ch="${esc(nextCh.id)}">Next: ${esc(moduleShortRef(nextCh))} →</button>` : `<button type="button" class="btn btn-primary" data-jump-ch="summary">Course Summary →</button>`}
           </div>
         </footer>
       </article>
@@ -551,12 +553,17 @@
         snippet = `
           <div class="code-block">
             <div class="code-header">
-              <span class="code-title">${esc(sec.codeSnippet.title || sec.codeSnippet.language || "Kod")}</span>
-              <button type="button" class="copy-btn" data-copy-snippet="${sIdx}">Kopyala</button>
+              <span class="code-title">${esc(sec.codeSnippet.title || sec.codeSnippet.language || "Code")}</span>
+              <button type="button" class="copy-btn" data-copy-snippet="${sIdx}">Copy</button>
             </div>
             <pre><code>${esc(sec.codeSnippet.code)}</code></pre>
           </div>
         `;
+      }
+
+      let visualMount = "";
+      if (sec.visualId && window.SLMInteractives && window.SLMInteractives.has(sec.visualId)) {
+        visualMount = `<div data-mount-widget="${esc(sec.visualId)}"></div>`;
       }
 
       let widgetMount = "";
@@ -572,6 +579,7 @@
           ${table}
           ${callout}
           ${snippet}
+          ${visualMount}
           ${widgetMount}
         </section>
       `;
@@ -586,7 +594,7 @@
         ? `
           <div class="callout tip" style="margin-bottom:1.25rem">
             <div class="callout-title">Need a Python or PyTorch Refresher?</div>
-            <p>Modern Python idiom'larını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python for ML &amp; SLM</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials for LLMs &amp; SLMs</strong></a> ekine geçip geri dönebilirsiniz.</p>
+            <p>Modern Python kalıplarını (comprehension, generator, JSONL) tazelemek için <a href="#appA" data-jump-ch="appA"><strong>Appendix A: Essential Python for ML &amp; SLM</strong></a>, PyTorch bilmiyorsanız (tensor, <code>[B, T, D]</code> shape, autograd, <code>nn.Module</code>, training loop) <a href="#appB" data-jump-ch="appB"><strong>Appendix B: PyTorch Essentials for LLMs &amp; SLMs</strong></a> ekine geçip geri dönebilirsiniz.</p>
           </div>
         `
         : "";
@@ -608,8 +616,8 @@
         <h3>Key Takeaways</h3>
         <ul class="objectives-list">${takeaways}</ul>
         <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem">
-          <button type="button" class="btn btn-primary" data-ch-tab="lab">Sıradaki Adım: Colab &amp; Tooling Lab →</button>
-          <button type="button" class="btn" data-ch-tab="practice">Quiz'e Geç</button>
+          <button type="button" class="btn btn-primary" data-ch-tab="lab">Next: Colab &amp; Tooling Lab →</button>
+          <button type="button" class="btn" data-ch-tab="practice">Jump to Quiz</button>
         </div>
       </div>
     `;
@@ -618,13 +626,13 @@
   function buildLabTabHtml(ch) {
     const lab = ch.colabLab;
     if (!lab) {
-      return `<div class="colab-hero"><h2>Bu bölüm kavramsal giriş odaklıdır</h2></div>`;
+      return `<div class="colab-hero"><h2>Conceptual Introduction Module</h2></div>`;
     }
 
     const dsHtml = (lab.datasetsUsed || []).map(function (ds) {
       return `
         <div class="colab-meta-item">
-          <span>Dataset / Kaynak</span>
+          <span>Dataset / Source</span>
           <a href="${esc(ds.url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(ds.name)}</strong> ↗</a>
           <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:0.2rem">${esc(ds.role)}</div>
         </div>
@@ -643,7 +651,7 @@
           <div class="code-block" style="margin:0">
             <div class="code-header">
               <span class="code-title">Colab Cell ${idx + 1} · Python</span>
-              <button type="button" class="copy-btn" data-copy-cell="${idx}">Cell'i Kopyala</button>
+              <button type="button" class="copy-btn" data-copy-cell="${idx}">Copy Cell</button>
             </div>
             <pre><code>${esc(cell.code)}</code></pre>
           </div>
@@ -675,20 +683,20 @@
         <p style="margin:0 0 0.85rem;color:var(--ink-secondary);font-size:0.94rem">${safeInlineHtml(lab.summary)}</p>
         <div class="colab-meta-grid">
           <div class="colab-meta-item">
-            <span>Önerilen GPU / Süre</span>
+            <span>Recommended GPU / Time</span>
             <strong>${esc(lab.gpuRecommendation)}</strong>
           </div>
           <div class="colab-meta-item">
-            <span>Tahmini Maliyet</span>
+            <span>Estimated Cost</span>
             <strong>${esc(lab.estimatedCost)}</strong>
           </div>
           ${dsHtml}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1rem">
-          <a href="${esc(colabOpenUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${lab.notebookFile ? "▶ Tek Tıkla Google Colab'de Aç ↗" : "Google Colab'i Aç ↗"}</a>
-          ${lab.notebookFile ? `<a href="${esc(lab.notebookFile)}" download class="btn">⬇ Hazır .ipynb Dosyasını İndir</a>` : ""}
-          ${githubNbUrl ? `<a href="${esc(githubNbUrl)}" target="_blank" rel="noopener noreferrer" class="btn">GitHub'da Gör ↗</a>` : ""}
-          <button type="button" class="btn" id="btn-copy-all-cells">Tüm Cell'leri Tek Script Olarak Kopyala</button>
+          <a href="${esc(colabOpenUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${lab.notebookFile ? "▶ Open in Google Colab ↗" : "Open Google Colab ↗"}</a>
+          ${lab.notebookFile ? `<a href="${esc(lab.notebookFile)}" download class="btn">⬇ Download .ipynb</a>` : ""}
+          ${githubNbUrl ? `<a href="${esc(githubNbUrl)}" target="_blank" rel="noopener noreferrer" class="btn">View on GitHub ↗</a>` : ""}
+          <button type="button" class="btn" id="btn-copy-all-cells">Copy All Cells as Script</button>
         </div>
         <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border)">
           <h3 style="font-size:0.88rem">Colab Setup Steps</h3>
@@ -699,10 +707,10 @@
       ${cellsHtml}
 
       <div class="checklist-box">
-        <h3>Lab Checklist</h3>
+        <h3>Lab Checklist (Saved in Browser)</h3>
         <div style="margin-top:0.5rem">${checkHtml}</div>
         <div style="margin-top:1rem">
-          <button type="button" class="btn btn-primary" data-ch-tab="practice">Sıradaki Adım: Quiz &amp; Notlar →</button>
+          <button type="button" class="btn btn-primary" data-ch-tab="practice">Next: Quiz &amp; Notes →</button>
         </div>
       </div>
     `;
@@ -732,14 +740,14 @@
       const correctLabel = letters[ex.correctIndex] || String(ex.correctIndex + 1);
       const feedbackHtml = saved ? `
         <div class="quiz-feedback ${saved.isCorrect ? "correct" : "wrong"}">
-          <strong>${saved.isCorrect ? "Doğru! ✓" : "Tam değil — doğru seçenek: " + correctLabel}</strong><br/>
+          <strong>${saved.isCorrect ? "Correct! ✓" : "Not quite — correct answer: " + correctLabel}</strong><br/>
           ${safeInlineHtml(ex.explanation)}
         </div>
       ` : "";
 
       const hintHtml = ex.hint ? `
         <div style="margin-top:0.65rem">
-          <button type="button" class="btn btn-sm" data-toggle-hint="${esc(ex.id)}">İpucu Göster</button>
+          <button type="button" class="btn btn-sm" data-toggle-hint="${esc(ex.id)}">Show Hint</button>
           <div class="hint-box" id="hint-${esc(ex.id)}" style="display:none">${safeInlineHtml(ex.hint)}</div>
         </div>
       ` : "";
@@ -747,8 +755,8 @@
       return `
         <div class="quiz-card">
           <div class="quiz-head">
-            <span class="chapter-num-tag">SORU ${idx + 1}</span>
-            <span class="tag">${esc(ex.difficulty || "Kontrol")}</span>
+            <span class="chapter-num-tag">QUESTION ${idx + 1}</span>
+            <span class="tag">${esc(ex.difficulty || "Check")}</span>
           </div>
           <div class="quiz-q">${safeInlineHtml(ex.question)}</div>
           <div class="quiz-options">${optsHtml}</div>
@@ -762,9 +770,9 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.15rem">
         <div>
           <h2 style="margin-bottom:0.2rem">Chapter Quiz</h2>
-          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted)">Skorunuz: <strong>${chStats.correctEx} / ${chStats.totalEx} doğru</strong> (tarayıcınızda otomatik saklanır).</p>
+          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted)">Score: <strong>${chStats.correctEx} / ${chStats.totalEx} correct</strong> (saved automatically in your browser).</p>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-reset-quiz">Bu Bölüm Quiz'ini Sıfırla</button>
+        <button type="button" class="btn btn-sm" id="btn-reset-quiz">Reset Quiz</button>
       </div>
 
       ${quizzesHtml}
@@ -772,27 +780,25 @@
       <div class="notes-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
           <h3 style="margin:0">Personal Study Notes (${esc(moduleShortRef(ch))})</h3>
-          <span id="note-save-status" style="font-size:0.76rem;color:var(--ink-muted)">Otomatik kaydedilir</span>
+          <span id="note-save-status" style="font-size:0.76rem;color:var(--ink-muted)">Auto-saved</span>
         </div>
-        <textarea id="chapter-notes-input" class="notes-textarea" aria-label="Bölüm çalışma notları" placeholder="Colab deney sonuçlarınızı, loss değerlerinizi, kendi dataset fikirlerinizi buraya not alabilirsiniz...">${esc(noteText)}</textarea>
+        <textarea id="chapter-notes-input" class="notes-textarea" aria-label="Chapter study notes" placeholder="Write your Colab experiment results, loss values, or custom dataset ideas here...">${esc(noteText)}</textarea>
       </div>
     `;
   }
 
   function bindChapterInteractions(root, ch, activeTab) {
-    // Bookmark — update chrome + button in place so interactive widgets aren't reset
     const bmBtn = $("#btn-bookmark", root);
     if (bmBtn) {
       bmBtn.addEventListener("click", function () {
         const now = window.SLMState.toggleBookmark(ch.id);
-        bmBtn.textContent = now ? "★ Yer İminde" : "☆ Yer İmi";
+        bmBtn.textContent = now ? "★ Bookmarked" : "☆ Bookmark";
         bmBtn.setAttribute("aria-pressed", String(now));
         renderChrome();
-        showToast(now ? "Bölüm yer imlerine eklendi." : "Yer imi kaldırıldı.");
+        showToast(now ? "Added to bookmarks." : "Removed from bookmarks.");
       });
     }
 
-    // Chapter jump links
     $$("[data-jump-ch]", root).forEach(function (el) {
       el.addEventListener("click", function (e) {
         e.preventDefault();
@@ -800,7 +806,6 @@
       });
     });
 
-    // Sub-tabs
     $$("[data-ch-tab]", root).forEach(function (btn) {
       btn.addEventListener("click", function () {
         flushActiveNoteIfAny();
@@ -811,16 +816,15 @@
       });
     });
 
-    // Complete toggle — update chrome + button in place without resetting widgets
     const compBtn = $("#btn-toggle-complete", root);
     if (compBtn) {
       compBtn.addEventListener("click", function () {
         const now = window.SLMState.toggleChapterComplete(ch.id);
         compBtn.className = "btn " + (now ? "btn-success" : "btn-primary");
-        compBtn.textContent = now ? "Bölüm Tamamlandı ✓" : "Bölümü Tamamlandı Olarak İşaretle";
+        compBtn.textContent = now ? "Completed ✓" : "Mark as Complete";
         compBtn.setAttribute("aria-pressed", String(now));
         renderChrome();
-        showToast(now ? "Tebrikler! Bölüm tamamlandı olarak kaydedildi." : "Bölüm tamamlandı işareti kaldırıldı.");
+        showToast(now ? "Marked as completed ✓" : "Completion mark removed.");
       });
     }
 
@@ -834,7 +838,7 @@
         const sec = (ch.sections || [])[idx];
         if (sec && sec.codeSnippet) {
           btn.addEventListener("click", function () {
-            window.SLMCopyText(sec.codeSnippet.code, btn, "Kod örneği panoya kopyalandı ✓");
+            window.SLMCopyText(sec.codeSnippet.code, btn, "Code snippet copied ✓");
           });
         }
       });
@@ -844,7 +848,7 @@
         const cell = (ch.colabLab.cells || [])[idx];
         if (cell) {
           btn.addEventListener("click", function () {
-            window.SLMCopyText(cell.code, btn, "Panoya kopyalandı — Colab cell'ine yapıştırabilirsiniz.");
+            window.SLMCopyText(cell.code, btn, "Copied — paste into a Colab cell ✓");
           });
         }
       });
@@ -854,7 +858,7 @@
           const joined = (ch.colabLab.cells || []).map(function (c, i) {
             return "# ===== " + (i + 1) + ". " + c.title + " =====\n" + c.code;
           }).join("\n\n");
-          window.SLMCopyText(joined, copyAllBtn, "Tüm Colab cell'leri tek script olarak kopyalandı ✓");
+          window.SLMCopyText(joined, copyAllBtn, "All Colab cells copied as script ✓");
         });
       }
       $$("[data-lab-check]", root).forEach(function (cb) {
@@ -892,7 +896,7 @@
           if (box) {
             const visible = box.style.display !== "none";
             box.style.display = visible ? "none" : "block";
-            btn.textContent = visible ? "İpucu Göster" : "İpucunu Gizle";
+            btn.textContent = visible ? "Show Hint" : "Hide Hint";
           }
         });
       });
@@ -903,7 +907,7 @@
           flushActiveNoteIfAny();
           const scrollY = window.scrollY;
           window.SLMState.resetChapterQuizzes(ch.id);
-          showToast("Bu bölümün quiz yanıtları sıfırlandı.");
+          showToast("Chapter quiz answers reset.");
           renderAll();
           window.scrollTo(0, scrollY);
         });
@@ -913,17 +917,17 @@
       const statusEl = $("#note-save-status", root);
       if (notesEl) {
         notesEl.addEventListener("input", function () {
-          if (statusEl) statusEl.textContent = "Kaydediliyor...";
+          if (statusEl) statusEl.textContent = "Saving...";
           clearTimeout(notesEl._saveTimer);
           notesEl._saveTimer = setTimeout(function () {
             notesEl._saveTimer = null;
             window.SLMState.setNote(ch.id, notesEl.value);
-            if (statusEl) statusEl.textContent = "Kaydedildi ✓";
+            if (statusEl) statusEl.textContent = "Saved ✓";
           }, 250);
         });
         notesEl.addEventListener("blur", function () {
           flushActiveNoteIfAny();
-          if (statusEl) statusEl.textContent = "Kaydedildi ✓";
+          if (statusEl) statusEl.textContent = "Saved ✓";
         });
       }
     }
@@ -965,9 +969,9 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Doğrulanmış Hugging Face Kaynakları</span></div>
+          <div class="chapter-kicker"><span class="chapter-num-tag">RESOURCE HUB</span><span>Verified Hugging Face Sources</span></div>
           <h1>Datasets &amp; Open Models</h1>
-          <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki gerçek, ücretsiz Hugging Face dataset'leri ve open-source SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
+          <p class="lead">Kendi şirket veriniz olmasa bile bu kurstaki her aşamayı aşağıdaki ücretsiz Hugging Face veri setleri ve açık kaynak SLM modelleriyle Google Colab'de doğrudan çalıştırabilirsiniz.</p>
         </header>
 
         <section style="margin-bottom:2.2rem">
@@ -992,7 +996,7 @@
 
         <div class="callout tip">
           <div class="callout-title">When Should You Plug In Private Company Data (PDF, DOCX, Transcripts)?</div>
-          <p>Önce buradaki open dataset'lerle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Bölüm 02 (Data Curation) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
+          <p>Önce buradaki açık veri setleriyle Colab lab'larını 10–15 dakikada çalıştırıp tüm pipeline'ın sorunsuz aktığını görün. Ardından Bölüm 02 (Data Curation) ve Bölüm 06 (RAG &amp; RAFT) içindeki PDF/klasör okuyucu cell'lerine kendi şirket klasörünüzü göstermeniz yeterlidir.</p>
         </div>
       </div>
     `;
@@ -1017,7 +1021,7 @@
       const listEl = $("#glossary-list", root);
       if (!listEl) return;
       if (!filtered.length) {
-        listEl.innerHTML = `<p style="color:var(--ink-muted)">Aramanızla eşleşen terim bulunamadı.</p>`;
+        listEl.innerHTML = `<p style="color:var(--ink-muted)">No matching terms found.</p>`;
         return;
       }
       listEl.innerHTML = filtered.map(function (g) {
@@ -1041,11 +1045,11 @@
     root.innerHTML = `
       <div class="page-container">
         <header class="chapter-header">
-          <div class="chapter-kicker"><span class="chapter-num-tag">GLOSSARY</span><span>İngilizce Teknik Terimler · Sade Türkçe Açıklamalar</span></div>
+          <div class="chapter-kicker"><span class="chapter-num-tag">GLOSSARY</span><span>English Technical Terms · Concise Turkish Explanations</span></div>
           <h1>SLM Glossary</h1>
           <p class="lead">Kurs boyunca geçen SLM, Python, PyTorch ve LLM terimlerinin 1–2 cümlelik kısa, pratik Türkçe açıklamaları.</p>
         </header>
-        <input type="search" id="glossary-filter" class="search-input" aria-label="Glossary içinde terim ara" placeholder="Terim ara (ör. PyTorch, LoRA, RAFT, GQA, KV Cache, GGUF)..." />
+        <input type="search" id="glossary-filter" class="search-input" aria-label="Search glossary terms" placeholder="Filter terms (e.g. PyTorch, LoRA, RAFT, GQA, KV Cache, GGUF)..." />
         <div id="glossary-list"></div>
       </div>
     `;
@@ -1095,25 +1099,25 @@
           <td style="white-space:nowrap;font-family:var(--font-mono);font-weight:700">${esc(moduleShortRef(ch))}</td>
           <td>
             <strong>${esc(ch.title)}</strong>
-            ${hasNote ? ' <span class="tag">Not var</span>' : ""}
+            ${hasNote ? ' <span class="tag">Notes</span>' : ""}
           </td>
-          <td><span class="status-pill ${done ? "done" : ""}">${done ? "Tamamlandı ✓" : "Devam Ediyor"}</span></td>
+          <td><span class="status-pill ${done ? "done" : ""}">${done ? "Completed ✓" : "In Progress"}</span></td>
           <td style="font-family:var(--font-mono);white-space:nowrap">${st.correctEx} / ${st.totalEx}</td>
           <td style="font-family:var(--font-mono);white-space:nowrap">${st.doneLab} / ${st.totalLab}</td>
-          <td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sum-jump="${esc(modId)}">Aç →</button></td>
+          <td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sum-jump="${esc(modId)}">Open →</button></td>
         </tr>
       `;
     }).join("");
 
     const pipelineRows = [
-      ["Bölüm 01", "Modern SLM Architecture", "RMSNorm, RoPE, GQA, SwiGLU, QK-Norm blokları", "ch01"],
-      ["Bölüm 02", "Data Curation & BPE Tokenizer", "Temiz Türkçe/İngilizce corpus + <code>slm_bpe_tokenizer.json</code>", "ch02"],
-      ["Bölüm 03", "Pretraining & CPT", "From-scratch mini base model (<code>./my-slm-base</code>) + CPT Replay", "ch03"],
-      ["Bölüm 04", "SFT, LoRA & QLoRA", "Instruction-tuned assistant (<code>./my-slm-sft</code>)", "ch04"],
-      ["Bölüm 05", "Preference Alignment (DPO / GRPO)", "Guardrail & refusal hizalanmış model (<code>./my-slm-aligned</code>)", "ch05"],
-      ["Bölüm 06", "Hybrid RAG, RAFT & Eval Harness", "Oracle + Distractor eğitimli <code>./my-slm-raft-merged</code> + Eval raporu", "ch06"],
-      ["Bölüm 07", "Inference Engineering", "TTFT / TPOT benchmark, KV Cache, Speculative Decoding, Quantization", "ch07"],
-      ["Bölüm 08", "Deployment (4 Hedef)", "<code>GGUF Q4_K_M</code>, Ollama, Offline Mobile, vLLM / Modal API & Model Card", "ch08"]
+      ["Chapter 01", "Modern SLM Architecture", "RMSNorm, RoPE, GQA, SwiGLU, QK-Norm blokları", "ch01"],
+      ["Chapter 02", "Data Curation & BPE Tokenizer", "Temiz Türkçe/İngilizce corpus + <code>slm_bpe_tokenizer.json</code>", "ch02"],
+      ["Chapter 03", "Pretraining & CPT", "Sıfırdan mini base model (<code>./my-slm-base</code>) + CPT Replay", "ch03"],
+      ["Chapter 04", "SFT, LoRA & QLoRA", "Instruction-tuned asistan (<code>./my-slm-sft</code>)", "ch04"],
+      ["Chapter 05", "Preference Alignment (DPO / GRPO)", "Guardrail & refusal hizalanmış model (<code>./my-slm-aligned</code>)", "ch05"],
+      ["Chapter 06", "Hybrid RAG, RAFT & Eval Harness", "Oracle + Distractor eğitimli <code>./my-slm-raft-merged</code> + Eval raporu", "ch06"],
+      ["Chapter 07", "Inference Engineering", "TTFT / TPOT benchmark, KV Cache, Speculative Decoding, Quantization", "ch07"],
+      ["Chapter 08", "Deployment (4 Targets)", "<code>GGUF Q4_K_M</code>, Ollama, Offline Mobile, vLLM / Modal API & Model Card", "ch08"]
     ].map(function (row) {
       return `
         <tr>
@@ -1130,20 +1134,20 @@
             <div class="stat-card" style="margin-bottom:0.75rem">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem">
                 <strong>${esc(moduleShortRef(n.ch))}: ${esc(n.ch.title)}</strong>
-                <button type="button" class="btn btn-sm" data-sum-jump="${esc(n.id)}">Düzenle →</button>
+                <button type="button" class="btn btn-sm" data-sum-jump="${esc(n.id)}">Edit →</button>
               </div>
               <p style="margin:0;font-size:0.87rem;white-space:pre-wrap;color:var(--ink-secondary)">${esc(n.text)}</p>
             </div>
           `;
         }).join("")
-      : `<p style="color:var(--ink-muted);font-size:0.88rem">Henüz bölüm çalışma notu eklemediniz. Her bölümün <strong>3. Quiz &amp; Notlar</strong> sekmesinden Colab deney sonuçlarınızı not alabilirsiniz.</p>`;
+      : `<p style="color:var(--ink-muted);font-size:0.88rem">Henüz bölüm çalışma notu eklemediniz. Her bölümün <strong>3. Quiz &amp; Notes</strong> sekmesinden Colab deney sonuçlarınızı not alabilirsiniz.</p>`;
 
     const allCoreDone = stats.totalChapters > 0 && stats.completedChapters === stats.totalChapters;
 
     root.innerHTML = `
       <div class="page-container">
         <section class="hero-panel">
-          <div class="hero-eyebrow">Kurs Özeti &amp; İlerleme Raporu · ${esc(meta.title)}</div>
+          <div class="hero-eyebrow">Course Summary &amp; Progress Report · ${esc(meta.title)}</div>
           <div class="hero-grid">
             <div>
               <h1>${allCoreDone ? "Course Complete — All Core Chapters Finished!" : "Course Summary &amp; Progress"}</h1>
@@ -1151,34 +1155,34 @@
                 ? "Bölüm 00'dan Bölüm 08'e kadar modern bir SLM'in mimari, veri, pre-train, fine-tune, alignment, RAG/RAFT, inference ve devreye alma hattını uçtan uca tamamladınız."
                 : "Tüm ana bölümler ve ön koşul eklerindeki ilerlemenizi, quiz skorlarınızı, Colab lab adımlarınızı ve uçtan uca ürettiğiniz SLM pipeline özetini tek ekranda görebilirsiniz."}</p>
               <div class="hero-actions">
-                <button type="button" class="btn btn-primary" id="btn-summary-sync">☁ İlerlemeyi Yedekle / Cloud Sync</button>
-                <button type="button" class="btn" data-sum-jump="home">← Ana Sayfaya Dön</button>
+                <button type="button" class="btn btn-primary" id="btn-summary-sync">☁ Backup / Cloud Sync</button>
+                <button type="button" class="btn" data-sum-jump="home">← Back to Home</button>
                 <button type="button" class="btn" data-sum-jump="datasets">Datasets &amp; Open Models</button>
               </div>
             </div>
-            <div class="progress-ring-box" aria-label="Genel tamamlanma yüzdesi">
+            <div class="progress-ring-box" aria-label="Overall completion percentage">
               <svg class="ring-svg" viewBox="0 0 92 92" aria-hidden="true">
                 <circle class="ring-bg" cx="46" cy="46" r="${r}"></circle>
                 <circle class="ring-fg" cx="46" cy="46" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
               </svg>
-              <div class="ring-label">%${stats.percent}</div>
-              <div class="ring-sub">${stats.completedChapters} / ${stats.totalChapters} ana bölüm</div>
+              <div class="ring-label">${stats.percent}%</div>
+              <div class="ring-sub">${stats.completedChapters} / ${stats.totalChapters} core chapters</div>
             </div>
           </div>
         </section>
 
-        <section class="stats-strip" aria-label="Özet metrikler">
+        <section class="stats-strip" aria-label="Summary metrics">
           <div class="stat-card">
             <div class="stat-value">${stats.completedChapters} / ${stats.totalChapters}</div>
-            <div class="stat-label">Ana Bölüm (+${stats.completedAppendices}/${stats.totalAppendices} Ek)</div>
+            <div class="stat-label">Core Chapters (+${stats.completedAppendices}/${stats.totalAppendices} Appendices)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises} (%${quizPct})</div>
-            <div class="stat-label">Doğru Quiz Yanıtı</div>
+            <div class="stat-value">${stats.correctExercises} / ${stats.totalExercises} (${quizPct}%)</div>
+            <div class="stat-label">Quiz Score</div>
           </div>
           <div class="stat-card">
-            <div class="stat-value">${stats.checkedLabItems} / ${stats.totalLabItems} (%${labPct})</div>
-            <div class="stat-label">Tamamlanan Colab Lab Adımı</div>
+            <div class="stat-value">${stats.checkedLabItems} / ${stats.totalLabItems} (${labPct}%)</div>
+            <div class="stat-label">Colab Lab Steps</div>
           </div>
         </section>
 
@@ -1261,7 +1265,7 @@
           const calloutText = sec.callout ? (sec.callout.title || "") + " " + (sec.callout.text || "") : "";
           const sHay = trLower(sec.title + " " + stripTags((sec.paragraphs || []).join(" ") + " " + bulletText + " " + calloutText));
           if (sHay.includes(q)) {
-            results.push({ type: prefix + " · Alt Başlık", title: sec.title, sub: ch.title, route: modId, secId: sec.id || "", glossQuery: "" });
+            results.push({ type: prefix + " · Section", title: sec.title, sub: ch.title, route: modId, secId: sec.id || "", glossQuery: "" });
           }
         });
       }
@@ -1286,7 +1290,7 @@
     }
 
     if (!results.length) {
-      box.innerHTML = `<p style="font-size:0.86rem;color:var(--ink-muted);margin:0.5rem 0">Sonuç bulunamadı.</p>`;
+      box.innerHTML = `<p style="font-size:0.86rem;color:var(--ink-muted);margin:0.5rem 0">No results found.</p>`;
       return;
     }
 
@@ -1333,17 +1337,17 @@
     }).length;
 
     $("#sync-stats-text").textContent =
-      stats.completedChapters + "/" + stats.totalChapters + " bölüm, " +
-      stats.correctExercises + " doğru quiz, " +
-      noteCount + " not (" +
+      stats.completedChapters + "/" + stats.totalChapters + " chapters, " +
+      stats.correctExercises + " quiz solved, " +
+      noteCount + " notes (" +
       (bytes / 1024).toFixed(1) + " KB localStorage).";
     const cs = st.cloudSync || {};
-    $("#cloud-profile-input").value = cs.profileName || "Öğrenci";
+    $("#cloud-profile-input").value = cs.profileName || "Learner";
     $("#cloud-record-input").value = cs.recordId || "";
     $("#cloud-autosync-cb").checked = Boolean(cs.autoSync);
     $("#cloud-sync-status").textContent = cs.lastSyncedAt
-      ? "Son Cloud Sync: " + new Date(cs.lastSyncedAt).toLocaleString("tr-TR")
-      : (cs.recordId ? "Bağlı Sync Code: " + cs.recordId : "Henüz Cloud Sync kaydı oluşturulmadı.");
+      ? "Last Cloud Sync: " + new Date(cs.lastSyncedAt).toLocaleString("en-US")
+      : (cs.recordId ? "Linked Sync Code: " + cs.recordId : "No Cloud Sync record created yet.");
     modal.classList.add("open");
     setTimeout(function () { $("#btn-export-json").focus(); }, 30);
   }
@@ -1438,12 +1442,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "enterprise-slm-academy-progress.json";
+      a.download = "building-slms-from-scratch-progress.json";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast("JSON Backup indirildi.");
+      showToast("JSON Backup downloaded ✓");
     });
 
     $("#btn-import-trigger").addEventListener("click", function () {
@@ -1457,11 +1461,11 @@
       reader.onload = function () {
         try {
           window.SLMState.importJSON(String(reader.result));
-          showToast("JSON Backup başarıyla geri yüklendi ✓");
+          showToast("JSON Backup restored ✓");
           closeModals();
           renderAll();
         } catch (err) {
-          showToast("Hata: " + err.message);
+          showToast("Error: " + err.message);
         }
       };
       reader.readAsText(file);
@@ -1476,31 +1480,31 @@
       const autoCb = $("#cloud-autosync-cb").checked;
       window.SLMState.setCloudSettings(pname, autoCb);
       btn.disabled = true;
-      btn.textContent = "Gönderiliyor...";
-      statusEl.textContent = "here.now Site Data'ya bağlanılıyor...";
+      btn.textContent = "Saving...";
+      statusEl.textContent = "Connecting to here.now Site Data...";
       try {
         const res = await window.SLMState.syncToHereNow(pname);
         $("#cloud-record-input").value = res.recordId;
         statusEl.textContent =
-          (res.action === "created" ? "Yeni Cloud Sync kaydı oluşturuldu ✓ Sync Code: " : "Cloud Sync güncellendi ✓ Sync Code: ") +
+          (res.action === "created" ? "New Cloud Sync record created ✓ Sync Code: " : "Cloud Sync updated ✓ Sync Code: ") +
           res.recordId;
-        showToast("here.now Site Data'ya kaydedildi ✓");
+        showToast("Saved to here.now Site Data ✓");
       } catch (err) {
         statusEl.textContent = err.message;
-        showToast("Cloud Sync başarısız — ayrıntıları pencerede görebilirsiniz.");
+        showToast("Cloud Sync failed — see details in modal.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "☁ Buluta Kaydet";
+        btn.textContent = "☁ Save to Cloud";
       }
     });
 
     $("#btn-cloud-copy").addEventListener("click", function (e) {
       const code = $("#cloud-record-input").value.trim();
       if (!code) {
-        showToast("Önce 'Buluta Kaydet' ile bir Sync Code oluşturun.");
+        showToast("Click 'Save to Cloud' first to generate a Sync Code.");
         return;
       }
-      window.SLMCopyText(code, e.currentTarget, "Sync Code panoya kopyalandı ✓");
+      window.SLMCopyText(code, e.currentTarget, "Sync Code copied ✓");
     });
 
     $("#btn-cloud-pull").addEventListener("click", async function () {
@@ -1508,31 +1512,31 @@
       const statusEl = $("#cloud-sync-status");
       const code = $("#cloud-record-input").value.trim();
       btn.disabled = true;
-      btn.textContent = "Yükleniyor...";
+      btn.textContent = "Loading...";
       try {
         await window.SLMState.loadFromHereNow(code);
-        showToast("İlerlemeniz here.now Site Data'dan geri yüklendi ✓");
+        showToast("Progress restored from here.now Site Data ✓");
         closeModals();
         renderAll();
       } catch (err) {
         statusEl.textContent = err.message;
-        showToast("Yükleme başarısız — ayrıntıları pencerede görebilirsiniz.");
+        showToast("Load failed — see details in modal.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "⬇ Yükle";
+        btn.textContent = "⬇ Load";
       }
     });
 
     $("#cloud-autosync-cb").addEventListener("change", function (e) {
       window.SLMState.setCloudSettings($("#cloud-profile-input").value, e.target.checked);
-      showToast(e.target.checked ? "Otomatik Cloud Sync açıldı." : "Otomatik Cloud Sync kapatıldı.");
+      showToast(e.target.checked ? "Auto Cloud Sync enabled." : "Auto Cloud Sync disabled.");
     });
 
     $("#btn-reset-all").addEventListener("click", function () {
-      if (window.confirm("Tüm bölüm ilerlemeleri, quiz skorları ve notlarınız silinecek. Emin misiniz?")) {
+      if (window.confirm("This will erase all chapter progress, quiz scores, and notes in this browser. Continue?")) {
         window.SLMState.resetAll();
         closeModals();
-        showToast("Tüm yerel ilerleme sıfırlandı.");
+        showToast("All local progress reset.");
         navigateTo("home");
       }
     });

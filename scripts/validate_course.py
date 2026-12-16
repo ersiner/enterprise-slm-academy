@@ -44,6 +44,9 @@ const files = [
   'data/ch07-inference.js',
   'data/ch08-deployment.js',
   'assets/interactives.js',
+  'assets/visuals-foundations.js',
+  'assets/visuals-training.js',
+  'assets/visuals-systems.js',
 ];
 
 for (const rel of files) {
@@ -100,8 +103,15 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    # 1. Also syntax-check app.js & state.js via node --check
-    for js_file in ["assets/state.js", "assets/interactives.js", "assets/app.js"]:
+    # 1. Also syntax-check app.js & state.js & visuals via node --check
+    for js_file in [
+        "assets/state.js",
+        "assets/interactives.js",
+        "assets/visuals-foundations.js",
+        "assets/visuals-training.js",
+        "assets/visuals-systems.js",
+        "assets/app.js",
+    ]:
         res = subprocess.run(["node", "--check", str(ROOT / js_file)], capture_output=True, text=True)
         if res.returncode != 0:
             errors.append(f"Syntax error in {js_file}: {res.stderr.strip()}")
@@ -168,7 +178,7 @@ def main() -> int:
                 if target is not None and target not in valid_targets:
                     errors.append(f"{mod_id}: invalid {link_key}={target}")
 
-        # Sections & widgets
+        # Sections & widgets / visuals
         secs = ch.get("sections") or []
         if len(secs) < 3:
             warnings.append(f"{mod_id}: only {len(secs)} sections (expected 4-6)")
@@ -178,12 +188,13 @@ def main() -> int:
             if not sid or sid in sec_ids:
                 errors.append(f"{mod_id}: duplicate or missing section id '{sid}'")
             sec_ids.add(sid)
-            wid = sec.get("interactiveWidgetId")
-            if wid:
-                if wid not in widget_ids:
-                    errors.append(f"{mod_id}/{sid}: unknown interactiveWidgetId '{wid}'")
-                else:
-                    used_widgets.add(wid)
+            for key in ("visualId", "interactiveWidgetId"):
+                wid = sec.get(key)
+                if wid:
+                    if wid not in widget_ids:
+                        errors.append(f"{mod_id}/{sid}: unknown {key} '{wid}'")
+                    else:
+                        used_widgets.add(wid)
 
         # Exercises
         exs = ch.get("exercises") or []

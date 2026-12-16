@@ -44,7 +44,7 @@
       lastVisitedChapter: "ch00",
       cloudSync: {
         recordId: "",
-        profileName: "Öğrenci",
+        profileName: "Learner",
         autoSync: false,
         lastSyncedAt: null
       },
@@ -125,7 +125,7 @@
       const recId = typeof raw.cloudSync.recordId === "string" ? raw.cloudSync.recordId.trim() : "";
       const pname = typeof raw.cloudSync.profileName === "string" && raw.cloudSync.profileName.trim()
         ? raw.cloudSync.profileName.trim().slice(0, 64)
-        : "Öğrenci";
+        : "Learner";
       base.cloudSync = {
         recordId: /^[a-zA-Z0-9_-]{4,80}$/.test(recId) ? recId : "",
         profileName: pname,
@@ -243,41 +243,41 @@
       if (utf8ByteLength(serialized) <= MAX_CLOUD_JSON_BYTES) return serialized;
     }
 
-    throw new Error("İlerleme kaydı Cloud Sync boyut sınırını (14 KB) aşıyor. Lütfen JSON Backup indirin.");
+    throw new Error("Progress payload exceeds the Cloud Sync size limit (14 KB). Please download a JSON Backup instead.");
   }
 
   function formatSiteDataError(status, body) {
     const code = (body && body.code) || "unknown_error";
     if (status === 403 && code === "account_required") {
-      return "Site henüz anonim modda (403 account_required). Siteyi ücretsiz here.now hesabınıza bağladığınızda Site Data Cloud Sync otomatik aktif olur.";
+      return "Site is still anonymous (403 account_required). Claim it on a free here.now account to enable Site Data Cloud Sync.";
     }
     if (status === 404 && code === "collection_disabled") {
-      return "Site Data collection bu sunucuda aktif değil (404 collection_disabled). Bu özellik yalnızca here.now hesabınıza bağlı (claimed) yayında çalışır.";
+      return "Site Data collection is disabled on this host (404 collection_disabled). This feature works on the claimed here.now site.";
     }
     if (status === 404 && code === "record_not_found") {
-      return "Bu Sync Code ile kayıt bulunamadı (404 record_not_found). Kodu kontrol edin.";
+      return "No record found for this Sync Code (404 record_not_found). Please check the code.";
     }
     if (status === 429) {
-      return "Saatlik write rate limit'ine ulaşıldı (429 rate_limit_exceeded). Bir süre sonra tekrar deneyin.";
+      return "Hourly write rate limit reached (429 rate_limit_exceeded). Please try again later.";
     }
     if (status === 503) {
       const wait = (body && body.retry_after) || 5;
-      return "here.now Site Data geçici olarak meşgul (503). " + wait + " saniye sonra tekrar deneyin.";
+      return "here.now Site Data is temporarily busy (503). Please retry in " + wait + " seconds.";
     }
     if (status === 404 || status === 405 || status === 501) {
-      return "here.now Site Data yerel statik önizlemede devre dışıdır (HTTP " + status + "); canlı here.now adresinde çalışır. Yerel localStorage kaydınız güvende.";
+      return "here.now Site Data is unavailable in local static preview (HTTP " + status + "); it works on the live here.now URL. Your localStorage progress is safe.";
     }
-    return "here.now Site Data hatası (HTTP " + status + " / " + code + "): " + ((body && body.message) || "İstek başarısız.");
+    return "here.now Site Data error (HTTP " + status + " / " + code + "): " + ((body && body.message) || "Request failed.");
   }
 
   async function safeFetch(url, opts) {
     if (window.location.protocol === "file:") {
-      throw new Error("here.now Cloud Sync yerel dosya görünümünde (file://) çalışmaz; canlı here.now adresini kullanın veya JSON Backup alın.");
+      throw new Error("here.now Cloud Sync does not run on file:// URLs; use the live here.now URL or download a JSON Backup.");
     }
     try {
       return await fetch(url, opts);
     } catch (_err) {
-      throw new Error("Sunucuya bağlanılamadı (çevrimdışı veya ağ hatası). Yerel localStorage kaydınız güvende.");
+      throw new Error("Could not reach the server (offline or network error). Your localStorage progress is safe.");
     }
   }
 
@@ -466,7 +466,7 @@
       cancelPendingAutoSync();
       const parsed = JSON.parse(jsonString);
       if (!isPlainObject(parsed) || typeof parsed.schemaVersion !== "number") {
-        throw new Error("Geçersiz JSON Backup dosyası formatı.");
+        throw new Error("Invalid JSON Backup file format.");
       }
       state = sanitizeState(parsed);
       document.documentElement.setAttribute("data-theme", state.theme);
@@ -484,7 +484,7 @@
 
     /* ==================== HERE.NOW SITE DATA CLOUD SYNC ==================== */
     setCloudSettings: function (profileName, autoSync) {
-      state.cloudSync.profileName = (profileName || "Öğrenci").trim().slice(0, 64) || "Öğrenci";
+      state.cloudSync.profileName = (profileName || "Learner").trim().slice(0, 64) || "Learner";
       state.cloudSync.autoSync = Boolean(autoSync);
       notify(true);
     },
@@ -495,7 +495,7 @@
       }
       const stats = this.getProgressStats();
       const recordBody = {
-        profile_name: state.cloudSync.profileName || "Öğrenci",
+        profile_name: state.cloudSync.profileName || "Learner",
         state_json: buildPortablePayload(),
         percent: stats.percent,
         updated_at_client: new Date().toISOString()
@@ -536,7 +536,7 @@
         throw new Error(formatSiteDataError(res.status, body));
       }
       const newId = body && body.record && body.record.id;
-      if (!newId) throw new Error("Sunucudan geçerli Sync Code alınamadı.");
+      if (!newId) throw new Error("Server did not return a valid Sync Code.");
       state.cloudSync.recordId = newId;
       state.cloudSync.lastSyncedAt = new Date().toISOString();
       notify(true);
@@ -547,7 +547,7 @@
       cancelPendingAutoSync();
       const cleanId = String(recordId || "").trim();
       if (!/^[a-zA-Z0-9_-]{4,80}$/.test(cleanId)) {
-        throw new Error("Geçerli bir Sync Code girin (ör. rec_...).");
+        throw new Error("Please enter a valid Sync Code (e.g. rec_...).");
       }
       const res = await safeFetch(HERENOW_COLLECTION_URL + "/" + encodeURIComponent(cleanId), {
         method: "GET",
@@ -559,17 +559,17 @@
       }
       const rec = body && body.record;
       const payloadStr = rec && rec.data && rec.data.state_json;
-      if (!payloadStr) throw new Error("Kayıtta ilerleme verisi bulunamadı.");
+      if (!payloadStr) throw new Error("No progress data found in this cloud record.");
       let parsed;
       try {
         parsed = JSON.parse(payloadStr);
       } catch (_e) {
-        throw new Error("Sunucudaki ilerleme verisi bozuk veya okunamadı.");
+        throw new Error("Cloud progress payload is corrupted or unreadable.");
       }
       const next = sanitizeState(parsed);
       next.cloudSync = {
         recordId: cleanId,
-        profileName: (rec.data && rec.data.profile_name) || state.cloudSync.profileName || "Öğrenci",
+        profileName: (rec.data && rec.data.profile_name) || state.cloudSync.profileName || "Learner",
         autoSync: state.cloudSync.autoSync,
         lastSyncedAt: new Date().toISOString()
       };

@@ -9,8 +9,8 @@ window.SLM_CHAPTERS["appA"] = {
   slug: "essential-python",
   title: "Appendix A: Essential Python for ML & SLM",
   subtitle: "Modern Python idiom'ları, generator streaming, dataclass/JSONL data pipeline, context manager ve NumPy vectorization — SLM kodlarını rahat okuyup yazmak için temel araç kutusu",
-  duration: "45 dk · CPU Colab Lab",
-  difficulty: "Ön Koşul · Başlangıç",
+  duration: "45 min · CPU Colab Lab",
+  difficulty: "Prerequisite · Beginner",
   tags: ["Python", "Comprehensions", "Generators", "JSONL", "NumPy", "Broadcasting"],
   prevChapterId: "ch00",
   nextChapterId: "appB",
@@ -155,6 +155,7 @@ window.SLM_CHAPTERS["appA"] = {
         language: "python",
         code: "def stream_lines(path):\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        for line in f:\n            yield line.strip()\n\ndef filter_docs(lines, min_chars=20):\n    for text in lines:\n        if len(text) >= min_chars:\n            yield text\n\ndef stream_batches(items, batch_size=64):\n    batch = []\n    for item in items:\n        batch.append(item)\n        if len(batch) == batch_size:\n            yield batch\n            batch = []\n    if batch:\n        yield batch"
       },
+      visualId: "vis-appa-lazy-stream",
       interactiveWidgetId: null
     },
     {
@@ -246,6 +247,7 @@ window.SLM_CHAPTERS["appA"] = {
         language: "python",
         code: "import numpy as np\n\n# (batch=2, seq_len=4, d_model=8)\nx = np.random.default_rng(42).standard_normal((2, 4, 8)).astype(np.float32)\ngamma = np.ones((8,), dtype=np.float32) * 1.5\n\n# axis=-1 ve keepdims=True -> shape (2, 4, 1)\nrms = np.sqrt(np.mean(x ** 2, axis=-1, keepdims=True) + 1e-6)\nout = (x / rms) * gamma  # (2,4,8) / (2,4,1) * (8,) -> (2, 4, 8)\nprint(out.shape, out.dtype)"
       },
+      visualId: "vis-appa-broadcast-align",
       interactiveWidgetId: null
     }
   ],
@@ -253,8 +255,8 @@ window.SLM_CHAPTERS["appA"] = {
     title: "Colab Lab (CPU): Essential Python & NumPy Workshop for SLM Engineering",
     summary: "Hiçbir dış veri indirmeden, yalnızca Python standart kütüphanesi ve NumPy ile ücretsiz CPU Colab'de 5 temel kalıbı canlı ölçüm ve benchmark'larla çalıştırın: comprehension/unpacking, dataclass+JSONL doğrulama pipeline'ı, eager list vs lazy generator RAM testi, exception-safe mini no_grad context manager ve saf Python loop vs NumPy vectorization hız yarışı.",
     notebookFile: "notebooks/A_essential_python_for_slm.ipynb",
-    gpuRecommendation: "CPU yeterli (Ücretsiz Colab — <2 dk)",
-    estimatedCost: "$0 (Ücretsiz Colab CPU)",
+    gpuRecommendation: "CPU sufficient (Free Colab — <2 min)",
+    estimatedCost: "$0 (Free Colab CPU)",
     datasetsUsed: [
       {
         name: "Python 3 Official Tutorial",
@@ -316,7 +318,7 @@ window.SLM_CHAPTERS["appA"] = {
     {
       id: "appa-ex-1",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Hugging Face'te <code>inputs = tokenizer(prompt, return_tensors=\"pt\")</code> dict'i <code>input_ids</code> ve <code>attention_mask</code> anahtarlarını taşır. Ayrıca <code>gen_cfg = {\"max_new_tokens\": 128, \"temperature\": 0.2}</code> dict'iniz var. <code>model.generate(**inputs, **gen_cfg, temperature=0.0)</code> çağrısını çalıştırdığınızda ne olur?",
       hint: "Aynı isimli keyword argümanını bir fonksiyona hem dict unpacking (**) hem de açık parametre olarak verirseniz Python hangisini seçeceğini bilemez.",
       options: [
@@ -331,7 +333,7 @@ window.SLM_CHAPTERS["appA"] = {
     {
       id: "appa-ex-2",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "80 GB'lık bir Türkçe <code>.jsonl</code> dosyasını 12 GB RAM'li Colab'de işlemek için <code>stream = clean_docs(read_jsonl(path))</code> şeklinde bir generator pipeline kurdunuz. Eğitime geçmeden önce kaç satır geldiğini kontrol etmek için <code>print(sum(1 for _ in stream))</code> yazıp hemen ardından <code>train(stream)</code> çağırdığınızda eğitim <strong>0 örnek</strong> ile anında bitti. Sebebi nedir?",
       hint: "Bir generator objesi bellekte listeyi saklamaz; üzerinde bir kez sonuna kadar yürüdüğünüzde imleci nerede kalır?",
       options: [
@@ -346,7 +348,7 @@ window.SLM_CHAPTERS["appA"] = {
     {
       id: "appa-ex-3",
       type: "mcq",
-      difficulty: "Senaryo",
+      difficulty: "Scenario",
       question: "Bir inference fonksiyonunun başında manuel olarak <code>torch.set_grad_enabled(False)</code>, en sonunda da <code>torch.set_grad_enabled(True)</code> yazmak yerine neden <code>with torch.no_grad():</code> (context manager) kullanılır?",
       hint: "Fonksiyonun ortasında örneğin bozuk bir girdi yüzünden <code>ValueError</code> veya <code>RuntimeError</code> fırlatılıp üst katmanda <code>try/except</code> ile yakalanırsa satır sonundaki kod çalışır mı?",
       options: [
@@ -361,7 +363,7 @@ window.SLM_CHAPTERS["appA"] = {
     {
       id: "appa-ex-4",
       type: "mcq",
-      difficulty: "Hata Ayıklama",
+      difficulty: "Debugging",
       question: "NumPy'de bir SLM activation'ı <code>x</code>'in boyutu <code>(4, 16, 64)</code> (yani <code>batch=4, seq_len=16, d_model=64</code>). Her token'ın kendi RMS değerini bulmak için <code>rms = np.sqrt(np.mean(x ** 2, axis=-1))</code> yazıp hemen ardından <code>x / rms</code> işlemini yaptığınızda neden <code>ValueError: operands could not be broadcast together with shapes (4,16,64) (4,16)</code> hatası alırsınız?",
       hint: "Broadcasting boyutları sağdan sola hizalar; <code>(4, 16, 64)</code> ile <code>(4, 16)</code> sağdan hizalandığında son eksende hangi iki sayı karşı karşıya gelir?",
       options: [
